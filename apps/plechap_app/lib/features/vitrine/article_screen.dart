@@ -7,6 +7,7 @@ import 'package:plechap_l10n/plechap_l10n.dart';
 
 import '../order/cart_controller.dart';
 import 'providers.dart';
+import 'widgets/rating_badge.dart';
 
 /// Fiche article publique (RF-VIT-04) : photos, description, variantes, boutique.
 class ArticleScreen extends ConsumerStatefulWidget {
@@ -66,6 +67,8 @@ class _ArticleScreenState extends ConsumerState<ArticleScreen> {
                           ),
                         if (a['etat'] == 'epuise')
                           Chip(label: Text(l10n.soldOut), visualDensity: VisualDensity.compact),
+                        const SizedBox(width: 8),
+                        RatingBadge(data: a),
                       ],
                     ),
                     const SizedBox(height: 16),

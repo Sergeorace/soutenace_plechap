@@ -26,9 +26,9 @@ class VitrineController extends Controller
                 ->map(fn ($b) => ['id' => $b->id, 'image_url' => $b->image_url, 'lien' => $b->lien, 'position' => $b->position]),
             'categories' => Categorie::query()->whereNull('parent_id')->orderBy('nom')->get()
                 ->map(fn ($c) => ['id' => $c->id, 'nom' => $c->nom, 'slug' => $c->slug]),
-            'articles' => $this->articlesVisibles()->with(['photos', 'boutique'])->latest('cree_le')->limit(12)->get()
+            'articles' => $this->articlesVisibles()->with(['photos', 'boutique'])->withAvg('avis', 'note')->withCount('avis')->latest('cree_le')->limit(12)->get()
                 ->map(fn ($a) => $this->articleResume($a)),
-            'boutiques' => Boutique::query()->where('statut', 'active')->withCount('articles')->latest('cree_le')->limit(8)->get()
+            'boutiques' => Boutique::query()->where('statut', 'active')->withCount('articles')->withAvg('avis', 'note')->withCount('avis')->latest('cree_le')->limit(8)->get()
                 ->map(fn ($b) => $this->boutiqueResume($b)),
         ]);
     }
@@ -43,7 +43,7 @@ class VitrineController extends Controller
             'tri' => ['nullable', 'string', 'in:recent,prix_asc,prix_desc'],
         ]);
 
-        $query = $this->articlesVisibles()->with(['photos', 'boutique', 'categorie']);
+        $query = $this->articlesVisibles()->with(['photos', 'boutique', 'categorie'])->withAvg('avis', 'note')->withCount('avis');
 
         if (! empty($data['q'])) {
             $q = '%'.$data['q'].'%';
@@ -74,6 +74,7 @@ class VitrineController extends Controller
     {
         $article = $this->articlesVisibles()
             ->with(['photos', 'variantes', 'categorie', 'boutique.horaires', 'boutique.parametres'])
+            ->withAvg('avis', 'note')->withCount('avis')
             ->findOrFail($id);
 
         return response()->json([
@@ -97,6 +98,8 @@ class VitrineController extends Controller
                     'id' => $article->categorie->id, 'nom' => $article->categorie->nom, 'slug' => $article->categorie->slug,
                 ] : null,
                 'boutique' => $article->boutique ? $this->boutiqueResume($article->boutique, detail: true) : null,
+                'note_moyenne' => $article->avis_avg_note !== null ? round((float) $article->avis_avg_note, 1) : null,
+                'avis_count' => (int) ($article->avis_count ?? 0),
             ],
         ]);
     }
@@ -108,7 +111,7 @@ class VitrineController extends Controller
             'q' => ['nullable', 'string', 'max:120'],
         ]);
 
-        $query = Boutique::query()->where('statut', 'active')->withCount('articles');
+        $query = Boutique::query()->where('statut', 'active')->withCount('articles')->withAvg('avis', 'note')->withCount('avis');
         if (! empty($data['q'])) {
             $query->where('nom', 'ilike', '%'.$data['q'].'%');
         }
@@ -123,11 +126,11 @@ class VitrineController extends Controller
     public function boutique(string $slug): JsonResponse
     {
         $boutique = Boutique::query()->where('slug', $slug)->where('statut', 'active')
-            ->with(['horaires', 'parametres'])->firstOrFail();
+            ->with(['horaires', 'parametres'])->withAvg('avis', 'note')->withCount('avis')->firstOrFail();
 
         $articles = $this->articlesVisibles()
             ->where('boutique_id', $boutique->id)
-            ->with('photos')
+            ->with('photos')->withAvg('avis', 'note')->withCount('avis')
             ->latest('cree_le')
             ->limit(50)
             ->get()
@@ -196,6 +199,8 @@ class VitrineController extends Controller
             'boutique' => $a->boutique ? [
                 'id' => $a->boutique->id, 'nom' => $a->boutique->nom, 'slug' => $a->boutique->slug,
             ] : null,
+            'note_moyenne' => $a->avis_avg_note !== null ? round((float) $a->avis_avg_note, 1) : null,
+            'avis_count' => (int) ($a->avis_count ?? 0),
             'cree_le' => $a->cree_le,
         ];
     }
@@ -211,6 +216,8 @@ class VitrineController extends Controller
             'adresse_retrait' => $b->adresse_retrait,
             'statut' => $b->statut,
             'articles_count' => $b->articles_count ?? $b->articles()->count(),
+            'note_moyenne' => $b->avis_avg_note !== null ? round((float) $b->avis_avg_note, 1) : null,
+            'avis_count' => (int) ($b->avis_count ?? 0),
         ];
     }
 }

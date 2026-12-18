@@ -7,6 +7,7 @@ import 'package:plechap_l10n/plechap_l10n.dart';
 
 import 'providers.dart';
 import 'widgets/article_card.dart';
+import 'widgets/rating_badge.dart';
 
 /// Annuaire des boutiques (RF-VIT-05).
 class BoutiquesScreen extends ConsumerStatefulWidget {
@@ -175,6 +176,7 @@ class BoutiqueScreen extends ConsumerWidget {
                         Text(b['nom'] as String? ?? '', style: Theme.of(context).textTheme.headlineMedium),
                         if ((b['adresse_retrait'] as String? ?? '').isNotEmpty)
                           Text(b['adresse_retrait'] as String, style: Theme.of(context).textTheme.bodyMedium),
+                        RatingBadge(data: b),
                       ],
                     ),
                   ),

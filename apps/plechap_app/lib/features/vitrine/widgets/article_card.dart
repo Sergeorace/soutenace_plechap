@@ -3,6 +3,8 @@ import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import 'rating_badge.dart';
+
 /// Carte article réutilisée catalogue, accueil et fiche boutique.
 class ArticleCard extends StatelessWidget {
   const ArticleCard({super.key, required this.article, this.onTap});
@@ -38,8 +40,15 @@ class ArticleCard extends StatelessWidget {
                   Text(article['titre'] as String? ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 4),
-                  Text(Format.money((article['prix'] as num?) ?? 0),
-                      style: TextStyle(color: PlechapColors.orange, fontWeight: FontWeight.w700)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(Format.money((article['prix'] as num?) ?? 0),
+                            style: TextStyle(color: PlechapColors.orange, fontWeight: FontWeight.w700)),
+                      ),
+                      RatingBadge(data: article),
+                    ],
+                  ),
                   if (epuise)
                     Text(l10n.soldOut, style: TextStyle(color: PlechapColors.danger, fontSize: 12))
                   else if (boutique != null)

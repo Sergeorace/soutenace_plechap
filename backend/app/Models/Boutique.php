@@ -45,4 +45,10 @@ class Boutique extends BaseModel
     {
         return $this->hasOne(Portefeuille::class, 'boutique_id');
     }
+
+    /** Avis ciblant cette boutique (cible_type = boutique). */
+    public function avis(): HasMany
+    {
+        return $this->hasMany(Avis::class, 'cible_id')->where('cible_type', 'boutique');
+    }
 }

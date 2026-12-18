@@ -170,7 +170,7 @@
 | RF-ABO-06 | Grâce 7 j puis downgrade | S | (serveur) | job échéances | abonnement | job | à faire |
 | RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | à faire |
 | RF-ABO-08 | Commission par offre | S | (serveur) | calcul à la clôture | commission, offre_abonnement | domaine | en cours |
-| RF-ABO-09 | Limites par offre | S | Articles (plafond) | `POST /articles` (contrôle) | article, offre_abonnement | API | en cours |
+| RF-ABO-09 | Limites par offre | S | Articles (plafond) | `PATCH /articles/{id}/state` (contrôle à la publication) | article, offre_abonnement | API | fait |
 | RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | à faire |
 | RF-ABO-11 | Simulateur d'économie | C | Mon abonnement | `GET /subscription/simulate` | — | domaine | à faire |
 | RF-ABO-12 | Dashboard abonnés | S | Admin : Abonnements | `GET /admin/subscriptions/stats` | abonnement, offre_abonnement | API | fait |
@@ -214,17 +214,17 @@
 | RF-INC-03 | Reprogrammation | S | Commandes, Mission | `POST /deliveries/{id}/reschedule` + app | livraison | API+app | fait |
 | RF-INC-04 | Retour commerçant | S | Mission | `POST /deliveries/{id}/return` + app livreur | livraison, mouvement_stock | API+app | fait |
 | RF-INC-05 | Retour/échange client | S | Commandes | `POST /orders/{id}/return-request` + app | litige, livraison | API+app | fait |
-| RF-INC-06 | Litige + preuves + arbitrage | S | Litiges | `POST /disputes`, `POST /admin/disputes/{id}/decide` | litige, preuve_litige | API | en cours |
-| RF-INC-07 | Suivi litiges | S | Litiges (admin) | `GET /disputes`, `GET /admin/disputes` | litige | API | en cours |
+| RF-INC-06 | Litige + preuves + arbitrage | S | Litiges | `POST /litiges/{id}/preuves`, `POST /litiges/{id}/resolve` | litige, preuve_litige | API | fait |
+| RF-INC-07 | Suivi litiges | S | Litiges (admin) | `GET /litiges/{id}`, `GET /litiges/mine`, `GET /admin/litiges` | litige | API | fait |
 | RF-INC-08 | Tiers autorisé / point relais | C | Livraison | `POST /deliveries/{id}/deliver` (type) | livraison, point_relais | API | à faire |
 
 ## Module EVA — Évaluations (5)
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-EVA-01 | Note livraison | S | Notation et avis | `POST /deliveries/{id}/review` | avis (cible livraison) | API | en cours |
-| RF-EVA-02 | Avis article/boutique (achat vérifié) | S | Notation et avis | `POST /articles/{id}/review`, `/shops/{id}/review` | avis (cible article/boutique), commande | API | en cours |
-| RF-EVA-03 | Moyennes + badges | S | Fiche boutique/article | `GET /shops/{id}` (note) | avis | domaine | en cours |
+| RF-EVA-01 | Note livraison | S | Notation et avis | `POST /avis` (cible livraison, achat vérifié) | avis (cible livraison) | API | fait |
+| RF-EVA-02 | Avis article/boutique (achat vérifié) | S | Notation et avis | `POST /avis` (cible article/boutique, achat vérifié) | avis, commande | API | fait |
+| RF-EVA-03 | Moyennes + badges | S | Fiche boutique/article | `note_moyenne`/`avis_count` dans vitrine + `GET /articles/{id}/avis` | avis | API | fait |
 | RF-EVA-04 | Modération avis | S | Admin | `PATCH /admin/reviews/{id}` | avis.statut? → flag | API | à faire |
 | RF-EVA-05 | Note client/commerçant + réponse | C | Notation | `POST /reviews/{id}/reply` | avis | API | à faire |
 

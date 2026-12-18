@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Litige extends BaseModel
 {
@@ -34,5 +35,10 @@ class Litige extends BaseModel
     public function traitePar(): BelongsTo
     {
         return $this->belongsTo(Utilisateur::class, 'traite_par_id');
+    }
+
+    public function preuves(): HasMany
+    {
+        return $this->hasMany(PreuveLitige::class, 'litige_id');
     }
 }

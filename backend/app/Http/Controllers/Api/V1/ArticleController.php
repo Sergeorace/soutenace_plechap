@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\MouvementStock;
 use App\Models\PhotoArticle;
 use App\Models\VarianteArticle;
+use App\Services\Abonnement\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,6 +97,16 @@ class ArticleController extends Controller
                 422,
                 'Article épuisé : impossible de publier.'
             );
+            // RF-ABO-09 : plafond d'articles de l'offre d'abonnement du commerçant.
+            if ($article->etat !== 'publie' && $article->boutique->utilisateur) {
+                $limite = app(SubscriptionService::class)
+                    ->limiteArticles($article->boutique->utilisateur);
+                if ($limite !== null) {
+                    $publies = Article::query()->where('boutique_id', $article->boutique_id)
+                        ->whereIn('etat', ['publie', 'epuise'])->count();
+                    abort_if($publies >= $limite, 422, "Limite de {$limite} articles publiés atteinte (offre d'abonnement).");
+                }
+            }
         }
 
         $article->etat = $data['etat'];

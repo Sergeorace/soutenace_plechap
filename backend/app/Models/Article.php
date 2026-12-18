@@ -41,6 +41,12 @@ class Article extends BaseModel
         return $this->belongsToMany(Etiquette::class, 'article_etiquette', 'article_id', 'etiquette_id');
     }
 
+    /** Avis ciblant cet article (cible_type = article). */
+    public function avis(): HasMany
+    {
+        return $this->hasMany(Avis::class, 'cible_id')->where('cible_type', 'article');
+    }
+
     /** Stock visible : celui de l'article ou la somme des variantes. */
     public function stockEffectif(): ?int
     {

@@ -1631,6 +1631,38 @@ paths:
         '201': {description: Litige ouvert}
         '403': {$ref: '#/components/responses/Forbidden'}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /litiges/{id}:
+    get:
+      tags: [disputes]
+      summary: Détail d'un litige avec ses preuves (parties + admin — INC-07)
+      operationId: getLitige
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Litige et preuves}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /litiges/{id}/preuves:
+    post:
+      tags: [disputes]
+      summary: Ajoute une preuve image à un litige (INC-06)
+      operationId: addLitigePreuve
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [fichier]
+              properties:
+                fichier: {type: string, format: binary}
+                legende: {type: string, maxLength: 255}
+      responses:
+        '201': {description: Preuve ajoutée}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
   /litiges/mine:
     get:
       tags: [disputes]
@@ -1642,7 +1674,7 @@ paths:
   /avis:
     post:
       tags: [reviews]
-      summary: Publie un avis (boutique uniquement après livraison — EVA)
+      summary: Publie un avis (achat vérifié — commande livrée requise, EVA)
       operationId: createAvis
       security: [{bearerAuth: []}]
       requestBody:
@@ -1666,6 +1698,14 @@ paths:
       tags: [reviews]
       summary: Avis publics d'une boutique (note moyenne + liste)
       operationId: boutiqueReviews
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Note moyenne et avis}
+  /articles/{id}/avis:
+    get:
+      tags: [reviews]
+      summary: Avis publics d'un article (note moyenne + liste — EVA-03)
+      operationId: articleReviews
       parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
       responses:
         '200': {description: Note moyenne et avis}

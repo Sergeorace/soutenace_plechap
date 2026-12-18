@@ -84,6 +84,7 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:60,1');
     Route::get('/subscription/plans', [SubscriptionController::class, 'plans']);
     Route::get('/boutiques/{id}/avis', [AvisController::class, 'forBoutique']);
+    Route::get('/articles/{id}/avis', [AvisController::class, 'forArticle']);
 
     Route::middleware('auth:sanctum')->group(function () {
         // --- Compte (RF-CPT-02, RF-CPT-07) ---
@@ -155,6 +156,8 @@ Route::prefix('v1')->group(function () {
         // --- Litiges & avis (INC, EVA) ---
         Route::post('/litiges', [LitigeController::class, 'store']);
         Route::get('/litiges/mine', [LitigeController::class, 'mine']);
+        Route::get('/litiges/{id}', [LitigeController::class, 'show']);
+        Route::post('/litiges/{id}/preuves', [LitigeController::class, 'addPreuve']);
         Route::post('/avis', [AvisController::class, 'store']);
 
         // --- Centre de notifications (RF-COM-09) ---
