@@ -1444,6 +1444,126 @@ paths:
       responses:
         '200': {description: "Solde espèces, plafond, devise"}
 
+  /courier/stats:
+    get:
+      tags: [courier]
+      summary: Tableau de bord livreur — volumes, taux de réussite, gains (RF-RAP-02)
+      operationId: courierStats
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Statistiques du livreur"}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /me/notification-prefs:
+    patch:
+      tags: [compte]
+      summary: Préférences de notification par canal (RF-COM-05)
+      operationId: updateNotificationPrefs
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                push: {type: boolean}
+                sms: {type: boolean}
+                in_app: {type: boolean}
+                email: {type: boolean}
+      responses:
+        '200': {description: Préférences mises à jour}
+
+  /help/faqs:
+    get:
+      tags: [support]
+      summary: FAQ et canaux de contact publics (RF-SUP-01/03)
+      operationId: helpFaqs
+      responses:
+        '200': {description: Liste des pages d'aide et contact}
+
+  /tickets:
+    post:
+      tags: [support]
+      summary: Ouvre un ticket support (RF-SUP-02)
+      operationId: createTicket
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sujet, contenu]
+              properties:
+                sujet: {type: string, maxLength: 200}
+                contenu: {type: string, maxLength: 5000}
+                commande_id: {type: string, format: uuid}
+                livraison_id: {type: string, format: uuid}
+      responses:
+        '201': {description: Ticket créé}
+        '422': {$ref: '#/components/responses/ValidationError'}
+    get:
+      tags: [support]
+      summary: Mes tickets support (RF-SUP-02)
+      operationId: myTickets
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Liste des tickets}
+
+  /tickets/{id}:
+    get:
+      tags: [support]
+      summary: Détail d'un ticket avec messages (RF-SUP-02)
+      operationId: getTicket
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Ticket et messages publics}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
+  /tickets/{id}/messages:
+    post:
+      tags: [support]
+      summary: Répond à un ticket (RF-SUP-02)
+      operationId: replyTicket
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contenu]
+              properties:
+                contenu: {type: string, maxLength: 5000}
+      responses:
+        '201': {description: Message ajouté}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
+  /reports:
+    post:
+      tags: [support]
+      summary: Signale un abus sur article/boutique/livreur/avis/livraison (RF-SUP-05, RF-ART-07)
+      operationId: createReport
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cible_type, cible_id, motif]
+              properties:
+                cible_type: {type: string, enum: [article, boutique, livreur, utilisateur, avis, livraison]}
+                cible_id: {type: string, format: uuid}
+                motif: {type: string, maxLength: 120}
+                description: {type: string, maxLength: 2000}
+      responses:
+        '201': {description: Signalement créé}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
   # --- Paiements, portefeuilles, abonnements, litiges, avis, rapports (phase 5) ---
   /payments:
     post:
@@ -1874,6 +1994,125 @@ paths:
       responses:
         '200': {description: Liste paginée des avis}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/dashboard:
+    get:
+      tags: [admin]
+      summary: Tableau de bord admin — volumes et encours (RF-RAP-03)
+      operationId: adminDashboard
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Compteurs par domaine}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/tickets:
+    get:
+      tags: [admin]
+      summary: File admin des tickets support (RF-SUP-04)
+      operationId: adminTickets
+      security: [{bearerAuth: []}]
+      parameters: [{name: statut, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: Liste paginée des tickets}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/tickets/{id}/reply:
+    post:
+      tags: [admin]
+      summary: Réponse admin (visible ou interne) + statut (RF-SUP-04)
+      operationId: adminTicketReply
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contenu]
+              properties:
+                contenu: {type: string, maxLength: 5000}
+                interne: {type: boolean}
+                statut: {type: string, enum: [ouvert, en_cours, resolu, ferme]}
+      responses:
+        '201': {description: Réponse enregistrée + journal d'audit}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/reports:
+    get:
+      tags: [admin]
+      summary: File admin des signalements (RF-SUP-05)
+      operationId: adminReports
+      security: [{bearerAuth: []}]
+      parameters: [{name: statut, in: query, schema: {type: string}}]
+      responses:
+        '200': {description: Liste paginée des signalements}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/reports/{id}:
+    patch:
+      tags: [admin]
+      summary: Traite un signalement — statut + résolution (RF-SUP-05)
+      operationId: updateReport
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut: {type: string, enum: [ouvert, en_cours, resolu, rejete]}
+                resolution: {type: string, maxLength: 1000}
+      responses:
+        '200': {description: Signalement mis à jour}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/message-templates:
+    get:
+      tags: [admin]
+      summary: Modèles de messages (RF-ADM-06)
+      operationId: adminMessageTemplates
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Liste des modèles}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [admin]
+      summary: Crée un modèle de message (RF-ADM-06)
+      operationId: createMessageTemplate
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, canal, texte]
+              properties:
+                code: {type: string, maxLength: 60}
+                canal: {type: string, enum: [push, sms, whatsapp, email, in_app]}
+                titre: {type: string, maxLength: 120}
+                texte: {type: string, maxLength: 2000}
+                actif: {type: boolean}
+      responses:
+        '201': {description: Modèle créé}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /admin/message-templates/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifie un modèle de message (RF-ADM-06)
+      operationId: updateMessageTemplate
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Modèle mis à jour}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [admin]
+      summary: Supprime un modèle de message (RF-ADM-06)
+      operationId: deleteMessageTemplate
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Modèle supprimé}
+        '404': {$ref: '#/components/responses/NotFound'}
   /admin/avis/{id}:
     patch:
       tags: [admin]

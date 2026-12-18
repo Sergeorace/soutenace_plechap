@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\V1\AvisController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CourierController;
 use App\Http\Controllers\Api\V1\DeliveryController;
+use App\Http\Controllers\Api\V1\HelpController;
 use App\Http\Controllers\Api\V1\LitigeController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MerchantOrderController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
+use App\Http\Controllers\Api\V1\TicketController;
 use App\Http\Controllers\Api\V1\TrackingController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\VitrineController;
@@ -61,6 +63,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/pages/{slug}', [VitrineController::class, 'page']);
     });
 
+    // --- Aide & FAQ publiques (RF-SUP-01/03) ---
+    Route::get('/help/faqs', [HelpController::class, 'faqs']);
+
     // --- Panier & tunnel de commande : invité (X-Guest-Token) ou compte ---
     // (RF-CMD-01 à 05, 09 ; auth Sanctum optionnelle via en-tête Bearer)
     Route::prefix('cart')->group(function () {
@@ -91,6 +96,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::patch('/me', [MeController::class, 'update']);
         Route::get('/me/roles', [MeController::class, 'roles']);
+        Route::patch('/me/notification-prefs', [MeController::class, 'notificationPrefs']);
 
         // --- Uploads (RF-ART-05) ---
         Route::post('/uploads', [UploadController::class, 'store']);
@@ -162,6 +168,13 @@ Route::prefix('v1')->group(function () {
         Route::post('/litiges/{id}/preuves', [LitigeController::class, 'addPreuve']);
         Route::post('/avis', [AvisController::class, 'store']);
 
+        // --- Support & signalements (RF-SUP-02/04/05, RF-ART-07) ---
+        Route::post('/tickets', [TicketController::class, 'store']);
+        Route::get('/tickets', [TicketController::class, 'mine']);
+        Route::get('/tickets/{id}', [TicketController::class, 'show']);
+        Route::post('/tickets/{id}/messages', [TicketController::class, 'addMessage']);
+        Route::post('/reports', [ReportController::class, 'store']);
+
         // --- Centre de notifications (RF-COM-09) ---
         Route::get('/notifications', [NotificationController::class, 'index']);
         Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
@@ -196,6 +209,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/positions', [CourierController::class, 'positions'])
                 ->middleware('throttle:120,1');
             Route::get('/cash', [CourierController::class, 'cash']);
+            Route::get('/stats', [CourierController::class, 'stats']);
             Route::post('/cash/reverse', [CourierController::class, 'cashReverse']);
         });
 
@@ -225,6 +239,17 @@ Route::prefix('v1')->group(function () {
             Route::delete('/blacklist/{id}', [AdminOpsController::class, 'blacklistDestroy']);
             Route::get('/avis', [AvisController::class, 'adminIndex']);
             Route::patch('/avis/{id}', [AvisController::class, 'adminUpdate']);
+
+            // --- Support, signalements, modèles, dashboard (SUP, ADM, RAP) ---
+            Route::get('/dashboard', [AdminOpsController::class, 'dashboard']);
+            Route::get('/tickets', [TicketController::class, 'adminIndex']);
+            Route::post('/tickets/{id}/reply', [TicketController::class, 'adminReply']);
+            Route::get('/reports', [ReportController::class, 'reportsIndex']);
+            Route::patch('/reports/{id}', [ReportController::class, 'reportsUpdate']);
+            Route::get('/message-templates', [AdminOpsController::class, 'templatesIndex']);
+            Route::post('/message-templates', [AdminOpsController::class, 'templateStore']);
+            Route::patch('/message-templates/{id}', [AdminOpsController::class, 'templateUpdate']);
+            Route::delete('/message-templates/{id}', [AdminOpsController::class, 'templateDestroy']);
         });
 
         // --- Rapport des ventes d'une boutique (propriétaire/admin) ---

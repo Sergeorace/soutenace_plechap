@@ -24,6 +24,7 @@ class Utilisateur extends BaseModel implements Authenticatable
             'supprime_le' => 'datetime',
             'cree_le' => 'datetime',
             'maj_le' => 'datetime',
+            'preferences' => 'array',
         ];
     }
 

@@ -7,6 +7,7 @@ use App\Models\Boutique;
 use App\Models\Commande;
 use App\Models\EcritureComptable;
 use App\Models\Paiement;
+use App\Models\Signalement;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,6 +61,72 @@ class ReportController extends Controller
 
         return Pdf::loadView('pdf.finance', ['ecritures' => $ecritures])
             ->download('finance-'.now()->format('Ymd').'.pdf');
+    }
+
+    /** Déclare un signalement d'abus (RF-SUP-05 / RF-ART-07). */
+    public function store(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'cible_type' => ['required', 'string', 'in:article,boutique,livreur,utilisateur,avis,livraison'],
+            'cible_id' => ['required', 'uuid'],
+            'motif' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $signalement = Signalement::query()->create([
+            'cible_type' => $data['cible_type'],
+            'cible_id' => $data['cible_id'],
+            'motif' => $data['motif'],
+            'description' => $data['description'] ?? null,
+            'statut' => 'ouvert',
+            'utilisateur_id' => $request->user()->id,
+        ]);
+
+        return response()->json(['signalement' => ['id' => $signalement->id, 'statut' => $signalement->statut]], 201);
+    }
+
+    /** File admin des signalements. */
+    public function reportsIndex(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $signalements = Signalement::query()
+            ->when($request->query('statut'), fn ($q, $s) => $q->where('statut', $s))
+            ->with('utilisateur:id,nom,telephone')
+            ->orderBy('cree_le')->paginate(30);
+
+        return response()->json([
+            'signalements' => $signalements->getCollection()->map(fn ($s) => [
+                'id' => $s->id,
+                'cible_type' => $s->cible_type,
+                'cible_id' => $s->cible_id,
+                'motif' => $s->motif,
+                'description' => $s->description,
+                'statut' => $s->statut,
+                'resolution' => $s->resolution,
+                'auteur' => $s->utilisateur ? ['nom' => $s->utilisateur->nom, 'telephone' => $s->utilisateur->telephone] : null,
+                'cree_le' => $s->cree_le,
+            ]),
+            'meta' => ['total' => $signalements->total()],
+        ]);
+    }
+
+    /** Traite un signalement : statut + résolution (admin). */
+    public function reportsUpdate(Request $request, string $id): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $s = Signalement::query()->findOrFail($id);
+        $data = $request->validate([
+            'statut' => ['required', 'in:ouvert,en_cours,resolu,rejete'],
+            'resolution' => ['nullable', 'string', 'max:1000'],
+        ]);
+        $s->statut = $data['statut'];
+        $s->resolution = $data['resolution'] ?? $s->resolution;
+        $s->traite_par_id = $request->user()->id;
+        $s->save();
+
+        return response()->json(['signalement' => ['id' => $s->id, 'statut' => $s->statut]]);
     }
 
     /** Synthèse paiements admin (dashboard). */

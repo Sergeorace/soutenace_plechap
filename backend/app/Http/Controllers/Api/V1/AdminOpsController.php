@@ -3,8 +3,16 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Abonnement;
+use App\Models\Article;
+use App\Models\Boutique;
+use App\Models\Commande;
 use App\Models\JournalAudit;
 use App\Models\ListeNoire;
+use App\Models\Litige;
+use App\Models\Livraison;
+use App\Models\ModeleMessage;
+use App\Models\TicketSupport;
 use App\Models\Utilisateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -113,5 +121,84 @@ class AdminOpsController extends Controller
         $entree->save();
 
         return response()->json(['message' => 'Sanction levée.']);
+    }
+
+    /** Tableau de bord admin : volumes et encours (RF-RAP-03). */
+    public function dashboard(): JsonResponse
+    {
+        abort_unless(request()->user()->hasRole('administrateur') || request()->user()->hasRole('gestionnaire'), 403);
+
+        return response()->json([
+            'utilisateurs' => Utilisateur::query()->count(),
+            'boutiques' => Boutique::query()->count(),
+            'boutiques_actives' => Boutique::query()->where('statut', 'active')->count(),
+            'articles' => Article::query()->count(),
+            'commandes' => Commande::query()->count(),
+            'commandes_en_cours' => Commande::query()->whereIn('statut', ['confirmee', 'en_preparation', 'prete', 'en_livraison'])->count(),
+            'livraisons_actives' => Livraison::query()->whereIn('statut', ['assignee', 'acceptee', 'en_route_retrait', 'colis_recupere', 'en_cours_livraison', 'arrive_destination'])->count(),
+            'litiges_ouverts' => Litige::query()->whereNotIn('statut', ['resolu', 'rejete', 'clos'])->count(),
+            'tickets_ouverts' => TicketSupport::query()->whereIn('statut', ['ouvert', 'en_cours'])->count(),
+            'abonnements_actifs' => Abonnement::query()->where('statut', 'actif')->count(),
+        ]);
+    }
+
+    /** Modèles de messages (RF-ADM-06). */
+    public function templatesIndex(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $modeles = ModeleMessage::query()->orderBy('code')->get();
+
+        return response()->json([
+            'modeles' => $modeles->map(fn ($m) => [
+                'id' => $m->id, 'code' => $m->code, 'canal' => $m->canal,
+                'titre' => $m->titre, 'texte' => $m->texte, 'actif' => (bool) $m->actif,
+            ]),
+        ]);
+    }
+
+    public function templateStore(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $data = $this->validateTemplate($request);
+        $modele = ModeleMessage::query()->create($data + ['actif' => $data['actif'] ?? true]);
+
+        return response()->json(['modele' => ['id' => $modele->id]], 201);
+    }
+
+    public function templateUpdate(Request $request, string $id): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $modele = ModeleMessage::query()->findOrFail($id);
+        $modele->fill($this->validateTemplate($request, partial: true));
+        $modele->save();
+
+        return response()->json(['modele' => ['id' => $modele->id]]);
+    }
+
+    public function templateDestroy(Request $request, string $id): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $modele = ModeleMessage::query()->findOrFail($id);
+        $modele->delete();
+
+        return response()->json(['message' => 'Modèle supprimé.']);
+    }
+
+    /** @return array<string, mixed> */
+    private function validateTemplate(Request $request, bool $partial = false): array
+    {
+        $req = $partial ? 'sometimes' : 'required';
+
+        return $request->validate([
+            'code' => [$req, 'string', 'max:60', 'unique:modele_message,code'.($partial ? ','.$request->route('id') : '')],
+            'canal' => [$req, 'string', 'in:push,sms,whatsapp,email,in_app'],
+            'titre' => ['nullable', 'string', 'max:120'],
+            'texte' => [$req, 'string', 'max:2000'],
+            'actif' => ['nullable', 'boolean'],
+        ]);
     }
 }

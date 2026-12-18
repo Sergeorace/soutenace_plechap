@@ -853,4 +853,34 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get downloadPdf => 'Télécharger le PDF';
+
+  @override
+  String get send => 'Envoyer';
+
+  @override
+  String get supportTitle => 'Aide & support';
+
+  @override
+  String get supportSubtitle => 'FAQ et tickets';
+
+  @override
+  String get supportFaq => 'Questions fréquentes';
+
+  @override
+  String get supportMyTickets => 'Mes tickets';
+
+  @override
+  String get supportNoTickets => 'Aucun ticket pour le moment.';
+
+  @override
+  String get supportNewTicket => 'Nouveau ticket';
+
+  @override
+  String get supportSubject => 'Sujet';
+
+  @override
+  String get supportMessage => 'Message';
+
+  @override
+  String get supportReply => 'Votre réponse';
 }

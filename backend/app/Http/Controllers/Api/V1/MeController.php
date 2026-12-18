@@ -28,6 +28,25 @@ class MeController extends Controller
         return response()->json(['utilisateur' => $this->payload($user)]);
     }
 
+    /** PATCH /me/notification-prefs — préférences de notification par canal (RF-COM-05). */
+    public function notificationPrefs(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $data = $request->validate([
+            'push' => ['nullable', 'boolean'],
+            'sms' => ['nullable', 'boolean'],
+            'in_app' => ['nullable', 'boolean'],
+            'email' => ['nullable', 'boolean'],
+        ]);
+
+        $prefs = $user->preferences ?? [];
+        $prefs['notifications'] = array_merge($prefs['notifications'] ?? [], array_filter($data, fn ($v) => $v !== null));
+        $user->preferences = $prefs;
+        $user->save();
+
+        return response()->json(['preferences' => $user->preferences]);
+    }
+
     /** GET /me/roles — rôles disponibles et rôle(s) actif(s) du compte. */
     public function roles(Request $request): JsonResponse
     {

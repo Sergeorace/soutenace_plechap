@@ -62,7 +62,7 @@
 | RF-ART-04 | États article | M | Liste articles | `PATCH /articles/{id}/state` | article | API | fait |
 | RF-ART-05 | Publication mobile rapide | M | Édition article (caméra) | upload compressé `POST /uploads` | article, photo_article | intégration | en cours |
 | RF-ART-06 | Catégories + étiquettes | M | (admin) Catégories | `GET/POST /categories`, `/tags` | categorie, etiquette, article_etiquette | API | en cours |
-| RF-ART-07 | Signalement article | S | Fiche article | `POST /reports` (article) | signalement | API | à faire |
+| RF-ART-07 | Signalement article | S | Fiche article | `POST /reports` (toutes cibles) | signalement | API | fait |
 | RF-ART-08 | Prix promo + codes | C | Édition article, Panier | `POST /articles/{id}/promotions`, `POST /cart/validate` (code) | promotion, code_promo | API | à faire |
 | RF-ART-09 | Duplication/import | C | Import Excel/CSV | `POST /articles/import` | article | API | à faire |
 | RF-ART-10 | Historique stock | S | Stock et alertes | `GET /articles/{id}/stock-movements` | mouvement_stock | API | fait |
@@ -199,7 +199,7 @@
 | RF-COM-02 | Messages types | M | (serveur) | `GET /admin/message-templates` | modele_message | API | à faire |
 | RF-COM-03 | Alertes commerçant | M | (serveur) | jobs événements | notification | job | à faire |
 | RF-COM-04 | Alerte proximité | S | (serveur) | job ETA → notif J-5min | notification | job | à faire |
-| RF-COM-05 | Préférences notifications | S | Paramètres | `PATCH /me/notification-prefs` | utilisateur (prefs) | API | à faire |
+| RF-COM-05 | Préférences notifications | S | Paramètres | `PATCH /me/notification-prefs` | utilisateur.preferences | API | fait |
 | RF-COM-06 | Appel masqué | C | Suivi | — (WebRTC/broker) | — | non testable (pas de provider) | à faire |
 | RF-COM-07 | Chat court | C | Suivi | `POST /deliveries/{id}/messages` | message_ticket? → à décider | API | à faire |
 | RF-COM-08 | i18n FR + structure ewe/kbp | S | (toutes) | fichiers ARB | l10n | widget | à faire |
@@ -233,8 +233,8 @@
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
 | RF-RAP-01 | Dashboard commerçant | M | Tableau de bord, Finances | `GET /shops/{id}/dashboard`, `/reports` | commande, paiement, article | API | à faire |
-| RF-RAP-02 | Dashboard livreur | S | Gains | `GET /courier/stats` | livraison, commission | API | à faire |
-| RF-RAP-03 | Dashboard admin | S | Pilotage | `GET /admin/dashboard` | toutes | API | à faire |
+| RF-RAP-02 | Dashboard livreur | S | Gains | `GET /courier/stats` | livraison, caisse_livreur | API | fait |
+| RF-RAP-03 | Dashboard admin | S | Pilotage | `GET /admin/dashboard` | toutes | API | fait |
 | RF-RAP-04 | Alertes pilotage | C | Pilotage | jobs + notifications | — | job | à faire |
 | RF-RAP-05 | Exports PDF/Excel/CSV | S | Finances, Rapports | `GET /reports/finance.csv`, `GET /reports/finance.pdf`, `GET /shops/{id}/reports/sales.csv` | paiement, ecriture_comptable | API | fait |
 
@@ -247,7 +247,7 @@
 | RF-ADM-03 | Zones, tarifs, commissions, offres | M | Zones et tarifs, Commissions | `CRUD /admin/zones`, `/admin/tariffs`, `/admin/plans` | zone, tarif_livraison, offre_abonnement | API | à faire |
 | RF-ADM-04 | Contenu vitrine | M | Contenu vitrine | `CRUD /admin/banners`, `/admin/pages`, `/admin/featured` | banniere, page_information | API | à faire |
 | RF-ADM-05 | Litiges, remboursements, sanctions | S | Litiges | `GET /admin/litiges`, `POST .../resolve`, `GET/POST/DELETE /admin/blacklist` | litige, remboursement, liste_noire | API | fait |
-| RF-ADM-06 | Modèles messages + notifications | S | Modèles | `CRUD /admin/message-templates` | modele_message | API | à faire |
+| RF-ADM-06 | Modèles messages + notifications | S | Modèles | `CRUD /admin/message-templates` | modele_message | API | fait |
 | RF-ADM-07 | Journal d'audit | S | Journal d'audit | `GET /admin/audit` | journal_audit | API | fait |
 | RF-ADM-08 | Points relais | C | Points relais | `CRUD /admin/relay-points` | point_relais | API | à faire |
 | RF-ADM-09 | Versions + maintenance + interrupteurs | M | Versions et interrupteurs | `GET /app-config` (public), `/admin/config` | app_config | API | à faire |
@@ -256,11 +256,11 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-SUP-01 | Centre d'aide | S | Aide et support | `GET /help/faqs` | page_information? → faq (donnée seed) | API | à faire |
-| RF-SUP-02 | Ticket support | S | Aide (ticket) | `POST /tickets`, `GET /tickets/{id}` | ticket_support, message_ticket | API | à faire |
+| RF-SUP-01 | Centre d'aide | S | Aide et support | `GET /help/faqs` + écran /aide | page_information | API+app | fait |
+| RF-SUP-02 | Ticket support | S | Aide (ticket) | `POST /tickets`, `GET /tickets/{id}`, messages + app /aide | ticket_support, message_ticket | API+app | fait |
 | RF-SUP-03 | Contact support | S | Aide | url_launcher tel/WhatsApp | — | widget | à faire |
-| RF-SUP-04 | File tickets admin | S | Tickets de support | `GET /admin/tickets`, `POST .../reply` | ticket_support, message_ticket | API | à faire |
-| RF-SUP-05 | Signalement d'abus | S | (contextuel) | `POST /reports` | signalement | API | à faire |
+| RF-SUP-04 | File tickets admin | S | Tickets de support | `GET /admin/tickets`, `POST /admin/tickets/{id}/reply` (interne/statut) | ticket_support, message_ticket | API | fait |
+| RF-SUP-05 | Signalement d'abus | S | (contextuel) | `POST /reports` + `GET/PATCH /admin/reports` | signalement | API | fait |
 | RF-SUP-06 | Tutoriels | C | Aide | `GET /help/tutorials` | page_information | API | à faire |
 
 ## Module MOB — Fonctions transverses Flutter (13)

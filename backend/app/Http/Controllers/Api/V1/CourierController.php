@@ -256,6 +256,30 @@ class CourierController extends Controller
         ]);
     }
 
+    /** Tableau de bord livreur : volumes, gains, taux de réussite (RF-RAP-02). */
+    public function stats(Request $request): JsonResponse
+    {
+        $livreur = $this->livreur($request, required: true);
+
+        $parStatut = Livraison::query()->where('livreur_id', $livreur->id)
+            ->selectRaw('statut, count(*) as n')->groupBy('statut')->pluck('n', 'statut');
+        $terminees = (int) ($parStatut['livree'] ?? 0) + (int) ($parStatut['cloturee'] ?? 0);
+        $total = (int) $parStatut->sum();
+        $gains = (int) Livraison::query()->where('livreur_id', $livreur->id)
+            ->whereIn('statut', ['livree', 'cloturee'])->sum('montant_encaisse');
+
+        return response()->json([
+            'total_livraisons' => $total,
+            'livrees' => $terminees,
+            'en_cours' => (int) $parStatut->only(['assignee', 'acceptee', 'en_route_retrait', 'colis_recupere', 'en_cours_livraison', 'arrive_destination'])->sum(),
+            'echecs' => (int) ($parStatut['echec_livraison'] ?? 0),
+            'taux_reussite' => $total > 0 ? round($terminees / $total * 100, 1) : null,
+            'gains_encaisse' => $gains,
+            'solde_caisse' => $this->service->soldeCaisse($livreur),
+            'note_moyenne' => $livreur->note_moyenne,
+        ]);
+    }
+
     /** Reversement des espèces encaissées vers la plateforme (RF-PAI-06). */
     public function cashReverse(Request $request): JsonResponse
     {

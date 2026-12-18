@@ -87,6 +87,12 @@ class AccountScreen extends ConsumerWidget {
             onTap: () => context.push('/litiges'),
           ),
           _MenuTile(
+            icon: Icons.support_agent_outlined,
+            title: l10n.supportTitle,
+            subtitle: l10n.supportSubtitle,
+            onTap: () => context.push('/aide'),
+          ),
+          _MenuTile(
             icon: Icons.storefront_outlined,
             title: l10n.merchantSpace,
             subtitle: l10n.myShops,

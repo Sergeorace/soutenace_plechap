@@ -1698,6 +1698,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Télécharger le PDF'**
   String get downloadPdf;
+
+  /// No description provided for @send.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer'**
+  String get send;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aide & support'**
+  String get supportTitle;
+
+  /// No description provided for @supportSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'FAQ et tickets'**
+  String get supportSubtitle;
+
+  /// No description provided for @supportFaq.
+  ///
+  /// In fr, this message translates to:
+  /// **'Questions fréquentes'**
+  String get supportFaq;
+
+  /// No description provided for @supportMyTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes tickets'**
+  String get supportMyTickets;
+
+  /// No description provided for @supportNoTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun ticket pour le moment.'**
+  String get supportNoTickets;
+
+  /// No description provided for @supportNewTicket.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau ticket'**
+  String get supportNewTicket;
+
+  /// No description provided for @supportSubject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sujet'**
+  String get supportSubject;
+
+  /// No description provided for @supportMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message'**
+  String get supportMessage;
+
+  /// No description provided for @supportReply.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse'**
+  String get supportReply;
 }
 
 class _AppLocalizationsDelegate

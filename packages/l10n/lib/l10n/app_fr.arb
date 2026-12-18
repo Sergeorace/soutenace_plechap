@@ -330,5 +330,15 @@
     "statementCsv": "Relevé CSV",
     "subscriptionInvoices": "Mes factures",
     "subscriptionNoInvoices": "Aucune facture pour le moment.",
-    "downloadPdf": "Télécharger le PDF"
+    "downloadPdf": "Télécharger le PDF",
+    "send": "Envoyer",
+    "supportTitle": "Aide & support",
+    "supportSubtitle": "FAQ et tickets",
+    "supportFaq": "Questions fréquentes",
+    "supportMyTickets": "Mes tickets",
+    "supportNoTickets": "Aucun ticket pour le moment.",
+    "supportNewTicket": "Nouveau ticket",
+    "supportSubject": "Sujet",
+    "supportMessage": "Message",
+    "supportReply": "Votre réponse"
 }
