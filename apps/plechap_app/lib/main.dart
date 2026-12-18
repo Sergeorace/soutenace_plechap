@@ -10,8 +10,12 @@ import 'package:plechap_l10n/plechap_l10n.dart';
 import 'features/account/account_screen.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
+import 'features/order/cart_screen.dart';
+import 'features/order/checkout_screen.dart';
+import 'features/order/my_orders_screen.dart';
 import 'features/shop/my_articles_screen.dart';
 import 'features/shop/my_shops_screen.dart';
+import 'features/shop/shop_orders_screen.dart';
 import 'features/vitrine/article_screen.dart';
 import 'features/vitrine/boutiques_screen.dart';
 import 'features/vitrine/catalog_screen.dart';
@@ -20,6 +24,24 @@ import 'features/vitrine/vitrine_home_screen.dart';
 
 void main() {
   runApp(const ProviderScope(child: PlechapApp()));
+}
+
+/// Chemins accessibles sans compte : vitrine, panier et tunnel de commande.
+/// Les sous-chemins métier (`/boutiques/:id/articles`, `/articles/:id/edit`)
+/// restent privés.
+bool _isPublicPath(String location) {
+  const exact = {'/', '/login', '/catalogue', '/panier', '/commande', '/boutiques'};
+  if (exact.contains(location)) return true;
+  for (final prefix in ['/articles/', '/boutiques/', '/pages/']) {
+    if (location.startsWith(prefix)) {
+      final rest = location.substring(prefix.length);
+      // Un seul segment = ressource publique ; plus = espace privé.
+      if (rest.isNotEmpty && !rest.contains('/')) {
+        return prefix != '/articles/' || !rest.endsWith('/edit');
+      }
+    }
+  }
+  return false;
 }
 
 class PlechapApp extends ConsumerWidget {
@@ -41,6 +63,10 @@ class PlechapApp extends ConsumerWidget {
         GoRoute(path: '/boutiques/:slug', builder: (_, state) => BoutiqueScreen(slug: state.pathParameters['slug']!)),
         GoRoute(path: '/pages/:slug', builder: (_, state) => InfoPageScreen(slug: state.pathParameters['slug']!)),
 
+        // --- Panier & commande (invité ou compte) ---
+        GoRoute(path: '/panier', builder: (_, _) => const CartScreen()),
+        GoRoute(path: '/commande', builder: (_, _) => const CheckoutScreen()),
+
         // --- Authentification ---
         GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
 
@@ -58,14 +84,16 @@ class PlechapApp extends ConsumerWidget {
           builder: (_, state) => ArticleFormScreen(shopId: '', articleId: state.pathParameters['id']),
         ),
         GoRoute(path: '/admin/boutiques', builder: (_, _) => const AdminShopsScreen()),
+        GoRoute(path: '/mes-commandes', builder: (_, _) => const MyOrdersScreen()),
+        GoRoute(
+          path: '/boutiques/:id/commandes',
+          builder: (_, state) => ShopOrdersScreen(shopId: state.pathParameters['id']!),
+        ),
       ],
       redirect: (context, state) {
         final auth = ref.read(authControllerProvider);
         final location = state.matchedLocation;
-        final publicPaths = ['/', '/catalogue', '/articles/', '/boutiques', '/pages/'];
-        final isPublic = location == '/' ||
-            publicPaths.any((p) => p != '/' && location.startsWith(p)) ||
-            location == '/login';
+        final isPublic = _isPublicPath(location);
 
         if (auth.status == AuthStatus.unknown) return null; // restauration en cours
         if (!auth.isAuthenticated && !isPublic) return '/login';

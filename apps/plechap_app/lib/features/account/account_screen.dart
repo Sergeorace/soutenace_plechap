@@ -44,6 +44,12 @@ class AccountScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 16),
           _MenuTile(
+            icon: Icons.receipt_long_outlined,
+            title: l10n.myOrders,
+            subtitle: l10n.orderDetail,
+            onTap: () => context.push('/mes-commandes'),
+          ),
+          _MenuTile(
             icon: Icons.storefront_outlined,
             title: l10n.merchantSpace,
             subtitle: l10n.myShops,

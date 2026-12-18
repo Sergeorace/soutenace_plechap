@@ -630,6 +630,324 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Administration'**
   String get adminSpace;
+
+  /// No description provided for @cart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Panier'**
+  String get cart;
+
+  /// No description provided for @cartEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre panier est vide.'**
+  String get cartEmpty;
+
+  /// No description provided for @addToCart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter au panier'**
+  String get addToCart;
+
+  /// No description provided for @addedToCart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouté au panier'**
+  String get addedToCart;
+
+  /// No description provided for @checkout.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commander'**
+  String get checkout;
+
+  /// No description provided for @myOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes commandes'**
+  String get myOrders;
+
+  /// No description provided for @total.
+  ///
+  /// In fr, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @subtotal.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sous-total'**
+  String get subtotal;
+
+  /// No description provided for @deliveryFee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison'**
+  String get deliveryFee;
+
+  /// No description provided for @freeDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison offerte'**
+  String get freeDelivery;
+
+  /// No description provided for @paymentMethod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode de paiement'**
+  String get paymentMethod;
+
+  /// No description provided for @payOnDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement à la livraison'**
+  String get payOnDelivery;
+
+  /// No description provided for @payCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get payCash;
+
+  /// No description provided for @mobileMoney.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mobile Money'**
+  String get mobileMoney;
+
+  /// No description provided for @paymentMixed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mixte (acompte + reste)'**
+  String get paymentMixed;
+
+  /// No description provided for @address.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de livraison'**
+  String get address;
+
+  /// No description provided for @chooseAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir une adresse'**
+  String get chooseAddress;
+
+  /// No description provided for @newAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle adresse'**
+  String get newAddress;
+
+  /// No description provided for @neighborhood.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get neighborhood;
+
+  /// No description provided for @landmark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repère'**
+  String get landmark;
+
+  /// No description provided for @addressDetails.
+  ///
+  /// In fr, this message translates to:
+  /// **'Précisions (étage, point de repère…)'**
+  String get addressDetails;
+
+  /// No description provided for @zone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zone'**
+  String get zone;
+
+  /// No description provided for @deliverySlot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créneau souhaité'**
+  String get deliverySlot;
+
+  /// No description provided for @urgency.
+  ///
+  /// In fr, this message translates to:
+  /// **'Urgence'**
+  String get urgency;
+
+  /// No description provided for @standard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Standard'**
+  String get standard;
+
+  /// No description provided for @urgent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Express'**
+  String get urgent;
+
+  /// No description provided for @confirmOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la commande'**
+  String get confirmOrder;
+
+  /// No description provided for @orderConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande confirmée !'**
+  String get orderConfirmed;
+
+  /// No description provided for @orderConfirmedHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le commerçant vous contactera pour confirmer.'**
+  String get orderConfirmedHint;
+
+  /// No description provided for @shareWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Partager sur WhatsApp'**
+  String get shareWhatsapp;
+
+  /// No description provided for @cancelOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler la commande'**
+  String get cancelOrder;
+
+  /// No description provided for @orderCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande annulée.'**
+  String get orderCancelled;
+
+  /// No description provided for @orderDetail.
+  ///
+  /// In fr, this message translates to:
+  /// **'Détail de la commande'**
+  String get orderDetail;
+
+  /// No description provided for @quantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quantité'**
+  String get quantity;
+
+  /// No description provided for @shopOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get shopOrders;
+
+  /// No description provided for @confirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer'**
+  String get confirm;
+
+  /// No description provided for @rejectOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get rejectOrder;
+
+  /// No description provided for @rejectReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif du refus'**
+  String get rejectReason;
+
+  /// No description provided for @manualOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande manuelle'**
+  String get manualOrder;
+
+  /// No description provided for @clientName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du client'**
+  String get clientName;
+
+  /// No description provided for @clientPhone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du client'**
+  String get clientPhone;
+
+  /// No description provided for @orderCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commande créée.'**
+  String get orderCreated;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente'**
+  String get statusPending;
+
+  /// No description provided for @statusConfirmed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmée'**
+  String get statusConfirmed;
+
+  /// No description provided for @statusPreparing.
+  ///
+  /// In fr, this message translates to:
+  /// **'En préparation'**
+  String get statusPreparing;
+
+  /// No description provided for @statusReady.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prête'**
+  String get statusReady;
+
+  /// No description provided for @statusInDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'En livraison'**
+  String get statusInDelivery;
+
+  /// No description provided for @statusDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livrée'**
+  String get statusDelivered;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulée'**
+  String get statusCancelled;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clôturée'**
+  String get statusClosed;
+
+  /// No description provided for @statusDisputed.
+  ///
+  /// In fr, this message translates to:
+  /// **'En litige'**
+  String get statusDisputed;
+
+  /// No description provided for @orderNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'N° {numero}'**
+  String orderNumber(String numero);
+
+  /// No description provided for @itemsInOrder.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun article} =1{1 article} other{{count} articles}}'**
+  String itemsInOrder(int count);
 }
 
 class _AppLocalizationsDelegate

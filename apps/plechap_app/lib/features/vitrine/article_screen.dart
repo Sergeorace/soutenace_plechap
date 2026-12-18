@@ -5,18 +5,27 @@ import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../order/cart_controller.dart';
 import 'providers.dart';
 
 /// Fiche article publique (RF-VIT-04) : photos, description, variantes, boutique.
-class ArticleScreen extends ConsumerWidget {
+class ArticleScreen extends ConsumerStatefulWidget {
   const ArticleScreen({super.key, required this.articleId});
 
   final String articleId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ArticleScreen> createState() => _ArticleScreenState();
+}
+
+class _ArticleScreenState extends ConsumerState<ArticleScreen> {
+  String? _varianteId;
+  bool _ajoutEnCours = false;
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final articleAsync = ref.watch(_articleProvider(articleId));
+    final articleAsync = ref.watch(_articleProvider(widget.articleId));
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.articlesCount(1))),
@@ -69,8 +78,13 @@ class ArticleScreen extends ConsumerWidget {
                         ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            _varianteId == v['id'] ? Icons.radio_button_checked : Icons.radio_button_off,
+                            color: _varianteId == v['id'] ? PlechapColors.orange : null,
+                          ),
                           title: Text(v['libelle'] as String? ?? ''),
                           trailing: Text(Format.money((v['prix'] as num?) ?? 0)),
+                          onTap: () => setState(() => _varianteId = v['id'] as String?),
                         ),
                     ],
                     if (boutique != null) ...[
@@ -94,6 +108,34 @@ class ArticleScreen extends ConsumerWidget {
           );
         },
       ),
+      bottomNavigationBar: articleAsync.value != null && articleAsync.value!['etat'] == 'publie'
+          ? SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: FilledButton.icon(
+                  onPressed: _ajoutEnCours ? null : _ajouterAuPanier,
+                  icon: _ajoutEnCours
+                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.add_shopping_cart),
+                  label: Text(l10n.addToCart),
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _ajouterAuPanier() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() => _ajoutEnCours = true);
+    final ok = await ref.read(cartControllerProvider.notifier).add(
+          articleId: widget.articleId,
+          varianteId: _varianteId,
+        );
+    if (!mounted) return;
+    setState(() => _ajoutEnCours = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ok ? l10n.addedToCart : l10n.errorGeneric)),
     );
   }
 

@@ -51,7 +51,17 @@ class MyShopsScreen extends ConsumerWidget {
                       ),
                       title: Text(s['nom'] as String? ?? ''),
                       subtitle: Text(_statutLabel(l10n, s['statut'] as String? ?? '')),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            icon: const Icon(Icons.receipt_long_outlined),
+                            tooltip: l10n.shopOrders,
+                            onPressed: () => context.push('/boutiques/${s['id']}/commandes'),
+                          ),
+                          const Icon(Icons.chevron_right),
+                        ],
+                      ),
                       onTap: () => context.push('/boutiques/${s['id']}/articles'),
                     ),
                   );

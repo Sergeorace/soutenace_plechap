@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../order/cart_controller.dart';
 import 'providers.dart';
 import 'widgets/article_card.dart';
 
@@ -15,11 +16,21 @@ class VitrineHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final home = ref.watch(vitrineHomeProvider);
+    final cartCount = ref.watch(cartCountProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appTitle),
         actions: [
+          IconButton(
+            icon: Badge(
+              isLabelVisible: cartCount > 0,
+              label: Text('$cartCount'),
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+            tooltip: l10n.cart,
+            onPressed: () => context.push('/panier'),
+          ),
           IconButton(
             icon: const Icon(Icons.person_outline),
             tooltip: l10n.navAccount,

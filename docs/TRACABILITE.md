@@ -71,29 +71,29 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-CMD-01 | Panier persistant + stock | M | Panier | `GET/POST/PATCH/DELETE /cart` | panier, ligne_panier, article | API + domaine | à faire |
-| RF-CMD-02 | Scission par boutique | M | Tunnel commande | `POST /orders` (→ N commandes) | commande, ligne_commande | domaine + API | à faire |
-| RF-CMD-03 | Tunnel 4 étapes | M | Adresse → Créneau → Paiement → Confirmation | `POST /orders` | commande, adresse | E2E | à faire |
-| RF-CMD-04 | Frais de livraison | M | Étape paiement | `GET /shipping/quote` | tarif_livraison, zone | domaine | à faire |
-| RF-CMD-05 | 3 modes de paiement | M | Étape paiement | `POST /orders` (mode_paiement) | commande, paiement | API | à faire |
-| RF-CMD-06 | Confirmation + délai | M | Commandes (commerçant) | `POST /orders/{id}/confirm`, job annulation | commande, historique_commande | API + job | à faire |
-| RF-CMD-07 | Modification/annulation | M | Détail commande | `PATCH /orders/{id}`, `POST /orders/{id}/cancel` | commande | API | à faire |
-| RF-CMD-08 | Commande manuelle | M | Commande manuelle | `POST /shops/{id}/manual-orders` | commande, livraison, utilisateur | API | à faire |
-| RF-CMD-09 | Commander via WhatsApp | S | Fiche article | `GET /share/whatsapp?article=` | article, boutique | widget | à faire |
-| RF-CMD-10 | Historique + reçu PDF | S | Mes commandes, Reçu | `GET /orders`, `GET /orders/{id}/receipt.pdf` | commande, paiement | API | à faire |
+| RF-CMD-01 | Panier persistant + stock | M | Panier | `GET/POST/PATCH/DELETE /cart` (+X-Guest-Token) | panier, ligne_panier, article | API + Flutter | fait |
+| RF-CMD-02 | Scission par boutique | M | Tunnel commande | `POST /orders` (→ N commandes) | commande, ligne_commande | domaine + API | fait |
+| RF-CMD-03 | Tunnel 4 étapes | M | Adresse → Paiement → Récap → Confirmation | `POST /orders`, `POST /shipping/quote` | commande, adresse | Flutter | fait |
+| RF-CMD-04 | Frais de livraison | M | Étape paiement | `POST /shipping/quote`, `POST /cart/quote` | tarif_livraison, zone | domaine + API | fait |
+| RF-CMD-05 | 3 modes de paiement | M | Étape paiement | `POST /orders` (mode_paiement) | commande, paiement | API | en cours |
+| RF-CMD-06 | Confirmation + délai | M | Commandes (commerçant) | `POST /shops/{shop}/orders/{id}/confirm`, `/status` | commande, historique_commande, mouvement_stock | API | en cours |
+| RF-CMD-07 | Modification/annulation | M | Mes commandes | `POST /orders/{id}/cancel`, transitions commerçant | commande, mouvement_stock | API + Flutter | en cours |
+| RF-CMD-08 | Commande manuelle | M | Commandes (commerçant) | `POST /shops/{shop}/orders` | commande, ligne_commande | API + Flutter | fait |
+| RF-CMD-09 | Commander via WhatsApp | S | Commande | `GET /orders/{id}/whatsapp` | commande, panier | API + Flutter | en cours |
+| RF-CMD-10 | Historique + reçu PDF | S | Mes commandes | `GET /orders`, `GET /orders/{id}` | commande, historique_commande | API + Flutter | en cours |
 | RF-CMD-11 | Favoris + code promo | C | Favoris, Panier | `GET/POST/DELETE /favorites`, `/cart` (promo) | favori, code_promo | API | à faire |
 
 ## Module ADR — Adresses et localisation (9)
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-ADR-01 | Adresse 3 niveaux | M | Adresse | `GET/POST /addresses` | adresse, zone | API | à faire |
-| RF-ADR-02 | Pointage carte + repères | M | Adresse (carte) | `GET /places`, `GET /zones` | repere_lieu, zone | API | à faire |
+| RF-ADR-01 | Adresse 3 niveaux | M | Adresse | `GET/POST /addresses` (quartier/repère/précisions) | adresse, zone | API + Flutter | fait |
+| RF-ADR-02 | Pointage carte + repères | M | Adresse | `GET /zones`, `repere_lieu` (modèle) | repere_lieu, zone | API | en cours |
 | RF-ADR-03 | Lien WhatsApp / partage position | M | Adresse | `POST /addresses/from-share` | adresse | API | à faire |
-| RF-ADR-04 | Adresse incomplète | M | Tunnel commande | validation serveur | adresse | domaine | à faire |
-| RF-ADR-05 | Zone + distance auto | M | Étape paiement | `GET /shipping/quote` (PostGIS) | zone, tarif_livraison | domaine | à faire |
-| RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `GET /addresses/{id}/pluscode` | adresse.code_lieu | domaine | à faire |
-| RF-ADR-07 | Carnet d'adresses | S | Carnet adresses | `GET/POST/PATCH/DELETE /addresses` | adresse | API | à faire |
+| RF-ADR-04 | Adresse incomplète | M | Tunnel commande | zone obligatoire (`OrderService::creerAdresse`) | adresse | domaine + API | fait |
+| RF-ADR-05 | Zone + distance auto | M | Tunnel commande | `zoneDepuisPosition` (ST_Covers) + grille tarifaire | zone, tarif_livraison | domaine + API | fait |
+| RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `adresse.code_lieu` (stocké) | adresse | API | en cours |
+| RF-ADR-07 | Carnet d'adresses | S | Carnet adresses | `GET/POST/PATCH/DELETE /addresses` | adresse | API + Flutter | fait |
 | RF-ADR-08 | Suggestions repères | S | Adresse (saisie) | `GET /places/autocomplete` | repere_lieu | API | à faire |
 | RF-ADR-09 | Note vocale + photo façade | C | Adresse | `POST /addresses/{id}/attachments` | adresse | API | à faire |
 

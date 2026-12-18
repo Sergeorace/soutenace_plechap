@@ -668,6 +668,367 @@ paths:
       responses:
         '200':
           description: Page supprimée
+
+  # ==================== Phase 3 : panier & commandes ====================
+  /cart:
+    get:
+      tags: [cart]
+      summary: Contenu du panier (invité via X-Guest-Token ou compte)
+      operationId: getCart
+      parameters:
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Panier
+        '422':
+          description: Ni compte ni jeton invité
+    delete:
+      tags: [cart]
+      summary: Vider le panier
+      operationId: clearCart
+      parameters:
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Panier vidé
+  /cart/items:
+    post:
+      tags: [cart]
+      summary: Ajouter un article au panier
+      operationId: addCartItem
+      parameters:
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [article_id]
+              properties:
+                article_id: {type: string, format: uuid}
+                variante_article_id: {type: string, format: uuid, nullable: true}
+                quantite: {type: integer, minimum: 1, maximum: 999, default: 1}
+      responses:
+        '201':
+          description: Ligne ajoutée
+  /cart/items/{id}:
+    patch:
+      tags: [cart]
+      summary: Modifier la quantité (0 = suppression)
+      operationId: updateCartItem
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantite]
+              properties:
+                quantite: {type: integer, minimum: 0, maximum: 999}
+      responses:
+        '200':
+          description: Ligne mise à jour
+    delete:
+      tags: [cart]
+      summary: Retirer une ligne du panier
+      operationId: removeCartItem
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Ligne retirée
+  /cart/quote:
+    post:
+      tags: [cart]
+      summary: Devis des frais de livraison du panier
+      operationId: cartQuote
+      parameters:
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                adresse_id: {type: string, format: uuid, nullable: true}
+                adresse: {type: object}
+                urgence: {type: string, enum: [standard, urgent], default: standard}
+      responses:
+        '200':
+          description: Devis par boutique
+  /shipping/quote:
+    post:
+      tags: [cart]
+      summary: Alias du devis de livraison (tunnel étape 3)
+      operationId: shippingQuote
+      parameters:
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Devis
+  /zones:
+    get:
+      tags: [cart]
+      summary: Zones de livraison (autocomplétion adresse)
+      operationId: listZones
+      responses:
+        '200':
+          description: Zones
+  /orders:
+    get:
+      tags: [orders]
+      summary: Commandes du compte
+      operationId: myOrders
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Liste paginée
+    post:
+      tags: [orders]
+      summary: Créer les commandes depuis le panier (une par boutique)
+      operationId: createOrders
+      parameters:
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode_paiement]
+              properties:
+                adresse_id: {type: string, format: uuid, nullable: true}
+                adresse:
+                  type: object
+                  properties:
+                    zone_id: {type: string, format: uuid}
+                    quartier: {type: string}
+                    ville: {type: string, default: Lomé}
+                    repere: {type: string}
+                    precisions: {type: string}
+                    code_lieu: {type: string}
+                    libelle: {type: string}
+                    latitude: {type: number}
+                    longitude: {type: number}
+                mode_paiement: {type: string, enum: [a_la_livraison, especes, mobile_money, mixte]}
+                creneau: {type: string, nullable: true}
+                urgence: {type: string, enum: [standard, urgent], default: standard}
+                cle_idempotence: {type: string, maxLength: 80, nullable: true}
+      responses:
+        '201':
+          description: Commandes créées (une par boutique)
+  /orders/{id}:
+    get:
+      tags: [orders]
+      summary: Détail d'une commande (lignes, adresse, historique)
+      operationId: getOrder
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Commande
+  /orders/{id}/cancel:
+    post:
+      tags: [orders]
+      summary: Annuler une commande avant expédition
+      operationId: cancelOrder
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                motif: {type: string, maxLength: 500}
+      responses:
+        '200':
+          description: Commande annulée
+  /orders/{id}/whatsapp:
+    get:
+      tags: [orders]
+      summary: Lien de partage WhatsApp de la commande
+      operationId: orderWhatsapp
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: X-Guest-Token, in: header, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Message + lien wa.me
+  /addresses:
+    get:
+      tags: [addresses]
+      summary: Carnet d'adresses du compte
+      operationId: listAddresses
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Adresses
+    post:
+      tags: [addresses]
+      summary: Créer une adresse (quartier/repère/précisions + zone)
+      operationId: createAddress
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                libelle: {type: string, nullable: true}
+                quartier: {type: string, nullable: true}
+                ville: {type: string, nullable: true}
+                repere: {type: string, nullable: true}
+                precisions: {type: string, nullable: true}
+                code_lieu: {type: string, nullable: true}
+                zone_id: {type: string, format: uuid, nullable: true}
+                latitude: {type: number, nullable: true}
+                longitude: {type: number, nullable: true}
+                principale: {type: boolean, nullable: true}
+      responses:
+        '201':
+          description: Adresse créée
+  /addresses/{id}:
+    patch:
+      tags: [addresses]
+      summary: Modifier une adresse
+      operationId: updateAddress
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Adresse mise à jour
+    delete:
+      tags: [addresses]
+      summary: Supprimer une adresse
+      operationId: deleteAddress
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Adresse supprimée
+  /shops/{shop}/orders:
+    get:
+      tags: [merchant-orders]
+      summary: File des commandes de la boutique
+      operationId: shopOrders
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: statut, in: query, required: false, schema: {type: string}}
+      responses:
+        '200':
+          description: Commandes paginées
+    post:
+      tags: [merchant-orders]
+      summary: Créer une commande manuelle (comptoir/appel/WhatsApp)
+      operationId: manualOrder
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [lignes]
+              properties:
+                lignes:
+                  type: array
+                  items:
+                    type: object
+                    required: [article_id, quantite]
+                    properties:
+                      article_id: {type: string, format: uuid}
+                      variante_article_id: {type: string, format: uuid, nullable: true}
+                      quantite: {type: integer, minimum: 1}
+                client_nom: {type: string, nullable: true}
+                client_telephone: {type: string, nullable: true}
+                mode_paiement: {type: string, enum: [a_la_livraison, especes, mobile_money, mixte], nullable: true}
+                note: {type: string, nullable: true}
+      responses:
+        '201':
+          description: Commande manuelle créée (statut confirmee)
+  /shops/{shop}/orders/{id}:
+    get:
+      tags: [merchant-orders]
+      summary: Détail d'une commande boutique (lignes, client, historique)
+      operationId: shopOrderDetail
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Commande
+  /shops/{shop}/orders/{id}/confirm:
+    post:
+      tags: [merchant-orders]
+      summary: Confirmer la commande (décrémente le stock)
+      operationId: confirmShopOrder
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Commande confirmée
+  /shops/{shop}/orders/{id}/reject:
+    post:
+      tags: [merchant-orders]
+      summary: Refuser/annuler une commande avec motif
+      operationId: rejectShopOrder
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motif]
+              properties:
+                motif: {type: string, maxLength: 500}
+      responses:
+        '200':
+          description: Commande annulée avec motif
+  /shops/{shop}/orders/{id}/status:
+    post:
+      tags: [merchant-orders]
+      summary: Transition de statut (préparation, livraison, clôture…)
+      operationId: updateShopOrderStatus
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut:
+                  type: string
+                  enum: [confirmee, en_preparation, prete, en_livraison, livree, cloturee, annulee]
+                commentaire: {type: string, nullable: true, maxLength: 500}
+      responses:
+        '200':
+          description: Statut mis à jour
 components:
   securitySchemes:
     bearerAuth:

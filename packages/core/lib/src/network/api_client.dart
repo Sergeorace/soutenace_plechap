@@ -17,6 +17,9 @@ class ApiClient {
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }
+          // Jeton panier invité : toujours envoyé (backend l'ignore si le
+          // compte est authentifié et s'en sert pour fusionner le panier).
+          options.headers['X-Guest-Token'] = await _tokens.ensureGuestToken();
           handler.next(options);
         },
       ),

@@ -1,0 +1,148 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:plechap_core/plechap_core.dart';
+import 'package:plechap_l10n/plechap_l10n.dart';
+
+import 'cart_controller.dart';
+
+final _ordersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+  (ref) => ref.watch(orderRepositoryProvider).myOrders(),
+);
+
+/// Libellé localisé d'un statut de commande (partagé avec l'espace commerçant).
+String statutLabelOf(AppLocalizations l10n, String s) => switch (s) {
+      'en_attente_paiement' || 'en_attente_confirmation' || 'panier' => l10n.statusPending,
+      'confirmee' => l10n.statusConfirmed,
+      'en_preparation' => l10n.statusPreparing,
+      'prete' => l10n.statusReady,
+      'en_livraison' => l10n.statusInDelivery,
+      'livree' => l10n.statusDelivered,
+      'cloturee' => l10n.statusClosed,
+      'annulee' => l10n.statusCancelled,
+      'en_litige' || 'retournee' || 'echec_livraison' => l10n.statusDisputed,
+      _ => s,
+    };
+
+/// Historique des commandes client (RF-CMD-05/10) : statuts, annulation, WhatsApp.
+class MyOrdersScreen extends ConsumerWidget {
+  const MyOrdersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final orders = ref.watch(_ordersProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.myOrders)),
+      body: orders.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+        data: (list) {
+          if (list.isEmpty) {
+            return Center(child: Text(l10n.cartEmpty));
+          }
+          return RefreshIndicator(
+            onRefresh: () async => ref.invalidate(_ordersProvider),
+            child: ListView.separated(
+              padding: const EdgeInsets.all(16),
+              itemCount: list.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (_, i) => _OrderCard(order: list[i]),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _OrderCard extends ConsumerWidget {
+  const _OrderCard({required this.order});
+
+  final Map<String, dynamic> order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final statut = order['statut'] as String? ?? '';
+    final boutique = order['boutique'] as Map<String, dynamic>?;
+    final annulable = ['panier', 'en_attente_paiement', 'en_attente_confirmation', 'confirmee', 'en_preparation'].contains(statut);
+
+    return Card(
+      child: ExpansionTile(
+        title: Text(l10n.orderNumber(order['numero'] as String? ?? '')),
+        subtitle: Text('${boutique?['nom'] ?? ''} · ${statutLabelOf(l10n, statut)}'),
+        trailing: Text(Format.money((order['total'] as num?) ?? 0)),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Column(
+              children: [
+                _row(l10n.subtotal, Format.money((order['total'] as num?) ?? 0)),
+                _row(l10n.deliveryFee, Format.money((order['frais_livraison'] as num?) ?? 0)),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.share, size: 18),
+                      label: Text(l10n.shareWhatsapp),
+                      onPressed: () => _whatsapp(context, ref, l10n),
+                    ),
+                    if (annulable)
+                      TextButton.icon(
+                        icon: const Icon(Icons.cancel_outlined, size: 18, color: Colors.red),
+                        label: Text(l10n.cancelOrder, style: const TextStyle(color: Colors.red)),
+                        onPressed: () => _annuler(context, ref, l10n),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [Text(label), Text(value)],
+        ),
+      );
+
+  Future<void> _whatsapp(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    try {
+      final data = await ref.read(orderRepositoryProvider).whatsappLink(order['id'] as String);
+      await Clipboard.setData(ClipboardData(text: data['lien'] as String? ?? data['message'] as String? ?? ''));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.shareWhatsapp)));
+      }
+    } catch (_) {/* silencieux */}
+  }
+
+  Future<void> _annuler(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.cancelOrder),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.cancelOrder)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(orderRepositoryProvider).cancelOrder(order['id'] as String);
+      ref.invalidate(_ordersProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+}

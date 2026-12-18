@@ -95,5 +95,72 @@
     "roleCourier": "Livreur",
     "roleAdmin": "Administrateur",
     "merchantSpace": "Espace commerçant",
-    "adminSpace": "Administration"
+    "adminSpace": "Administration",
+    "cart": "Panier",
+    "cartEmpty": "Votre panier est vide.",
+    "addToCart": "Ajouter au panier",
+    "addedToCart": "Ajouté au panier",
+    "checkout": "Commander",
+    "myOrders": "Mes commandes",
+    "total": "Total",
+    "subtotal": "Sous-total",
+    "deliveryFee": "Livraison",
+    "freeDelivery": "Livraison offerte",
+    "paymentMethod": "Mode de paiement",
+    "payOnDelivery": "Paiement à la livraison",
+    "payCash": "Espèces",
+    "mobileMoney": "Mobile Money",
+    "paymentMixed": "Mixte (acompte + reste)",
+    "address": "Adresse de livraison",
+    "chooseAddress": "Choisir une adresse",
+    "newAddress": "Nouvelle adresse",
+    "neighborhood": "Quartier",
+    "landmark": "Repère",
+    "addressDetails": "Précisions (étage, point de repère…)",
+    "zone": "Zone",
+    "deliverySlot": "Créneau souhaité",
+    "urgency": "Urgence",
+    "standard": "Standard",
+    "urgent": "Express",
+    "confirmOrder": "Confirmer la commande",
+    "orderConfirmed": "Commande confirmée !",
+    "orderConfirmedHint": "Le commerçant vous contactera pour confirmer.",
+    "shareWhatsapp": "Partager sur WhatsApp",
+    "cancelOrder": "Annuler la commande",
+    "orderCancelled": "Commande annulée.",
+    "orderDetail": "Détail de la commande",
+    "quantity": "Quantité",
+    "shopOrders": "Commandes",
+    "confirm": "Confirmer",
+    "rejectOrder": "Refuser",
+    "rejectReason": "Motif du refus",
+    "manualOrder": "Commande manuelle",
+    "clientName": "Nom du client",
+    "clientPhone": "Téléphone du client",
+    "orderCreated": "Commande créée.",
+    "statusPending": "En attente",
+    "statusConfirmed": "Confirmée",
+    "statusPreparing": "En préparation",
+    "statusReady": "Prête",
+    "statusInDelivery": "En livraison",
+    "statusDelivered": "Livrée",
+    "statusCancelled": "Annulée",
+    "statusClosed": "Clôturée",
+    "statusDisputed": "En litige",
+    "orderNumber": "N° {numero}",
+    "itemsInOrder": "{count, plural, =0{aucun article} =1{1 article} other{{count} articles}}",
+    "@orderNumber": {
+        "placeholders": {
+            "numero": {
+                "type": "String"
+            }
+        }
+    },
+    "@itemsInOrder": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    }
 }

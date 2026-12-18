@@ -288,4 +288,175 @@ class AppLocalizationsKbp extends AppLocalizations {
 
   @override
   String get adminSpace => 'Administration';
+
+  @override
+  String get cart => 'Panier';
+
+  @override
+  String get cartEmpty => 'Votre panier est vide.';
+
+  @override
+  String get addToCart => 'Ajouter au panier';
+
+  @override
+  String get addedToCart => 'Ajouté au panier';
+
+  @override
+  String get checkout => 'Commander';
+
+  @override
+  String get myOrders => 'Mes commandes';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get subtotal => 'Sous-total';
+
+  @override
+  String get deliveryFee => 'Livraison';
+
+  @override
+  String get freeDelivery => 'Livraison offerte';
+
+  @override
+  String get paymentMethod => 'Mode de paiement';
+
+  @override
+  String get payOnDelivery => 'Paiement à la livraison';
+
+  @override
+  String get payCash => 'Espèces';
+
+  @override
+  String get mobileMoney => 'Mobile Money';
+
+  @override
+  String get paymentMixed => 'Mixte (acompte + reste)';
+
+  @override
+  String get address => 'Adresse de livraison';
+
+  @override
+  String get chooseAddress => 'Choisir une adresse';
+
+  @override
+  String get newAddress => 'Nouvelle adresse';
+
+  @override
+  String get neighborhood => 'Quartier';
+
+  @override
+  String get landmark => 'Repère';
+
+  @override
+  String get addressDetails => 'Précisions (étage, point de repère…)';
+
+  @override
+  String get zone => 'Zone';
+
+  @override
+  String get deliverySlot => 'Créneau souhaité';
+
+  @override
+  String get urgency => 'Urgence';
+
+  @override
+  String get standard => 'Standard';
+
+  @override
+  String get urgent => 'Express';
+
+  @override
+  String get confirmOrder => 'Confirmer la commande';
+
+  @override
+  String get orderConfirmed => 'Commande confirmée !';
+
+  @override
+  String get orderConfirmedHint =>
+      'Le commerçant vous contactera pour confirmer.';
+
+  @override
+  String get shareWhatsapp => 'Partager sur WhatsApp';
+
+  @override
+  String get cancelOrder => 'Annuler la commande';
+
+  @override
+  String get orderCancelled => 'Commande annulée.';
+
+  @override
+  String get orderDetail => 'Détail de la commande';
+
+  @override
+  String get quantity => 'Quantité';
+
+  @override
+  String get shopOrders => 'Commandes';
+
+  @override
+  String get confirm => 'Confirmer';
+
+  @override
+  String get rejectOrder => 'Refuser';
+
+  @override
+  String get rejectReason => 'Motif du refus';
+
+  @override
+  String get manualOrder => 'Commande manuelle';
+
+  @override
+  String get clientName => 'Nom du client';
+
+  @override
+  String get clientPhone => 'Téléphone du client';
+
+  @override
+  String get orderCreated => 'Commande créée.';
+
+  @override
+  String get statusPending => 'En attente';
+
+  @override
+  String get statusConfirmed => 'Confirmée';
+
+  @override
+  String get statusPreparing => 'En préparation';
+
+  @override
+  String get statusReady => 'Prête';
+
+  @override
+  String get statusInDelivery => 'En livraison';
+
+  @override
+  String get statusDelivered => 'Livrée';
+
+  @override
+  String get statusCancelled => 'Annulée';
+
+  @override
+  String get statusClosed => 'Clôturée';
+
+  @override
+  String get statusDisputed => 'En litige';
+
+  @override
+  String orderNumber(String numero) {
+    return 'N° $numero';
+  }
+
+  @override
+  String itemsInOrder(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count articles',
+      one: '1 article',
+      zero: 'aucun article',
+    );
+    return '$_temp0';
+  }
 }
