@@ -262,6 +262,7 @@ class Phase4Test extends TestCase
         // Le code en clair n'est jamais stocké : on le lit dans la notification.
         $notif = Notification::query()
             ->where('utilisateur_id', $livraison->commande->utilisateur_id)
+            ->where('contenu', 'like', '%Code de remise :%')
             ->latest('cree_le')->firstOrFail();
 
         return substr($notif->contenu, strpos($notif->contenu, 'Code de remise : ') + 17, 4);

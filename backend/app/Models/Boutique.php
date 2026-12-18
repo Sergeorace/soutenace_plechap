@@ -40,4 +40,9 @@ class Boutique extends BaseModel
     {
         return $this->hasMany(Commande::class, 'boutique_id');
     }
+
+    public function portefeuille(): HasOne
+    {
+        return $this->hasOne(Portefeuille::class, 'boutique_id');
+    }
 }

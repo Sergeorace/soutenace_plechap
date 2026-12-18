@@ -46,6 +46,11 @@ class Commande extends BaseModel
         return $this->hasOne(Livraison::class, 'commande_id');
     }
 
+    public function paiements(): HasMany
+    {
+        return $this->hasMany(Paiement::class, 'commande_id');
+    }
+
     /** Commande modifiable par le client (avant confirmation commerçant). */
     public function isModifiableParClient(): bool
     {

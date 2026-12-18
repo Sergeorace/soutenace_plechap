@@ -7,6 +7,7 @@ use App\Models\Livraison;
 use App\Models\Livreur;
 use App\Models\OffreCourse;
 use App\Services\Livraison\DeliveryService;
+use App\Services\Paiement\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -223,6 +224,29 @@ class CourierController extends Controller
             'plafond' => $caisse?->plafond,
             'devise' => $caisse?->devise ?? 'XOF',
         ]);
+    }
+
+    /** Reversement des espèces encaissées vers la plateforme (RF-PAI-06). */
+    public function cashReverse(Request $request): JsonResponse
+    {
+        $livreur = $this->livreur($request, required: true);
+        $data = $request->validate([
+            'montant' => ['required', 'integer', 'min:1'],
+            'reference_tx' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        $reversement = app(PaymentService::class)->reversementLivreur(
+            $livreur, (int) $data['montant'], $data['reference_tx'] ?? null
+        );
+
+        return response()->json([
+            'reversement' => [
+                'id' => $reversement->id,
+                'montant' => (int) $reversement->montant,
+                'statut' => $reversement->statut,
+                'solde_caisse' => $this->service->soldeCaisse($livreur),
+            ],
+        ], 201);
     }
 
     // ------------------------------------------------------------------

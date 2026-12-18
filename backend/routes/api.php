@@ -6,13 +6,18 @@ use App\Http\Controllers\Api\V1\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Api\V1\AdresseController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\AvisController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CourierController;
 use App\Http\Controllers\Api\V1\DeliveryController;
+use App\Http\Controllers\Api\V1\LitigeController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MerchantOrderController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\ShopController;
+use App\Http\Controllers\Api\V1\SubscriptionController;
 use App\Http\Controllers\Api\V1\TrackingController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\VitrineController;
@@ -72,6 +77,12 @@ Route::prefix('v1')->group(function () {
     // --- Suivi public d'une livraison par numéro (RF-SUI-01/02/05) ---
     Route::get('/tracking/{numero}', [TrackingController::class, 'show']);
 
+    // --- Paiements : webhook opérateur public + catalogue abonnements + avis boutique ---
+    Route::post('/webhooks/payment/{provider}', [PaymentController::class, 'webhook'])
+        ->middleware('throttle:60,1');
+    Route::get('/subscription/plans', [SubscriptionController::class, 'plans']);
+    Route::get('/boutiques/{id}/avis', [AvisController::class, 'forBoutique']);
+
     Route::middleware('auth:sanctum')->group(function () {
         // --- Compte (RF-CPT-02, RF-CPT-07) ---
         Route::get('/me', [AuthController::class, 'me']);
@@ -123,6 +134,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/shops/{shop}/orders/{id}/confirm', [MerchantOrderController::class, 'confirm']);
         Route::post('/shops/{shop}/orders/{id}/reject', [MerchantOrderController::class, 'reject']);
 
+        // --- Paiements, portefeuilles, abonnements (RF-PAI, RF-ABO) ---
+        Route::post('/payments', [PaymentController::class, 'store']);
+        Route::get('/payments/{id}', [PaymentController::class, 'show']);
+        Route::post('/payments/{id}/simulate', [PaymentController::class, 'simulate']);
+        Route::get('/wallets', [PaymentController::class, 'wallets']);
+        Route::post('/shops/{shop}/payouts', [PaymentController::class, 'payout']);
+        Route::get('/subscription/me', [SubscriptionController::class, 'me']);
+        Route::post('/subscription/subscribe', [SubscriptionController::class, 'subscribe']);
+        Route::post('/subscription/cancel', [SubscriptionController::class, 'cancel']);
+
+        // --- Litiges & avis (INC, EVA) ---
+        Route::post('/litiges', [LitigeController::class, 'store']);
+        Route::get('/litiges/mine', [LitigeController::class, 'mine']);
+        Route::post('/avis', [AvisController::class, 'store']);
+
         // --- Livraisons (RF-LIV-01/04/05, RF-SUI-01/04/06) ---
         Route::get('/deliveries/mine', [DeliveryController::class, 'mine']);
         Route::get('/livreurs', [DeliveryController::class, 'couriers']);
@@ -148,6 +174,7 @@ Route::prefix('v1')->group(function () {
             Route::post('/positions', [CourierController::class, 'positions'])
                 ->middleware('throttle:120,1');
             Route::get('/cash', [CourierController::class, 'cash']);
+            Route::post('/cash/reverse', [CourierController::class, 'cashReverse']);
         });
 
         // --- Administration (validation boutiques, catégories, pages) ---
@@ -161,6 +188,16 @@ Route::prefix('v1')->group(function () {
             Route::post('/pages', [AdminPageController::class, 'store']);
             Route::patch('/pages/{id}', [AdminPageController::class, 'update']);
             Route::delete('/pages/{id}', [AdminPageController::class, 'destroy']);
+
+            // --- Litiges, abonnements, rapports (INC, ABO, RAP) ---
+            Route::get('/litiges', [LitigeController::class, 'adminIndex']);
+            Route::post('/litiges/{id}/resolve', [LitigeController::class, 'resolve']);
+            Route::get('/subscriptions/stats', [SubscriptionController::class, 'stats']);
+            Route::get('/reports/payments', [ReportController::class, 'paymentsStats']);
+            Route::get('/reports/finance.csv', [ReportController::class, 'finance']);
         });
+
+        // --- Rapport des ventes d'une boutique (propriétaire/admin) ---
+        Route::get('/shops/{shop}/reports/sales.csv', [ReportController::class, 'sales']);
     });
 });

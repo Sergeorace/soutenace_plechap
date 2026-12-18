@@ -42,6 +42,11 @@ class Livreur extends BaseModel
         return $this->hasOne(CaisseLivreur::class, 'livreur_id');
     }
 
+    public function portefeuille(): HasOne
+    {
+        return $this->hasOne(Portefeuille::class, 'livreur_id');
+    }
+
     public function documents(): HasMany
     {
         return $this->hasMany(DocumentLivreur::class, 'livreur_id');

@@ -17,6 +17,7 @@ use App\Models\OffreCourse;
 use App\Models\PositionGps;
 use App\Models\PreuveLivraison;
 use App\Models\Utilisateur;
+use App\Services\Paiement\PaymentService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -118,6 +119,11 @@ class DeliveryService
             // Synchronise la commande quand la livraison aboutit.
             $this->syncCommande($livraison);
 
+            // Libère le séquestre mobile money une fois la livraison effective.
+            if (in_array($livraison->statut, ['livree', 'cloturee'], true) && $livraison->commande) {
+                app(PaymentService::class)->libererSequestre($livraison->commande);
+            }
+
             // Notifications client (simulées SMS/push).
             $this->notifierStatut($livraison, $statut);
 
@@ -167,7 +173,14 @@ class DeliveryService
             ->whereDoesntHave('livraisons', fn ($q) => $q->whereIn('statut', [
                 'assignee', 'acceptee', 'en_route_retrait', 'colis_recupere', 'en_cours_livraison', 'arrive_destination',
             ]))
-            ->get();
+            ->get()
+            // Plafond de caisse : un livreur au-delà du plafond ne reçoit pas d'offre (RF-PAI-05).
+            ->reject(function (Livreur $l) {
+                $plafond = $l->caisse?->plafond;
+
+                return $plafond !== null && $this->soldeCaisse($l) >= (int) $plafond;
+            })
+            ->values();
 
         $offres = [];
         foreach ($candidats as $livreur) {
@@ -382,7 +395,8 @@ class DeliveryService
         if ($commande) {
             $livraison->montant_encaisse = $commande->total;
             $livraison->devise_encaisse = $commande->devise ?? 'XOF';
-            $livraison->mode_encaisse = $commande->mode_paiement === 'especes' ? 'especes' : ($commande->mode_paiement ?? 'especes');
+            $livraison->mode_encaisse = in_array($commande->mode_paiement, ['especes', 'a_la_livraison', 'mixte'], true)
+                ? 'especes' : ($commande->mode_paiement ?? 'especes');
             $livraison->save();
         }
 
@@ -407,9 +421,16 @@ class DeliveryService
             }
         }
 
-        return $this->transition($livraison, 'livree', $auteur ?? $livreur->utilisateur, 'Remise effectuee', [
+        $livraisonLivree = $this->transition($livraison, 'livree', $auteur ?? $livreur->utilisateur, 'Remise effectuee', [
             'latitude' => $latitude, 'longitude' => $longitude,
         ]);
+
+        // Encaissement espèces : trace le paiement côté comptabilité (RF-PAI-04).
+        if ($livraisonLivree->mode_encaisse === 'especes' && $livraisonLivree->commande) {
+            app(PaymentService::class)->encaisserALaLivraison($livraisonLivree, $livreur);
+        }
+
+        return $livraisonLivree;
     }
 
     // ------------------------------------------------------------------

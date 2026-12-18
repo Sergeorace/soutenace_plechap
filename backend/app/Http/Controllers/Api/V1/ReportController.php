@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\Boutique;
+use App\Models\Commande;
+use App\Models\EcritureComptable;
+use App\Models\Paiement;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/** Rapports CSV : ventes (commerçant/admin) et finance (admin) — module RAP. */
+class ReportController extends Controller
+{
+    /** Export CSV des commandes soldées (admin : tout ; boutique : les siennes). */
+    public function sales(Request $request, string $shop): StreamedResponse
+    {
+        $boutique = Boutique::findOrFail($shop);
+        $user = $request->user();
+        abort_unless($boutique->utilisateur_id === $user->id
+            || $user->hasRole('administrateur') || $user->hasRole('gestionnaire'), 403);
+
+        $commandes = Commande::query()
+            ->where('boutique_id', $boutique->id)
+            ->whereIn('statut', ['livree', 'cloturee'])
+            ->orderByDesc('cree_le')->get();
+
+        return $this->csv('ventes_'.$boutique->slug.'.csv',
+            ['numero', 'date', 'total', 'frais_livraison', 'statut'],
+            $commandes->map(fn ($c) => [
+                $c->numero, substr((string) $c->cree_le, 0, 10), (int) $c->total,
+                (int) $c->frais_livraison, $c->statut,
+            ])->all());
+    }
+
+    /** Export CSV du journal comptable (admin). */
+    public function finance(Request $request): StreamedResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $ecritures = EcritureComptable::query()->orderByDesc('date_ecr')->limit(10000)->get();
+
+        return $this->csv('finance_'.now()->format('Ymd').'.csv',
+            ['date', 'libelle', 'sens', 'montant', 'devise'],
+            $ecritures->map(fn ($e) => [
+                (string) $e->date_ecr, $e->libelle, $e->sens,
+                (int) $e->montant, $e->devise ?? 'XOF',
+            ])->all());
+    }
+
+    /** Synthèse paiements admin (dashboard). */
+    public function paymentsStats(): JsonResponse
+    {
+        abort_unless(request()->user()->hasRole('administrateur') || request()->user()->hasRole('gestionnaire'), 403);
+
+        return response()->json([
+            'par_statut' => Paiement::query()->selectRaw('statut, count(*) as n, sum(montant) as total')->groupBy('statut')->get(),
+        ]);
+    }
+
+    /** @param list<list<string|int>> $rows */
+    private function csv(string $filename, array $header, array $rows): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($header, $rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF"); // BOM UTF-8
+            fputcsv($out, $header, ';');
+            foreach ($rows as $row) {
+                fputcsv($out, $row, ';');
+            }
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+}

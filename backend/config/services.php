@@ -18,6 +18,11 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'mobile_money' => [
+        // Secret HMAC des webhooks opérateurs (simulateur en dev).
+        'webhook_secret' => env('MOBILE_MONEY_WEBHOOK_SECRET', 'plechap-sim-secret'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],
