@@ -109,6 +109,27 @@ class PaymentController extends Controller
         ]], 201);
     }
 
+    /** Remboursement d'un paiement confirmé (admin — RF-PAI-08). */
+    public function refund(Request $request, string $id): JsonResponse
+    {
+        $paiement = Paiement::query()->findOrFail($id);
+        $data = $request->validate([
+            'montant' => ['required', 'integer', 'min:1'],
+            'motif' => ['required', 'string', 'max:300'],
+        ]);
+
+        $remboursement = $this->service->rembourser(
+            $paiement, (int) $data['montant'], $data['motif'], $request->user()
+        );
+
+        return response()->json(['remboursement' => [
+            'id' => $remboursement->id,
+            'montant' => (int) $remboursement->montant,
+            'statut' => $remboursement->statut,
+            'paiement_statut' => $paiement->fresh()->statut,
+        ]], 201);
+    }
+
     /** Portefeuilles de l'utilisateur : client, boutiques, livreur (RF-PAI-07). */
     public function wallets(Request $request): JsonResponse
     {

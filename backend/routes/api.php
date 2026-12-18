@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\Admin\CategorieController as AdminCategorieController;
 use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\V1\Admin\ShopController as AdminShopController;
+use App\Http\Controllers\Api\V1\AdminOpsController;
 use App\Http\Controllers\Api\V1\AdresseController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
@@ -13,6 +14,7 @@ use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\LitigeController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MerchantOrderController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\ReportController;
@@ -138,6 +140,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/payments', [PaymentController::class, 'store']);
         Route::get('/payments/{id}', [PaymentController::class, 'show']);
         Route::post('/payments/{id}/simulate', [PaymentController::class, 'simulate']);
+        Route::post('/payments/{id}/refund', [PaymentController::class, 'refund'])
+            ->middleware('role:administrateur,gestionnaire');
         Route::get('/wallets', [PaymentController::class, 'wallets']);
         Route::post('/shops/{shop}/payouts', [PaymentController::class, 'payout']);
         Route::get('/subscription/me', [SubscriptionController::class, 'me']);
@@ -148,6 +152,12 @@ Route::prefix('v1')->group(function () {
         Route::post('/litiges', [LitigeController::class, 'store']);
         Route::get('/litiges/mine', [LitigeController::class, 'mine']);
         Route::post('/avis', [AvisController::class, 'store']);
+
+        // --- Centre de notifications (RF-COM-09) ---
+        Route::get('/notifications', [NotificationController::class, 'index']);
+        Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);
+        Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
+        Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead']);
 
         // --- Livraisons (RF-LIV-01/04/05, RF-SUI-01/04/06) ---
         Route::get('/deliveries/mine', [DeliveryController::class, 'mine']);
@@ -195,6 +205,8 @@ Route::prefix('v1')->group(function () {
             Route::get('/subscriptions/stats', [SubscriptionController::class, 'stats']);
             Route::get('/reports/payments', [ReportController::class, 'paymentsStats']);
             Route::get('/reports/finance.csv', [ReportController::class, 'finance']);
+            Route::get('/audit', [AdminOpsController::class, 'audit']);
+            Route::get('/users', [AdminOpsController::class, 'users']);
         });
 
         // --- Rapport des ventes d'une boutique (propriétaire/admin) ---

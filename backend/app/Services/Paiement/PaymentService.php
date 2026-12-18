@@ -8,11 +8,13 @@ use App\Models\CaisseLivreur;
 use App\Models\Commande;
 use App\Models\Commission;
 use App\Models\EcritureComptable;
+use App\Models\JournalAudit;
 use App\Models\Livraison;
 use App\Models\Livreur;
 use App\Models\OperationPortefeuille;
 use App\Models\Paiement;
 use App\Models\Portefeuille;
+use App\Models\Remboursement;
 use App\Models\Reversement;
 use App\Models\Sequestre;
 use App\Models\Utilisateur;
@@ -235,6 +237,54 @@ class PaymentService
                 'portefeuille_id' => $portefeuille->id,
                 'date_op' => now(),
             ]);
+        });
+    }
+
+    /**
+     * Remboursement (RF-PAI-08) : tracé dans `remboursement`, écriture
+     * comptable au débit, séquestre annulé si remboursement total.
+     */
+    public function rembourser(Paiement $paiement, int $montant, string $motif, Utilisateur $auteur): Remboursement
+    {
+        abort_unless($paiement->statut === 'confirme', 422, 'Seul un paiement confirmé est remboursable.');
+        abort_if($montant <= 0 || $montant > (int) $paiement->montant, 422, 'Montant de remboursement invalide.');
+
+        return DB::transaction(function () use ($paiement, $montant, $motif, $auteur) {
+            $remboursement = Remboursement::query()->create([
+                'montant' => $montant,
+                'devise' => $paiement->devise ?? 'XOF',
+                'motif' => $motif,
+                'statut' => 'effectue',
+                'paiement_id' => $paiement->id,
+                'demande_par_id' => $auteur->id,
+                'traite_le' => now(),
+            ]);
+
+            $this->journaliser('Remboursement '.$paiement->reference, $montant, 'debit',
+                $paiement->devise ?? 'XOF', $paiement->id, null, $remboursement->id);
+
+            // Remboursement total → le paiement passe à `rembourse` et le
+            // séquestre encore bloqué est annulé.
+            if ($montant >= (int) $paiement->montant) {
+                $paiement->statut = 'rembourse';
+                $paiement->save();
+                $sequestre = $paiement->sequestre;
+                if ($sequestre && $sequestre->statut === 'bloque') {
+                    $sequestre->statut = 'annule';
+                    $sequestre->save();
+                }
+            }
+
+            JournalAudit::query()->create([
+                'action' => 'paiement.remboursement',
+                'cible' => 'paiement',
+                'cible_id' => $paiement->id,
+                'details' => json_encode(['montant' => $montant, 'motif' => $motif]),
+                'date_action' => now(),
+                'utilisateur_id' => $auteur->id,
+            ]);
+
+            return $remboursement;
         });
     }
 
