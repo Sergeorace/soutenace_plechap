@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../shared/download_file.dart';
 import 'providers.dart';
 
 final _walletsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
@@ -19,7 +20,16 @@ class WalletsScreen extends ConsumerWidget {
     final wallets = ref.watch(_walletsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.walletsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.walletsTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.download_outlined),
+            tooltip: l10n.statementCsv,
+            onPressed: () => _releve(context, ref, l10n),
+          ),
+        ],
+      ),
       body: wallets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(child: Text(l10n.errorGeneric)),
@@ -39,6 +49,18 @@ class WalletsScreen extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  /// Relevé CSV des opérations (RF-PAI-09).
+  Future<void> _releve(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    try {
+      final bytes = await ref.read(paymentRepositoryProvider).statementCsv();
+      await saveAndOpen(bytes, 'releve-portefeuille.csv');
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:plechap_core/src/errors/failures.dart';
 import 'package:plechap_core/src/security/token_store.dart';
@@ -60,6 +62,19 @@ class ApiClient {
       request('PATCH', path, data: data);
 
   Future<dynamic> delete(String path) => request('DELETE', path);
+
+  /// Télécharge un fichier binaire (PDF, CSV) avec les mêmes intercepteurs.
+  Future<Uint8List> download(String path) async {
+    try {
+      final response = await _dio.get<List<int>>(
+        path,
+        options: Options(responseType: ResponseType.bytes),
+      );
+      return Uint8List.fromList(response.data ?? const []);
+    } on DioException catch (e) {
+      throw _mapError(e);
+    }
+  }
 
   /// Upload multipart (photos, logos) — `champ` = nom du champ fichier.
   Future<dynamic> upload(

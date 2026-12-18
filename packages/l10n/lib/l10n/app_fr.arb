@@ -325,5 +325,7 @@
     "returnMotifRetour": "Retour",
     "returnMotifEchange": "Échange",
     "returnMotifDefaut": "Défaut produit",
-    "returnMotifAutre": "Autre"
+    "returnMotifAutre": "Autre",
+    "receiptPdf": "Reçu PDF",
+    "statementCsv": "Relevé CSV"
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Boutique;
 use App\Models\Commande;
 use App\Models\Livreur;
+use App\Models\OperationPortefeuille;
 use App\Models\Paiement;
 use App\Models\Portefeuille;
 use App\Services\Paiement\PaymentService;
@@ -162,6 +163,48 @@ class PaymentController extends Controller
                     ]),
             ]),
         ]);
+    }
+
+    /** GET /wallets/statement.csv — relevé CSV des opérations (RF-PAI-09). */
+    public function statementCsv(Request $request)
+    {
+        $user = $request->user();
+        $boutiqueIds = Boutique::query()
+            ->where('utilisateur_id', $user->id)
+            ->orWhereHas('employes', fn ($e) => $e->where('utilisateur_id', $user->id)->where('actif', true))
+            ->pluck('id');
+        $livreurIds = Livreur::query()->where('utilisateur_id', $user->id)->pluck('id');
+
+        $portefeuilleIds = Portefeuille::query()
+            ->where(function ($q) use ($user, $boutiqueIds, $livreurIds) {
+                $q->where('utilisateur_id', $user->id)
+                    ->orWhereIn('boutique_id', $boutiqueIds)
+                    ->orWhereIn('livreur_id', $livreurIds);
+            })
+            ->pluck('id');
+
+        $operations = OperationPortefeuille::query()
+            ->whereIn('portefeuille_id', $portefeuilleIds)
+            ->with('portefeuille:id,type')
+            ->orderBy('date_op')
+            ->get();
+
+        return response()->streamDownload(function () use ($operations) {
+            $out = fopen('php://output', 'w');
+            fprintf($out, "sep=,\n");
+            fputcsv($out, ['date', 'portefeuille', 'type', 'montant', 'devise', 'libelle'], ';');
+            foreach ($operations as $o) {
+                fputcsv($out, [
+                    $o->date_op,
+                    $o->portefeuille?->type ?? '',
+                    $o->type,
+                    $o->montant,
+                    $o->devise ?? 'XOF',
+                    $o->libelle,
+                ], ';');
+            }
+            fclose($out);
+        }, 'releve-portefeuille.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     /** @return array<string, mixed> */

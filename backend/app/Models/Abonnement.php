@@ -10,6 +10,13 @@ class Abonnement extends BaseModel
 {
     protected $table = 'abonnement';
 
+    protected $casts = [
+        'debut' => 'datetime',
+        'echeance' => 'datetime',
+        'essai_jusqu_au' => 'datetime',
+        'prochain_rappel_le' => 'datetime',
+    ];
+
     //
 
     public function offre(): BelongsTo

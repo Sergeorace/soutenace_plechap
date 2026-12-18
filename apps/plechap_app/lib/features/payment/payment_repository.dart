@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:plechap_core/plechap_core.dart';
 
 /// Accès aux endpoints paiements / portefeuilles / abonnements / litiges / avis (phase 5).
@@ -46,6 +48,13 @@ class PaymentRepository {
 
   Future<Map<String, dynamic>> subscribe(String offreId) async =>
       Map<String, dynamic>.from(await _api.post('/subscription/subscribe', data: {'offre_id': offreId}) as Map);
+
+  /// Relevé CSV des opérations du portefeuille (RF-PAI-09).
+  Future<Uint8List> statementCsv() => _api.download('/wallets/statement.csv');
+
+  /// Change d'offre d'abonnement (RF-ABO-05).
+  Future<Map<String, dynamic>> changeSubscription(String offreId) async =>
+      Map<String, dynamic>.from((await _api.post('/subscription/change', data: {'offre_id': offreId}) as Map)['abonnement'] as Map);
 
   Future<void> cancelSubscription() => _api.post('/subscription/cancel');
 

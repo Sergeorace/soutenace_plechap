@@ -80,7 +80,7 @@
 | RF-CMD-07 | Modification/annulation | M | Mes commandes | `POST /orders/{id}/cancel`, transitions commerçant | commande, mouvement_stock | API + Flutter | en cours |
 | RF-CMD-08 | Commande manuelle | M | Commandes (commerçant) | `POST /shops/{shop}/orders` | commande, ligne_commande | API + Flutter | fait |
 | RF-CMD-09 | Commander via WhatsApp | S | Commande | `GET /orders/{id}/whatsapp` | commande, panier | API + Flutter | en cours |
-| RF-CMD-10 | Historique + reçu PDF | S | Mes commandes | `GET /orders`, `GET /orders/{id}` | commande, historique_commande | API + Flutter | en cours |
+| RF-CMD-10 | Historique + reçu PDF | S | Mes commandes | `GET /orders`, `GET /orders/{id}` | commande, historique_commande | API + Flutter | fait |
 | RF-CMD-11 | Favoris + code promo | C | Favoris, Panier | `GET/POST/DELETE /favorites`, `/cart` (promo) | favori, code_promo | API | à faire |
 
 ## Module ADR — Adresses et localisation (9)
@@ -154,7 +154,7 @@
 | RF-PAI-06 | Reversement espèces | S | Caisse | `POST /courier/cash/reverse` | reversement | API | fait |
 | RF-PAI-07 | Reversement commerçant | S | Finances | `POST /shops/{id}/payouts` (job) | portefeuille, operation_portefeuille | job + domaine | fait |
 | RF-PAI-08 | Remboursement | S | Litige/Commandes | `POST /payments/{id}/refund` | remboursement | API | fait |
-| RF-PAI-09 | Relevé PDF/CSV | S | Finances | `GET /reports/finance?format=` | paiement, ecriture_comptable | API | en cours |
+| RF-PAI-09 | Relevé PDF/CSV | S | Finances | `GET /reports/finance?format=` | paiement, ecriture_comptable | API | fait |
 | RF-PAI-10 | Journal inaltérable + webhooks idempotents | S | (serveur) | `ecriture_comptable` (append-only) | ecriture_comptable, paiement | API + idempotence | fait |
 | RF-PAI-11 | Acompte + avoir | C | Tunnel commande | `POST /orders` (acompte), `GET /wallet/credits` | commande.montant_acompte | API | à faire |
 
@@ -164,9 +164,9 @@
 |---|---|---|---|---|---|---|---|
 | RF-ABO-01 | Offres paramétrables | S | Mon abonnement (admin CRUD) | `GET /subscription/plans`, `/admin/plans` | offre_abonnement | API | fait |
 | RF-ABO-02 | Offre gratuite | S | Mon abonnement | `GET /subscription/me` | abonnement | API | fait |
-| RF-ABO-03 | Essai 30 jours | S | Mon abonnement | création auto à l'inscription | abonnement.essai_jusqu_au | domaine | en cours |
-| RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, job rappels J-5/J-1 | abonnement, paiement, facture_abonnement | API + job | en cours |
-| RF-ABO-05 | Changement/résiliation | S | Mon abonnement | `POST /subscription/change`, `/cancel` | abonnement | API + domaine | en cours |
+| RF-ABO-03 | Essai 30 jours | S | Mon abonnement | création auto à l'inscription | abonnement.essai_jusqu_au | domaine | fait |
+| RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, commande `subscriptions:daily` (rappels J-5/J-1 + impayé) | abonnement, paiement, facture_abonnement | API + job | en cours |
+| RF-ABO-05 | Changement/résiliation | S | Mon abonnement | `POST /subscription/change`, `/cancel` + app | abonnement | API + app | fait |
 | RF-ABO-06 | Grâce 7 j puis downgrade | S | (serveur) | job échéances | abonnement | job | à faire |
 | RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | à faire |
 | RF-ABO-08 | Commission par offre | S | (serveur) | calcul à la clôture | commission, offre_abonnement | domaine | en cours |

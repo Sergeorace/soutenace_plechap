@@ -838,4 +838,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get returnMotifAutre => 'Autre';
+
+  @override
+  String get receiptPdf => 'Reçu PDF';
+
+  @override
+  String get statementCsv => 'Relevé CSV';
 }

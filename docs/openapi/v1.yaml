@@ -875,6 +875,18 @@ paths:
         '403': {description: "Commande d'un autre utilisateur"}
         '422': {description: "Commande non livrée ou motif invalide"}
 
+  /orders/{id}/receipt.pdf:
+    get:
+      tags: [orders]
+      summary: Reçu PDF de la commande (RF-CMD-10)
+      operationId: orderReceipt
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Fichier PDF (application/pdf)"}
+        '403': {description: "Commande d'un autre utilisateur"}
+
   /orders/{id}/whatsapp:
     get:
       tags: [orders]
@@ -1491,6 +1503,16 @@ paths:
       security: [{bearerAuth: []}]
       responses:
         '200': {description: Soldes + dernières opérations}
+
+  /wallets/statement.csv:
+    get:
+      tags: [payments]
+      summary: Relevé CSV des opérations du portefeuille (RF-PAI-09)
+      operationId: walletStatement
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Fichier CSV (text/csv)}
+
   /shops/{shop}/payouts:
     post:
       tags: [payments]
@@ -1561,6 +1583,24 @@ paths:
       responses:
         '201': {description: Abonnement créé (+ paiement si payant)}
         '422': {$ref: '#/components/responses/ValidationError'}
+  /subscription/change:
+    post:
+      tags: [subscriptions]
+      summary: Change d'offre — résilie l'abonnement courant puis souscrit (RF-ABO-05)
+      operationId: changeSubscription
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offre_id]
+              properties: {offre_id: {type: string, format: uuid}}
+      responses:
+        '201': {description: Nouvel abonnement créé}
+        '422': {$ref: '#/components/responses/ValidationError'}
+
   /subscription/cancel:
     post:
       tags: [subscriptions]

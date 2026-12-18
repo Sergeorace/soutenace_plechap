@@ -59,11 +59,14 @@ class SubscriptionService
 
         return DB::transaction(function () use ($user, $offre) {
             $debut = now();
+            // Essai (RF-ABO-03) : l'abonnement est actif pendant essai_jours,
+            // le premier paiement est dû à la fin de l'essai (échéance).
+            $enEssai = (bool) $offre->essai_jours;
             $abonnement = Abonnement::query()->create([
-                'statut' => $offre->prix_mensuel > 0 ? 'en_attente' : 'actif',
+                'statut' => $offre->prix_mensuel == 0 || $enEssai ? 'actif' : 'en_attente',
                 'debut' => $debut,
-                'echeance' => $debut->copy()->addMonth(),
-                'essai_jusqu_au' => $offre->essai_jours ? $debut->copy()->addDays($offre->essai_jours) : null,
+                'echeance' => $enEssai ? $debut->copy()->addDays((int) $offre->essai_jours) : $debut->copy()->addMonth(),
+                'essai_jusqu_au' => $enEssai ? $debut->copy()->addDays((int) $offre->essai_jours) : null,
                 'prochain_rappel_le' => $debut->copy()->subDays(5),
                 'profil' => $offre->profil,
                 'offre_abonnement_id' => $offre->id,
@@ -103,15 +106,30 @@ class SubscriptionService
     public function activerApresPaiement(Paiement $paiement): void
     {
         $abonnement = $paiement->facture?->abonnement;
-        if (! $abonnement || $abonnement->statut === 'actif') {
+        if (! $abonnement) {
             return;
         }
-        $abonnement->statut = 'actif';
-        $abonnement->save();
+        // La facture est soldée même si l'abonnement était déjà actif (essai).
         $facture = $paiement->facture;
         $facture->statut = 'payee';
         $facture->payee_le = now();
         $facture->save();
+        if ($abonnement->statut === 'actif') {
+            return;
+        }
+        $abonnement->statut = 'actif';
+        $abonnement->save();
+    }
+
+    /** Change d'offre : résilie l'abonnement courant puis souscrit (RF-ABO-05). */
+    public function changer(Utilisateur $user, string $offreId): Abonnement
+    {
+        $actif = $this->abonnementActif($user);
+        if ($actif) {
+            $this->resilier($actif);
+        }
+
+        return $this->souscrire($user, $offreId);
     }
 
     /** Résiliation : l'abonnement court jusqu'à l'échéance puis expire. */

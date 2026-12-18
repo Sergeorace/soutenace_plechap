@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../shared/download_file.dart';
 import '../payment/avis_dialog.dart';
 import '../payment/litiges_screen.dart';
 import '../payment/payment_sheet.dart';
@@ -103,6 +104,11 @@ class _OrderCard extends ConsumerWidget {
                       label: Text(l10n.shareWhatsapp),
                       onPressed: () => _whatsapp(context, ref, l10n),
                     ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                      label: Text(l10n.receiptPdf),
+                      onPressed: () => _recu(context, ref, l10n),
+                    ),
                     if (livree)
                       TextButton.icon(
                         icon: const Icon(Icons.keyboard_return, size: 18),
@@ -200,6 +206,18 @@ class _OrderCard extends ConsumerWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.returnRequested)));
       }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+
+  /// Reçu PDF de la commande (RF-CMD-10).
+  Future<void> _recu(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    try {
+      final bytes = await ref.read(orderRepositoryProvider).receiptPdf(order['id'] as String);
+      await saveAndOpen(bytes, 'recu-${order['numero'] ?? 'commande'}.pdf');
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));

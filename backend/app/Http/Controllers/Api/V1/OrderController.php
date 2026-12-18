@@ -7,6 +7,7 @@ use App\Models\Commande;
 use App\Models\Litige;
 use App\Services\Commande\OrderService;
 use App\Services\Livraison\DeliveryService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -90,6 +91,20 @@ class OrderController extends Controller
         $commande = $this->orders->annuler($commande, $request->user(), $data['motif'] ?? null);
 
         return response()->json(['commande' => $this->payload($commande)]);
+    }
+
+    /** GET /orders/{id}/receipt.pdf — reçu PDF de la commande (RF-CMD-10). */
+    public function receipt(Request $request, string $id)
+    {
+        $commande = $this->findOwned($request, $id)
+            ->load(['lignes.article', 'lignes.variante', 'boutique', 'adresse.zone', 'utilisateur']);
+
+        $pdf = Pdf::loadView('pdf.receipt', [
+            'commande' => $commande,
+            'montantTotal' => (int) $commande->total + (int) $commande->frais_livraison,
+        ]);
+
+        return $pdf->download("recu-{$commande->numero}.pdf");
     }
 
     /** POST /orders/{id}/return-request — retour/échange client (RF-INC-05). */

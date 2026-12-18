@@ -63,7 +63,12 @@ class SubscriptionScreen extends ConsumerWidget {
                   loading: () => [const Center(child: CircularProgressIndicator())],
                   error: (_, _) => [Text(l10n.errorGeneric)],
                   data: (list) => [
-                    for (final p in list) _PlanCard(plan: p, currentOffreId: offre?['id'] as String?),
+                    for (final p in list)
+                      _PlanCard(
+                        plan: p,
+                        currentOffreId: offre?['id'] as String?,
+                        hasActiveAbonnement: abonnement?['statut'] == 'actif',
+                      ),
                   ],
                 ),
               ],
@@ -87,10 +92,11 @@ class SubscriptionScreen extends ConsumerWidget {
 }
 
 class _PlanCard extends ConsumerWidget {
-  const _PlanCard({required this.plan, required this.currentOffreId});
+  const _PlanCard({required this.plan, required this.currentOffreId, required this.hasActiveAbonnement});
 
   final Map<String, dynamic> plan;
   final String? currentOffreId;
+  final bool hasActiveAbonnement;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -117,7 +123,10 @@ class _PlanCard extends ConsumerWidget {
 
   Future<void> _souscrire(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
     try {
-      final res = await ref.read(paymentRepositoryProvider).subscribe(plan['id'] as String);
+      // Abonnement déjà actif → changement d'offre (RF-ABO-05), sinon souscription.
+      final res = hasActiveAbonnement
+          ? await ref.read(paymentRepositoryProvider).changeSubscription(plan['id'] as String)
+          : await ref.read(paymentRepositoryProvider).subscribe(plan['id'] as String);
       ref.invalidate(_subscriptionProvider);
       if (!context.mounted) return;
       final paiement = res['paiement'] as Map<String, dynamic>?;

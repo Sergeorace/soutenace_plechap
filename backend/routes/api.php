@@ -122,6 +122,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/orders/{id}', [OrderController::class, 'show']);
         Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
         Route::post('/orders/{id}/return-request', [OrderController::class, 'returnRequest']);
+        Route::get('/orders/{id}/receipt.pdf', [OrderController::class, 'receipt']);
 
         // --- Carnet d'adresses (RF-ADR-01/04/08) ---
         Route::get('/addresses', [AdresseController::class, 'index']);
@@ -144,9 +145,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/payments/{id}/refund', [PaymentController::class, 'refund'])
             ->middleware('role:administrateur,gestionnaire');
         Route::get('/wallets', [PaymentController::class, 'wallets']);
+        Route::get('/wallets/statement.csv', [PaymentController::class, 'statementCsv']);
         Route::post('/shops/{shop}/payouts', [PaymentController::class, 'payout']);
         Route::get('/subscription/me', [SubscriptionController::class, 'me']);
         Route::post('/subscription/subscribe', [SubscriptionController::class, 'subscribe']);
+        Route::post('/subscription/change', [SubscriptionController::class, 'change']);
         Route::post('/subscription/cancel', [SubscriptionController::class, 'cancel']);
 
         // --- Litiges & avis (INC, EVA) ---

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:plechap_core/plechap_core.dart';
 
 /// Accès aux endpoints panier / commandes / adresses / devis (phase 3).
@@ -79,6 +81,9 @@ class OrderRepository {
 
   Future<Map<String, dynamic>> whatsappLink(String id) async =>
       Map<String, dynamic>.from(await _api.get('/orders/$id/whatsapp') as Map);
+
+  /// Reçu PDF de la commande (RF-CMD-10).
+  Future<Uint8List> receiptPdf(String id) => _api.download('/orders/$id/receipt.pdf');
 
   // --- Adresses ---
 

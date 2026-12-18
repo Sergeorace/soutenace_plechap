@@ -1668,6 +1668,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Autre'**
   String get returnMotifAutre;
+
+  /// No description provided for @receiptPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu PDF'**
+  String get receiptPdf;
+
+  /// No description provided for @statementCsv.
+  ///
+  /// In fr, this message translates to:
+  /// **'Relevé CSV'**
+  String get statementCsv;
 }
 
 class _AppLocalizationsDelegate

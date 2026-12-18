@@ -60,6 +60,17 @@ class SubscriptionController extends Controller
         ], 201);
     }
 
+    /** Change d'offre : résilie l'abonnement courant et souscrit à la nouvelle (RF-ABO-05). */
+    public function change(Request $request): JsonResponse
+    {
+        $data = $request->validate(['offre_id' => ['required', 'uuid']]);
+        $abonnement = $this->service->changer($request->user(), $data['offre_id']);
+
+        return response()->json([
+            'abonnement' => $this->payloadAbonnement($abonnement->fresh('offre')),
+        ], 201);
+    }
+
     /** Résilie l'abonnement courant. */
     public function cancel(Request $request): JsonResponse
     {
