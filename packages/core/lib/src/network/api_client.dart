@@ -30,7 +30,7 @@ class ApiClient {
   Future<dynamic> request(
     String method,
     String path, {
-    Map<String, dynamic>? data,
+    Object? data,
     Map<String, dynamic>? query,
     Map<String, String>? headers,
   }) async {
@@ -52,6 +52,26 @@ class ApiClient {
 
   Future<dynamic> post(String path, {Map<String, dynamic>? data, Map<String, String>? headers}) =>
       request('POST', path, data: data, headers: headers);
+
+  Future<dynamic> patch(String path, {Map<String, dynamic>? data}) =>
+      request('PATCH', path, data: data);
+
+  Future<dynamic> delete(String path) => request('DELETE', path);
+
+  /// Upload multipart (photos, logos) — `champ` = nom du champ fichier.
+  Future<dynamic> upload(
+    String path, {
+    required String champ,
+    required List<int> bytes,
+    required String filename,
+    Map<String, String>? fields,
+  }) async {
+    final form = FormData.fromMap({
+      champ: MultipartFile.fromBytes(bytes, filename: filename),
+      ...?fields,
+    });
+    return request('POST', path, data: form);
+  }
 
   Failure _mapError(DioException e) {
     return switch (e.type) {

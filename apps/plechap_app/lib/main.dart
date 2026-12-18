@@ -1,14 +1,22 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import 'features/account/account_screen.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/auth/login_screen.dart';
+import 'features/shop/my_articles_screen.dart';
+import 'features/shop/my_shops_screen.dart';
+import 'features/vitrine/article_screen.dart';
+import 'features/vitrine/boutiques_screen.dart';
+import 'features/vitrine/catalog_screen.dart';
+import 'features/vitrine/info_page_screen.dart';
+import 'features/vitrine/vitrine_home_screen.dart';
 
 void main() {
   runApp(const ProviderScope(child: PlechapApp()));
@@ -20,16 +28,48 @@ class PlechapApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = GoRouter(
-      initialLocation: '/login',
+      initialLocation: '/',
       routes: [
+        // --- Vitrine publique (sans compte) ---
+        GoRoute(path: '/', builder: (_, _) => const VitrineHomeScreen()),
+        GoRoute(
+          path: '/catalogue',
+          builder: (_, state) => CatalogScreen(categorieId: state.uri.queryParameters['categorie']),
+        ),
+        GoRoute(path: '/articles/:id', builder: (_, state) => ArticleScreen(articleId: state.pathParameters['id']!)),
+        GoRoute(path: '/boutiques', builder: (_, _) => const BoutiquesScreen()),
+        GoRoute(path: '/boutiques/:slug', builder: (_, state) => BoutiqueScreen(slug: state.pathParameters['slug']!)),
+        GoRoute(path: '/pages/:slug', builder: (_, state) => InfoPageScreen(slug: state.pathParameters['slug']!)),
+
+        // --- Authentification ---
         GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-        GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+
+        // --- Espace connecté ---
+        GoRoute(path: '/compte', builder: (_, _) => const AccountScreen()),
+        GoRoute(path: '/devenir-commercant', builder: (_, _) => const ShopFormScreen()),
+        GoRoute(path: '/mes-boutiques', builder: (_, _) => const MyShopsScreen()),
+        GoRoute(path: '/boutiques/:id/articles', builder: (_, state) => MyArticlesScreen(shopId: state.pathParameters['id']!)),
+        GoRoute(
+          path: '/boutiques/:shopId/articles/nouveau',
+          builder: (_, state) => ArticleFormScreen(shopId: state.pathParameters['shopId']!),
+        ),
+        GoRoute(
+          path: '/articles/:id/edit',
+          builder: (_, state) => ArticleFormScreen(shopId: '', articleId: state.pathParameters['id']),
+        ),
+        GoRoute(path: '/admin/boutiques', builder: (_, _) => const AdminShopsScreen()),
       ],
       redirect: (context, state) {
         final auth = ref.read(authControllerProvider);
-        final onLogin = state.matchedLocation == '/login';
-        if (auth.isAuthenticated && onLogin) return '/home';
-        if (!auth.isAuthenticated && !onLogin) return '/login';
+        final location = state.matchedLocation;
+        final publicPaths = ['/', '/catalogue', '/articles/', '/boutiques', '/pages/'];
+        final isPublic = location == '/' ||
+            publicPaths.any((p) => p != '/' && location.startsWith(p)) ||
+            location == '/login';
+
+        if (auth.status == AuthStatus.unknown) return null; // restauration en cours
+        if (!auth.isAuthenticated && !isPublic) return '/login';
+        if (auth.isAuthenticated && location == '/login') return '/compte';
         return null;
       },
     );
@@ -48,33 +88,6 @@ class PlechapApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('fr'),
       routerConfig: router,
-    );
-  }
-}
-
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final auth = ref.watch(authControllerProvider);
-
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.homeTitle)),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(auth.user?.telephone ?? '', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 24),
-            FilledButton.tonal(
-              onPressed: () => ref.read(authControllerProvider.notifier).logout(),
-              child: Text(l10n.logout),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

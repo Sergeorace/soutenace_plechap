@@ -210,6 +210,426 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Code de développement : {code}'**
   String devCodeNotice(String code);
+
+  /// No description provided for @navHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accueil'**
+  String get navHome;
+
+  /// No description provided for @navCatalog.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catalogue'**
+  String get navCatalog;
+
+  /// No description provided for @navShops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutiques'**
+  String get navShops;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte'**
+  String get navAccount;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rechercher un article, une boutique…'**
+  String get searchHint;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In fr, this message translates to:
+  /// **'Toutes les catégories'**
+  String get allCategories;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus récents'**
+  String get sortRecent;
+
+  /// No description provided for @sortPriceAsc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix croissant'**
+  String get sortPriceAsc;
+
+  /// No description provided for @sortPriceDesc.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix décroissant'**
+  String get sortPriceDesc;
+
+  /// No description provided for @inStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'En stock'**
+  String get inStock;
+
+  /// No description provided for @soldOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épuisé'**
+  String get soldOut;
+
+  /// No description provided for @conditionNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Neuf'**
+  String get conditionNew;
+
+  /// No description provided for @conditionUsed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Occasion'**
+  String get conditionUsed;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout voir'**
+  String get seeAll;
+
+  /// No description provided for @articlesCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucun article} =1{1 article} other{{count} articles}}'**
+  String articlesCount(int count);
+
+  /// No description provided for @noResults.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun résultat. Essayez une autre recherche.'**
+  String get noResults;
+
+  /// No description provided for @retry.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réessayer'**
+  String get retry;
+
+  /// No description provided for @loading.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chargement…'**
+  String get loading;
+
+  /// No description provided for @createShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer ma boutique'**
+  String get createShop;
+
+  /// No description provided for @myShops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes boutiques'**
+  String get myShops;
+
+  /// No description provided for @shopName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la boutique'**
+  String get shopName;
+
+  /// No description provided for @shopDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get shopDescription;
+
+  /// No description provided for @shopAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de retrait'**
+  String get shopAddress;
+
+  /// No description provided for @shopCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique créée ! Elle sera visible après validation.'**
+  String get shopCreated;
+
+  /// No description provided for @becomePartner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir commerçant'**
+  String get becomePartner;
+
+  /// No description provided for @myAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mon compte'**
+  String get myAccount;
+
+  /// No description provided for @myArticles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes articles'**
+  String get myArticles;
+
+  /// No description provided for @newArticle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvel article'**
+  String get newArticle;
+
+  /// No description provided for @editArticle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'article'**
+  String get editArticle;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Titre'**
+  String get titleLabel;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prix (FCFA)'**
+  String get priceLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Catégorie'**
+  String get categoryLabel;
+
+  /// No description provided for @stockLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Stock'**
+  String get stockLabel;
+
+  /// No description provided for @sizeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Taille du colis'**
+  String get sizeLabel;
+
+  /// No description provided for @conditionLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'État'**
+  String get conditionLabel;
+
+  /// No description provided for @sizeSmall.
+  ///
+  /// In fr, this message translates to:
+  /// **'Petit'**
+  String get sizeSmall;
+
+  /// No description provided for @sizeMedium.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyen'**
+  String get sizeMedium;
+
+  /// No description provided for @sizeLarge.
+  ///
+  /// In fr, this message translates to:
+  /// **'Volumineux'**
+  String get sizeLarge;
+
+  /// No description provided for @sizeFragile.
+  ///
+  /// In fr, this message translates to:
+  /// **'Fragile'**
+  String get sizeFragile;
+
+  /// No description provided for @save.
+  ///
+  /// In fr, this message translates to:
+  /// **'Enregistrer'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler'**
+  String get cancel;
+
+  /// No description provided for @publish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publier'**
+  String get publish;
+
+  /// No description provided for @unpublish.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dépublier'**
+  String get unpublish;
+
+  /// No description provided for @hide.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masquer'**
+  String get hide;
+
+  /// No description provided for @stateDraft.
+  ///
+  /// In fr, this message translates to:
+  /// **'Brouillon'**
+  String get stateDraft;
+
+  /// No description provided for @statePublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Publié'**
+  String get statePublished;
+
+  /// No description provided for @stateHidden.
+  ///
+  /// In fr, this message translates to:
+  /// **'Masqué'**
+  String get stateHidden;
+
+  /// No description provided for @stateSoldOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Épuisé'**
+  String get stateSoldOut;
+
+  /// No description provided for @stateArchived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Archivé'**
+  String get stateArchived;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une photo'**
+  String get addPhoto;
+
+  /// No description provided for @photosMax.
+  ///
+  /// In fr, this message translates to:
+  /// **'8 photos maximum'**
+  String get photosMax;
+
+  /// No description provided for @variants.
+  ///
+  /// In fr, this message translates to:
+  /// **'Variantes'**
+  String get variants;
+
+  /// No description provided for @addVariant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter une variante'**
+  String get addVariant;
+
+  /// No description provided for @variantLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libellé (ex : Rouge / M)'**
+  String get variantLabel;
+
+  /// No description provided for @stockMovements.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mouvements de stock'**
+  String get stockMovements;
+
+  /// No description provided for @adminShops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validation des boutiques'**
+  String get adminShops;
+
+  /// No description provided for @validate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider'**
+  String get validate;
+
+  /// No description provided for @reject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeter'**
+  String get reject;
+
+  /// No description provided for @suspend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suspendre'**
+  String get suspend;
+
+  /// No description provided for @pendingValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de validation'**
+  String get pendingValidation;
+
+  /// No description provided for @infoPages.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pages d\'information'**
+  String get infoPages;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connectez-vous pour continuer.'**
+  String get loginRequired;
+
+  /// No description provided for @openShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir'**
+  String get openShop;
+
+  /// No description provided for @phone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone'**
+  String get phone;
+
+  /// No description provided for @roleMerchant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commerçant'**
+  String get roleMerchant;
+
+  /// No description provided for @roleCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur'**
+  String get roleCourier;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administrateur'**
+  String get roleAdmin;
+
+  /// No description provided for @merchantSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace commerçant'**
+  String get merchantSpace;
+
+  /// No description provided for @adminSpace.
+  ///
+  /// In fr, this message translates to:
+  /// **'Administration'**
+  String get adminSpace;
 }
 
 class _AppLocalizationsDelegate

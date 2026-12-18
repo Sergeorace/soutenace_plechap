@@ -8,15 +8,15 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-VIT-01 | Page d'accueil vitrine | M | Accueil (web + app) | `GET /vitrine/home` | article, boutique, livreur, banniere, categorie | API + widget | à faire |
-| RF-VIT-02 | Catalogue public paginé | M | Catalogue, Résultats | `GET /vitrine/articles` (curseur) | article, photo_article, boutique | API + widget | à faire |
-| RF-VIT-03 | Recherche + filtres + tri | M | Recherche, Résultats | `GET /vitrine/articles?q=&...` | article, categorie, boutique | API | à faire |
-| RF-VIT-04 | Fiche article | M | Fiche article | `GET /vitrine/articles/{id}` | article, photo_article, variante_article, avis, promotion | API + widget | à faire |
-| RF-VIT-05 | Annuaire + fiche boutique | M | Boutiques, Fiche boutique | `GET /vitrine/boutiques`, `GET /vitrine/boutiques/{slug}` | boutique, horaire_boutique, article | API + widget | à faire |
+| RF-VIT-01 | Page d'accueil vitrine | M | Accueil (web + app) | `GET /vitrine/home` | article, boutique, livreur, banniere, categorie | API + widget | fait |
+| RF-VIT-02 | Catalogue public paginé | M | Catalogue, Résultats | `GET /vitrine/articles` (curseur) | article, photo_article, boutique | API + widget | fait |
+| RF-VIT-03 | Recherche + filtres + tri | M | Recherche, Résultats | `GET /vitrine/articles?q=&...` | article, categorie, boutique | API | fait |
+| RF-VIT-04 | Fiche article | M | Fiche article | `GET /vitrine/articles/{id}` | article, photo_article, variante_article, avis, promotion | API + widget | fait |
+| RF-VIT-05 | Annuaire + fiche boutique | M | Boutiques, Fiche boutique | `GET /vitrine/boutiques`, `GET /vitrine/boutiques/{slug}` | boutique, horaire_boutique, article | API + widget | fait |
 | RF-VIT-06 | Livreurs disponibles | M | Livreurs disponibles | `GET /vitrine/couriers` (consentement) | livreur, disponibilite_livreur, utilisateur | API | à faire |
 | RF-VIT-07 | Vie privée livreur public | M | Livreurs disponibles | filtrage serveur | livreur, consentement | API (autorisation) | à faire |
 | RF-VIT-08 | Suivi par code | M | Suivi par code (page légère) | `GET /suivi/{numero}` (HTML) | livraison, historique_livraison, position_gps | API + E2E | à faire |
-| RF-VIT-09 | Pages d'information | M | Pages info (Blade) | `GET /pages/{slug}` | page_information | API | à faire |
+| RF-VIT-09 | Pages d'information | M | Pages info (Blade) | `GET /pages/{slug}` | page_information | API | fait |
 | RF-VIT-10 | Devenir commerçant/livreur | M | Devenir partenaire | `POST /auth/register` (+rôle) | utilisateur, role, livreur | API | à faire |
 | RF-VIT-11 | Pages de partage Open Graph | S | Aperçu article/boutique (HTML) | `GET /share/{type}/{id}` | article, boutique, photo_article | API + SEO | à faire |
 | RF-VIT-12 | Performance web | M | toutes pages vitrine | images WebP, deferred | — | charge + budget | à faire |
@@ -27,12 +27,12 @@
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
 | RF-CPT-01 | Inscription/connexion OTP SMS | M | Connexion OTP, Profil | `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify` | code_otp, utilisateur, appareil, session | API + intégration | en cours |
-| RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | à faire |
+| RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | en cours |
 | RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | à faire |
 | RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | à faire |
-| RF-CPT-05 | Dossier commerçant | S | Création boutique | `POST /shops` | boutique | API | à faire |
+| RF-CPT-05 | Dossier commerçant | S | Création boutique | `POST /shops` | boutique | API | fait |
 | RF-CPT-06 | Employés à droits limités | S | Employés | `POST /shops/{id}/employees`, `PATCH .../{eid}` | employe_boutique | API (droits) | à faire |
-| RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | à faire |
+| RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | en cours |
 | RF-CPT-08 | Consentements | M | Paramètres/confidentialité | `GET/POST /me/consents` | consentement | API | à faire |
 | RF-CPT-09 | Sessions sécurisées | M | — (transverse) | refresh rotatif `/api/v1/auth/refresh`, `/api/v1/auth/logout`, accès 15 min | session | API | en cours |
 | RF-CPT-10 | PIN + biométrie | S | Verrouillage, ops sensibles | `POST /auth/pin`, `POST /auth/biometric` | — (local + jeton step-up) | widget + API | à faire |
@@ -42,13 +42,13 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-BOU-01 | Création boutique | M | Création/édition boutique | `POST /shops`, `PATCH /shops/{id}` | boutique, horaire_boutique, parametre_boutique | API | à faire |
-| RF-BOU-02 | États boutique | M | Boutique (statut) | `GET /shops/{id}` | boutique | API | à faire |
+| RF-BOU-01 | Création boutique | M | Création/édition boutique | `POST /shops`, `PATCH /shops/{id}` | boutique, horaire_boutique, parametre_boutique | API | en cours |
+| RF-BOU-02 | États boutique | M | Boutique (statut) | `GET /shops/{id}` | boutique | API | fait |
 | RF-BOU-03 | Tableau de bord | M | Tableau de bord | `GET /shops/{id}/dashboard` | commande, article, paiement | API | à faire |
 | RF-BOU-04 | Paramètres boutique | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique, tarif_livraison, zone | API | à faire |
 | RF-BOU-05 | Partage lien + QR | M | Partage | `GET /shops/{id}/share` | boutique | widget | à faire |
 | RF-BOU-06 | Personnalisation | C | Boutique (thème) | `PATCH /shops/{id}` | boutique | API | à faire |
-| RF-BOU-07 | Plusieurs boutiques | C | Sélecteur boutique | `GET /shops` (liste) | boutique | API | à faire |
+| RF-BOU-07 | Plusieurs boutiques | C | Sélecteur boutique | `GET /shops` (liste) | boutique | API | fait |
 | RF-BOU-08 | Statistiques | C | Statistiques | `GET /shops/{id}/stats` | commande, ligne_commande | API | à faire |
 | RF-BOU-09 | Invitation livreurs privés | S | Employés/livreurs | `POST /shops/{id}/couriers/invite` | livreur, employe_boutique | API | à faire |
 
@@ -56,16 +56,16 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-ART-01 | Création article | M | Édition article | `POST /shops/{id}/articles`, `POST .../photos` | article, photo_article, categorie | API + widget | à faire |
-| RF-ART-02 | Variantes | S | Édition article (variantes) | `POST/PATCH /articles/{id}/variants` | variante_article | API | à faire |
-| RF-ART-03 | Stock + seuils | M | Stock et alertes | `PATCH /articles/{id}/stock`, job seuil | article, mouvement_stock | API + domaine | à faire |
-| RF-ART-04 | États article | M | Liste articles | `PATCH /articles/{id}/state` | article | API | à faire |
-| RF-ART-05 | Publication mobile rapide | M | Édition article (caméra) | upload compressé `POST /uploads` | article, photo_article | intégration | à faire |
-| RF-ART-06 | Catégories + étiquettes | M | (admin) Catégories | `GET/POST /categories`, `/tags` | categorie, etiquette, article_etiquette | API | à faire |
+| RF-ART-01 | Création article | M | Édition article | `POST /shops/{id}/articles`, `POST .../photos` | article, photo_article, categorie | API + widget | fait |
+| RF-ART-02 | Variantes | S | Édition article (variantes) | `POST/PATCH /articles/{id}/variants` | variante_article | API | en cours |
+| RF-ART-03 | Stock + seuils | M | Stock et alertes | `PATCH /articles/{id}/stock`, job seuil | article, mouvement_stock | API + domaine | en cours |
+| RF-ART-04 | États article | M | Liste articles | `PATCH /articles/{id}/state` | article | API | fait |
+| RF-ART-05 | Publication mobile rapide | M | Édition article (caméra) | upload compressé `POST /uploads` | article, photo_article | intégration | en cours |
+| RF-ART-06 | Catégories + étiquettes | M | (admin) Catégories | `GET/POST /categories`, `/tags` | categorie, etiquette, article_etiquette | API | en cours |
 | RF-ART-07 | Signalement article | S | Fiche article | `POST /reports` (article) | signalement | API | à faire |
 | RF-ART-08 | Prix promo + codes | C | Édition article, Panier | `POST /articles/{id}/promotions`, `POST /cart/validate` (code) | promotion, code_promo | API | à faire |
 | RF-ART-09 | Duplication/import | C | Import Excel/CSV | `POST /articles/import` | article | API | à faire |
-| RF-ART-10 | Historique stock | S | Stock et alertes | `GET /articles/{id}/stock-movements` | mouvement_stock | API | à faire |
+| RF-ART-10 | Historique stock | S | Stock et alertes | `GET /articles/{id}/stock-movements` | mouvement_stock | API | fait |
 
 ## Module CMD — Panier et commande (11)
 

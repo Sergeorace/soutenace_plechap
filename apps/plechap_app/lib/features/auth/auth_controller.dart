@@ -53,18 +53,22 @@ class AuthController extends Notifier<AuthState> {
     _api = ref.watch(apiClientProvider);
     _tokens = ref.watch(tokenStoreProvider);
     _restore();
-    return const AuthState(status: AuthStatus.unauthenticated);
+    return const AuthState(); // status unknown le temps de la restauration
   }
 
   Future<void> _restore() async {
     final refresh = await _tokens.readRefreshToken();
-    if (refresh == null) return;
+    if (refresh == null) {
+      state = const AuthState(status: AuthStatus.unauthenticated);
+      return;
+    }
     try {
       final data = await _api.post('/auth/refresh', data: {'refresh_token': refresh});
       await _saveSession(data);
       state = state.copyWith(status: AuthStatus.authenticating, user: _userFrom(data));
     } on Failure {
       await _tokens.clear();
+      state = const AuthState(status: AuthStatus.unauthenticated);
     }
   }
 

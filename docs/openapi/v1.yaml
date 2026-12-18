@@ -12,6 +12,18 @@ servers:
 tags:
   - name: auth
     description: Authentification par OTP SMS (RF-CPT-01, RF-CPT-09)
+  - name: compte
+    description: Profil et rôles (RF-CPT-02, RF-CPT-07)
+  - name: vitrine
+    description: Contenus publics (RF-VIT-01 à 05, 09)
+  - name: boutique
+    description: Gestion des boutiques par les commerçants (RF-BOU-01/02/07)
+  - name: catalogue
+    description: Articles, variantes, photos, stock (RF-ART-01 à 04, 10)
+  - name: fichiers
+    description: Uploads vers le stockage S3
+  - name: admin
+    description: Administration (validation boutiques, catégories, pages)
 paths:
   /auth/otp/request:
     post:
@@ -131,6 +143,531 @@ paths:
                 properties:
                   utilisateur: {$ref: '#/components/schemas/Utilisateur'}
         '401': {$ref: '#/components/responses/Unauthorized'}
+    patch:
+      tags: [compte]
+      summary: Mise à jour du profil (nom, prénom, email)
+      operationId: updateMe
+      security: [{bearerAuth: []}]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nom: {type: string, maxLength: 120}
+                prenom: {type: string, maxLength: 120}
+                email: {type: string, format: email}
+      responses:
+        '200':
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  utilisateur: {$ref: '#/components/schemas/Utilisateur'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me/roles:
+    get:
+      tags: [compte]
+      summary: Rôles du compte et rôle actif
+      operationId: getMyRoles
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Rôles
+  # --- Vitrine publique ---
+  /vitrine/home:
+    get:
+      tags: [vitrine]
+      summary: Accueil vitrine (bannières, catégories, articles, boutiques)
+      operationId: vitrineHome
+      responses:
+        '200':
+          description: Contenu d'accueil
+  /vitrine/articles:
+    get:
+      tags: [vitrine]
+      summary: Catalogue public paginé par curseur
+      operationId: vitrineArticles
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: categorie_id, in: query, schema: {type: string, format: uuid}}
+        - {name: boutique_id, in: query, schema: {type: string, format: uuid}}
+        - {name: tri, in: query, schema: {type: string, enum: [recent, prix_asc, prix_desc]}}
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: Page d'articles publiés
+  /vitrine/articles/{id}:
+    get:
+      tags: [vitrine]
+      summary: Fiche article publique
+      operationId: vitrineArticle
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Article avec photos, variantes, boutique
+        '404': {$ref: '#/components/responses/NotFound'}
+  /vitrine/boutiques:
+    get:
+      tags: [vitrine]
+      summary: Annuaire des boutiques actives
+      operationId: vitrineBoutiques
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: Page de boutiques
+  /vitrine/boutiques/{slug}:
+    get:
+      tags: [vitrine]
+      summary: Fiche boutique avec horaires et articles
+      operationId: vitrineBoutique
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Boutique
+        '404': {$ref: '#/components/responses/NotFound'}
+  /vitrine/categories:
+    get:
+      tags: [vitrine]
+      summary: Liste des catégories
+      operationId: vitrineCategories
+      responses:
+        '200':
+          description: Catégories
+  /vitrine/pages/{slug}:
+    get:
+      tags: [vitrine]
+      summary: Page d'information publique
+      operationId: vitrinePage
+      parameters:
+        - {name: slug, in: path, required: true, schema: {type: string}}
+      responses:
+        '200':
+          description: Page
+        '404': {$ref: '#/components/responses/NotFound'}
+  # --- Boutiques commerçant ---
+  /shops:
+    get:
+      tags: [boutique]
+      summary: Mes boutiques (propriétaire ou employé)
+      operationId: listMyShops
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Liste des boutiques
+    post:
+      tags: [boutique]
+      summary: Créer une boutique (en_attente de validation)
+      operationId: createShop
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom]
+              properties:
+                nom: {type: string, maxLength: 120}
+                description: {type: string, maxLength: 2000}
+                adresse_retrait: {type: string, maxLength: 255}
+                latitude: {type: number}
+                longitude: {type: number}
+                horaires:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      jour: {type: integer, minimum: 0, maximum: 6}
+                      ouverture: {type: string, example: '08:00'}
+                      fermeture: {type: string, example: '19:00'}
+                      ferme: {type: boolean}
+      responses:
+        '201':
+          description: Boutique créée
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /shops/{id}:
+    get:
+      tags: [boutique]
+      summary: Détail boutique (propriétaire/employé/admin)
+      operationId: getShop
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Boutique
+        '403': {$ref: '#/components/responses/Forbidden'}
+    patch:
+      tags: [boutique]
+      summary: Modifier la boutique (propriétaire)
+      operationId: updateShop
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Boutique mise à jour
+  /shops/{shop}/articles:
+    get:
+      tags: [catalogue]
+      summary: Articles de la boutique (tous états)
+      operationId: shopArticles
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: etat, in: query, schema: {type: string, enum: [brouillon, publie, masque, epuise, archive]}}
+      responses:
+        '200':
+          description: Page d'articles
+    post:
+      tags: [catalogue]
+      summary: Créer un article
+      operationId: createArticle
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [titre, prix, categorie_id]
+              properties:
+                titre: {type: string, maxLength: 200}
+                description: {type: string}
+                prix: {type: integer, minimum: 0}
+                categorie_id: {type: string, format: uuid}
+                etat_produit: {type: string, enum: [neuf, occasion]}
+                taille_colis: {type: string, enum: [petit, moyen, volumineux, fragile]}
+                stock: {type: integer, minimum: 0}
+                suivi_stock: {type: boolean}
+      responses:
+        '201':
+          description: Article créé
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /articles/{id}:
+    get:
+      tags: [catalogue]
+      summary: Détail article (commerçant)
+      operationId: getArticle
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Article
+    patch:
+      tags: [catalogue]
+      summary: Modifier un article
+      operationId: updateArticle
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Article mis à jour
+    delete:
+      tags: [catalogue]
+      summary: Archiver un article (suppression logique)
+      operationId: deleteArticle
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Article archivé
+  /articles/{id}/state:
+    patch:
+      tags: [catalogue]
+      summary: Changer l'état (brouillon/publié/masqué/épuisé/archivé)
+      operationId: updateArticleState
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [etat]
+              properties:
+                etat: {type: string, enum: [brouillon, publie, masque, epuise, archive]}
+      responses:
+        '200':
+          description: État mis à jour
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /articles/{id}/photos:
+    post:
+      tags: [catalogue]
+      summary: Ajouter des photos (max 8, 5 Mo chacune)
+      operationId: addArticlePhotos
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photos]
+              properties:
+                photos:
+                  type: array
+                  items: {type: string, format: binary}
+      responses:
+        '201':
+          description: Photos ajoutées
+        '422': {$ref: '#/components/responses/ValidationError'}
+    patch:
+      tags: [catalogue]
+      summary: Réordonner les photos
+      operationId: reorderArticlePhotos
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Ordre mis à jour
+  /articles/{id}/photos/{photo}:
+    delete:
+      tags: [catalogue]
+      summary: Supprimer une photo
+      operationId: deleteArticlePhoto
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: photo, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Photo supprimée
+  /articles/{id}/variants:
+    post:
+      tags: [catalogue]
+      summary: Ajouter une variante
+      operationId: addVariant
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [libelle, prix]
+              properties:
+                libelle: {type: string, maxLength: 120}
+                prix: {type: integer, minimum: 0}
+                stock: {type: integer, minimum: 0}
+      responses:
+        '201':
+          description: Variante créée
+  /variants/{id}:
+    patch:
+      tags: [catalogue]
+      summary: Modifier une variante
+      operationId: updateVariant
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Variante mise à jour
+    delete:
+      tags: [catalogue]
+      summary: Supprimer une variante
+      operationId: deleteVariant
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Variante supprimée
+  /articles/{id}/stock:
+    patch:
+      tags: [catalogue]
+      summary: Mouvement de stock (entree/sortie/ajustement)
+      operationId: updateArticleStock
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, quantite]
+              properties:
+                type: {type: string, enum: [entree, sortie, ajustement]}
+                quantite: {type: integer, minimum: 0}
+                motif: {type: string, maxLength: 255}
+      responses:
+        '200':
+          description: Stock mis à jour
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /articles/{id}/stock-movements:
+    get:
+      tags: [catalogue]
+      summary: Historique des mouvements de stock
+      operationId: articleStockMovements
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Mouvements
+  /uploads:
+    post:
+      tags: [fichiers]
+      summary: Upload d'une image (logos, bannières)
+      operationId: uploadFile
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [fichier]
+              properties:
+                fichier: {type: string, format: binary}
+                dossier: {type: string, example: uploads}
+      responses:
+        '201':
+          description: URL publique du fichier
+  # --- Administration ---
+  /admin/shops:
+    get:
+      tags: [admin]
+      summary: File de validation des boutiques
+      operationId: adminShops
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: statut, in: query, schema: {type: string, enum: [en_attente, active, suspendue, fermee_temporairement, rejetee, fermee]}}
+      responses:
+        '200':
+          description: Boutiques
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/shops/{id}/statut:
+    patch:
+      tags: [admin]
+      summary: Valider / rejeter / suspendre une boutique
+      operationId: adminShopStatut
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut: {type: string, enum: [active, rejetee, suspendue, fermee_temporairement, fermee]}
+      responses:
+        '200':
+          description: Statut mis à jour
+  /admin/categories:
+    post:
+      tags: [admin]
+      summary: Créer une catégorie
+      operationId: createCategory
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom]
+              properties:
+                nom: {type: string, maxLength: 120}
+                parent_id: {type: string, format: uuid, nullable: true}
+      responses:
+        '201':
+          description: Catégorie créée
+  /admin/categories/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier une catégorie
+      operationId: updateCategory
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Catégorie mise à jour
+    delete:
+      tags: [admin]
+      summary: Supprimer une catégorie (si vide)
+      operationId: deleteCategory
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Catégorie supprimée
+  /admin/pages:
+    get:
+      tags: [admin]
+      summary: Liste des pages d'information
+      operationId: adminPages
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Pages
+    post:
+      tags: [admin]
+      summary: Créer une page d'information
+      operationId: createPage
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slug, titre, contenu]
+              properties:
+                slug: {type: string, pattern: '^[a-z0-9-]+$'}
+                titre: {type: string}
+                contenu: {type: string}
+      responses:
+        '201':
+          description: Page créée
+  /admin/pages/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier une page
+      operationId: updatePage
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Page mise à jour
+    delete:
+      tags: [admin]
+      summary: Supprimer une page
+      operationId: deletePage
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200':
+          description: Page supprimée
 components:
   securitySchemes:
     bearerAuth:
@@ -192,3 +729,17 @@ components:
                 additionalProperties:
                   type: array
                   items: {type: string}
+    NotFound:
+      description: Ressource introuvable
+      content:
+        application/json:
+          schema:
+            type: object
+            properties: {message: {type: string}}
+    Forbidden:
+      description: Droits insuffisants
+      content:
+        application/json:
+          schema:
+            type: object
+            properties: {message: {type: string}}

@@ -1,0 +1,61 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:plechap_core/plechap_core.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
+import 'package:plechap_l10n/plechap_l10n.dart';
+
+/// Carte article réutilisée catalogue, accueil et fiche boutique.
+class ArticleCard extends StatelessWidget {
+  const ArticleCard({super.key, required this.article, this.onTap});
+
+  final Map<String, dynamic> article;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final photo = article['photo_url'] as String?;
+    final boutique = article['boutique'] as Map<String, dynamic>?;
+    final epuise = article['etat'] == 'epuise';
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: photo != null
+                  ? Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => _placeholder(context))
+                  : _placeholder(context),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(article['titre'] as String? ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium),
+                  const SizedBox(height: 4),
+                  Text(Format.money((article['prix'] as num?) ?? 0),
+                      style: TextStyle(color: PlechapColors.orange, fontWeight: FontWeight.w700)),
+                  if (epuise)
+                    Text(l10n.soldOut, style: TextStyle(color: PlechapColors.danger, fontSize: 12))
+                  else if (boutique != null)
+                    Text(boutique['nom'] as String? ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _placeholder(BuildContext context) => Container(
+        color: PlechapColors.orangePale,
+        child: const Center(child: Icon(Icons.image_outlined, size: 40, color: PlechapColors.orange)),
+      );
+}
