@@ -35,4 +35,9 @@ class Boutique extends BaseModel
     {
         return $this->hasMany(EmployeBoutique::class, 'boutique_id');
     }
+
+    public function commandes(): HasMany
+    {
+        return $this->hasMany(Commande::class, 'boutique_id');
+    }
 }

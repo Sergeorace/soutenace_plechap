@@ -3,9 +3,13 @@
 use App\Http\Controllers\Api\V1\Admin\CategorieController as AdminCategorieController;
 use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\V1\Admin\ShopController as AdminShopController;
+use App\Http\Controllers\Api\V1\AdresseController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\MeController;
+use App\Http\Controllers\Api\V1\MerchantOrderController;
+use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ShopController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\VitrineController;
@@ -43,6 +47,21 @@ Route::prefix('v1')->group(function () {
         Route::get('/pages/{slug}', [VitrineController::class, 'page']);
     });
 
+    // --- Panier & tunnel de commande : invité (X-Guest-Token) ou compte ---
+    // (RF-CMD-01 à 05, 09 ; auth Sanctum optionnelle via en-tête Bearer)
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'show']);
+        Route::post('/items', [CartController::class, 'addItem']);
+        Route::patch('/items/{id}', [CartController::class, 'updateItem']);
+        Route::delete('/items/{id}', [CartController::class, 'removeItem']);
+        Route::delete('/', [CartController::class, 'clear']);
+        Route::post('/quote', [CartController::class, 'quote']);
+    });
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders/{id}/whatsapp', [MerchantOrderController::class, 'whatsapp']);
+    Route::post('/shipping/quote', [CartController::class, 'quote']);
+    Route::get('/zones', [AdresseController::class, 'zones']);
+
     Route::middleware('auth:sanctum')->group(function () {
         // --- Compte (RF-CPT-02, RF-CPT-07) ---
         Route::get('/me', [AuthController::class, 'me']);
@@ -74,6 +93,25 @@ Route::prefix('v1')->group(function () {
         Route::delete('/variants/{id}', [ArticleController::class, 'deleteVariant']);
         Route::patch('/articles/{id}/stock', [ArticleController::class, 'updateStock']);
         Route::get('/articles/{id}/stock-movements', [ArticleController::class, 'stockMovements']);
+
+        // --- Commandes client (RF-CMD-05/07/10) ---
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::get('/orders/{id}', [OrderController::class, 'show']);
+        Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
+
+        // --- Carnet d'adresses (RF-ADR-01/04/08) ---
+        Route::get('/addresses', [AdresseController::class, 'index']);
+        Route::post('/addresses', [AdresseController::class, 'store']);
+        Route::patch('/addresses/{id}', [AdresseController::class, 'update']);
+        Route::delete('/addresses/{id}', [AdresseController::class, 'destroy']);
+
+        // --- Commandes commerçant (RF-CMD-06/08/09/11) ---
+        Route::get('/shops/{shop}/orders', [MerchantOrderController::class, 'index']);
+        Route::post('/shops/{shop}/orders', [MerchantOrderController::class, 'storeManual']);
+        Route::get('/shops/{shop}/orders/{id}', [MerchantOrderController::class, 'show']);
+        Route::post('/shops/{shop}/orders/{id}/status', [MerchantOrderController::class, 'updateStatus']);
+        Route::post('/shops/{shop}/orders/{id}/confirm', [MerchantOrderController::class, 'confirm']);
+        Route::post('/shops/{shop}/orders/{id}/reject', [MerchantOrderController::class, 'reject']);
 
         // --- Administration (validation boutiques, catégories, pages) ---
         Route::prefix('admin')->middleware('role:administrateur,gestionnaire')->group(function () {
