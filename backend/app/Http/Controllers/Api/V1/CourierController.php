@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Adresse;
 use App\Models\Livraison;
 use App\Models\Livreur;
 use App\Models\OffreCourse;
@@ -343,5 +344,19 @@ class CourierController extends Controller
         }
 
         return $p;
+    }
+
+    /** Libellé court d'une adresse de livraison (quartier, ville, repère). */
+    private function adresseLabel(?string $fallback, ?Adresse $adresse): ?string
+    {
+        if (! $adresse) {
+            return $fallback;
+        }
+
+        return trim(implode(', ', array_filter([
+            $adresse->quartier,
+            $adresse->ville,
+            $adresse->repere ? "repère : {$adresse->repere}" : null,
+        ])));
     }
 }
