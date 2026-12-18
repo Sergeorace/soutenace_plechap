@@ -63,6 +63,12 @@ class AccountScreen extends ConsumerWidget {
               onTap: () => context.push('/livreur'),
             ),
           _MenuTile(
+            icon: Icons.notifications_outlined,
+            title: l10n.notificationsTitle,
+            subtitle: l10n.notificationsSubtitle,
+            onTap: () => context.push('/notifications'),
+          ),
+          _MenuTile(
             icon: Icons.account_balance_wallet_outlined,
             title: l10n.walletsTitle,
             subtitle: l10n.walletsSubtitle,
@@ -87,13 +93,20 @@ class AccountScreen extends ConsumerWidget {
             onTap: () => context.push('/mes-boutiques'),
           ),
           if (user?.roles.contains('administrateur') == true ||
-              user?.roles.contains('gestionnaire') == true)
+              user?.roles.contains('gestionnaire') == true) ...[
             _MenuTile(
               icon: Icons.admin_panel_settings_outlined,
               title: l10n.adminSpace,
               subtitle: l10n.adminShops,
               onTap: () => context.push('/admin/boutiques'),
             ),
+            _MenuTile(
+              icon: Icons.gavel_outlined,
+              title: l10n.adminLitigesTitle,
+              subtitle: l10n.adminLitigesSubtitle,
+              onTap: () => context.push('/admin/litiges'),
+            ),
+          ],
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),

@@ -1634,6 +1634,83 @@ paths:
           content:
             text/csv: {schema: {type: string}}
         '403': {$ref: '#/components/responses/Forbidden'}
+  /payments/{id}/refund:
+    post:
+      tags: [payments]
+      summary: Remboursement d'un paiement confirmé (admin — RF-PAI-08)
+      operationId: refundPayment
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [montant, motif]
+              properties:
+                montant: {type: integer, minimum: 1}
+                motif: {type: string, maxLength: 300}
+      responses:
+        '201': {description: "Remboursement effectué, paiement passé à rembourse si total"}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: Centre de notifications in-app (RF-COM-09)
+      operationId: myNotifications
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Notifications non lues d'abord + compteur"}
+  /notifications/unread-count:
+    get:
+      tags: [notifications]
+      summary: Nombre de notifications non lues (badge)
+      operationId: unreadCount
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Compteur}
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      summary: Marque toutes les notifications comme lues
+      operationId: markAllNotificationsRead
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: OK}
+  /notifications/{id}/read:
+    post:
+      tags: [notifications]
+      summary: Marque une notification comme lue
+      operationId: markNotificationRead
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Notification mise à jour}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /admin/audit:
+    get:
+      tags: [admin]
+      summary: Journal d'audit paginé (RF-ADM-07)
+      operationId: adminAudit
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: cible, in: query, schema: {type: string}}
+      responses:
+        '200': {description: "Entrées récentes + total"}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/users:
+    get:
+      tags: [admin]
+      summary: Annuaire des utilisateurs (RF-ADM-01)
+      operationId: adminUsers
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: q, in: query, schema: {type: string}}
+      responses:
+        '200': {description: "Utilisateurs paginés + rôles"}
+        '403': {$ref: '#/components/responses/Forbidden'}
 
 components:
   securitySchemes:

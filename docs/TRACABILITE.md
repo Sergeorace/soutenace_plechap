@@ -153,7 +153,7 @@
 | RF-PAI-05 | Plafond caisse | S | Caisse livreur | contrôle avant offre | caisse_livreur | domaine | fait |
 | RF-PAI-06 | Reversement espèces | S | Caisse | `POST /courier/cash/reverse` | reversement | API | fait |
 | RF-PAI-07 | Reversement commerçant | S | Finances | `POST /shops/{id}/payouts` (job) | portefeuille, operation_portefeuille | job + domaine | fait |
-| RF-PAI-08 | Remboursement | S | Litige/Commandes | `POST /payments/{id}/refund` | remboursement | API | à faire |
+| RF-PAI-08 | Remboursement | S | Litige/Commandes | `POST /payments/{id}/refund` | remboursement | API | fait |
 | RF-PAI-09 | Relevé PDF/CSV | S | Finances | `GET /reports/finance?format=` | paiement, ecriture_comptable | API | en cours |
 | RF-PAI-10 | Journal inaltérable + webhooks idempotents | S | (serveur) | `ecriture_comptable` (append-only) | ecriture_comptable, paiement | API + idempotence | fait |
 | RF-PAI-11 | Acompte + avoir | C | Tunnel commande | `POST /orders` (acompte), `GET /wallet/credits` | commande.montant_acompte | API | à faire |
@@ -203,7 +203,7 @@
 | RF-COM-06 | Appel masqué | C | Suivi | — (WebRTC/broker) | — | non testable (pas de provider) | à faire |
 | RF-COM-07 | Chat court | C | Suivi | `POST /deliveries/{id}/messages` | message_ticket? → à décider | API | à faire |
 | RF-COM-08 | i18n FR + structure ewe/kbp | S | (toutes) | fichiers ARB | l10n | widget | à faire |
-| RF-COM-09 | Centre de notifications | S | Notifications | `GET /notifications`, `POST .../read` | notification | API | à faire |
+| RF-COM-09 | Centre de notifications | S | Notifications | `GET /notifications`, `POST .../read` | notification | API | fait |
 
 ## Module INC — Incidents, retours, litiges (8)
 
@@ -242,7 +242,7 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-ADM-01 | Utilisateurs, validations | M | Validation boutiques/livreurs, Utilisateurs | `GET /admin/users`, `PATCH /admin/shops/{id}`, `PATCH /admin/couriers/{id}` | utilisateur, boutique, livreur | API (rôle) | à faire |
+| RF-ADM-01 | Utilisateurs, validations | M | Validation boutiques/livreurs, Utilisateurs | `GET /admin/users`, `PATCH /admin/shops/{id}`, `PATCH /admin/couriers/{id}` | utilisateur, boutique, livreur | API (rôle) | en cours |
 | RF-ADM-02 | Catégories, interdits, modération | M | Catégories, Modération | `CRUD /admin/categories`, `/admin/reports` | categorie, signalement | API | à faire |
 | RF-ADM-03 | Zones, tarifs, commissions, offres | M | Zones et tarifs, Commissions | `CRUD /admin/zones`, `/admin/tariffs`, `/admin/plans` | zone, tarif_livraison, offre_abonnement | API | à faire |
 | RF-ADM-04 | Contenu vitrine | M | Contenu vitrine | `CRUD /admin/banners`, `/admin/pages`, `/admin/featured` | banniere, page_information | API | à faire |

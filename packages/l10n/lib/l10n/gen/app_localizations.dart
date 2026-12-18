@@ -1482,6 +1482,78 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count} articles max'**
   String subscriptionMaxArticles(int count);
+
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Alertes et messages'**
+  String get notificationsSubtitle;
+
+  /// No description provided for @notificationsMarkAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tout marquer lu'**
+  String get notificationsMarkAll;
+
+  /// No description provided for @notificationsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune notification'**
+  String get notificationsEmpty;
+
+  /// No description provided for @adminLitigesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Litiges (admin)'**
+  String get adminLitigesTitle;
+
+  /// No description provided for @adminLitigesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arbitrage des réclamations'**
+  String get adminLitigesSubtitle;
+
+  /// No description provided for @litigeResolveDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer résolu'**
+  String get litigeResolveDone;
+
+  /// No description provided for @litigeResolveReject.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rejeter'**
+  String get litigeResolveReject;
+
+  /// No description provided for @litigeResolveClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clore'**
+  String get litigeResolveClose;
+
+  /// No description provided for @litigeInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get litigeInProgress;
+
+  /// No description provided for @litigeAwaitEvidence.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente de preuves'**
+  String get litigeAwaitEvidence;
+
+  /// No description provided for @litigeComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire de décision'**
+  String get litigeComment;
 }
 
 class _AppLocalizationsDelegate

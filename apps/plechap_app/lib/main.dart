@@ -12,7 +12,9 @@ import 'features/auth/auth_controller.dart';
 import 'features/delivery/courier_home_screen.dart';
 import 'features/delivery/delivery_tracking_screen.dart';
 import 'features/delivery/my_deliveries_screen.dart';
+import 'features/admin/admin_litiges_screen.dart';
 import 'features/auth/login_screen.dart';
+import 'features/notifications/notifications_screen.dart';
 import 'features/order/cart_screen.dart';
 import 'features/order/checkout_screen.dart';
 import 'features/order/my_orders_screen.dart';
@@ -98,6 +100,8 @@ class PlechapApp extends ConsumerWidget {
         GoRoute(path: '/portefeuille', builder: (_, _) => const WalletsScreen()),
         GoRoute(path: '/abonnement', builder: (_, _) => const SubscriptionScreen()),
         GoRoute(path: '/litiges', builder: (_, _) => const LitigesScreen()),
+        GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+        GoRoute(path: '/admin/litiges', builder: (_, _) => const AdminLitigesScreen()),
         GoRoute(path: '/livreur', builder: (_, _) => const CourierHomeScreen()),
         GoRoute(
           path: '/boutiques/:id/commandes',

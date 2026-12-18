@@ -64,6 +64,32 @@ class PaymentRepository {
     return [for (final l in data['litiges'] as List? ?? const []) Map<String, dynamic>.from(l as Map)];
   }
 
+  // --- Notifications (RF-COM-09) ---
+
+  Future<List<Map<String, dynamic>>> notifications() async {
+    final data = await _api.get('/notifications') as Map;
+    return [for (final n in data['notifications'] as List? ?? const []) Map<String, dynamic>.from(n as Map)];
+  }
+
+  Future<int> unreadCount() async {
+    final data = await _api.get('/notifications/unread-count') as Map;
+    return (data['non_lues'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<void> markNotificationRead(String id) => _api.post('/notifications/$id/read');
+
+  Future<void> markAllNotificationsRead() => _api.post('/notifications/read-all');
+
+  // --- Admin : litiges (INC) ---
+
+  Future<List<Map<String, dynamic>>> adminLitiges({String? statut}) async {
+    final data = await _api.get('/admin/litiges', query: {'statut': ?statut}) as Map;
+    return [for (final l in data['litiges'] as List? ?? const []) Map<String, dynamic>.from(l as Map)];
+  }
+
+  Future<void> resolveLitige(String id, String decision, {String? commentaire}) =>
+      _api.post('/admin/litiges/$id/resolve', data: {'decision': decision, 'commentaire': ?commentaire});
+
   // --- Avis (EVA) ---
 
   Future<void> createAvis({required String cibleType, required String cibleId, required int note, String? commentaire, String? commandeId}) =>

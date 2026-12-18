@@ -745,4 +745,40 @@ class AppLocalizationsKbp extends AppLocalizations {
   String subscriptionMaxArticles(int count) {
     return '$count articles max';
   }
+
+  @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsSubtitle => 'Alertes et messages';
+
+  @override
+  String get notificationsMarkAll => 'Tout marquer lu';
+
+  @override
+  String get notificationsEmpty => 'Aucune notification';
+
+  @override
+  String get adminLitigesTitle => 'Litiges (admin)';
+
+  @override
+  String get adminLitigesSubtitle => 'Arbitrage des réclamations';
+
+  @override
+  String get litigeResolveDone => 'Marquer résolu';
+
+  @override
+  String get litigeResolveReject => 'Rejeter';
+
+  @override
+  String get litigeResolveClose => 'Clore';
+
+  @override
+  String get litigeInProgress => 'En cours';
+
+  @override
+  String get litigeAwaitEvidence => 'En attente de preuves';
+
+  @override
+  String get litigeComment => 'Commentaire de décision';
 }

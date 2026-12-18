@@ -294,5 +294,17 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "notificationsTitle": "Notifications",
+    "notificationsSubtitle": "Alertes et messages",
+    "notificationsMarkAll": "Tout marquer lu",
+    "notificationsEmpty": "Aucune notification",
+    "adminLitigesTitle": "Litiges (admin)",
+    "adminLitigesSubtitle": "Arbitrage des réclamations",
+    "litigeResolveDone": "Marquer résolu",
+    "litigeResolveReject": "Rejeter",
+    "litigeResolveClose": "Clore",
+    "litigeInProgress": "En cours",
+    "litigeAwaitEvidence": "En attente de preuves",
+    "litigeComment": "Commentaire de décision"
 }
