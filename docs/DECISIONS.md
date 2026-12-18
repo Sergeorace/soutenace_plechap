@@ -46,6 +46,9 @@
 | E20 | Stockage S3 | **SeaweedFS 4.58** (`weed server -s3`, port 8333, bucket `plechap`) remplace MinIO : le projet open source MinIO est archivé et ne publie plus de binaires. Laravel `FILESYSTEM_DISK=s3` avec `AWS_ENDPOINT`. |
 | E21 | Services | `scripts/dev-services-up.sh` / `dev-services-down.sh` pour démarrer/arrêter PostgreSQL, Redis et SeaweedFS. En production : Docker Compose + services managés (cf. docker-compose.yml backend). |
 
+| E22 | Codes de statut | Les colonnes `statut`/`etat`/`reponse` stockent des **codes snake_case** (`en_attente_confirmation`, `en_cours_livraison`…) correspondant aux libellés du ch. 14 ; la correspondance code↔libellé vit dans `packages/l10n` (ARB) pour l'affichage. |
+| E23 | Tests backend | `phpunit.xml` pointe sur PostgreSQL `plechap_test` (port 55432) car les migrations exigent PostGIS ; `.env.testing` (non versionné) porte les identifiants locaux. |
+
 ## Choix techniques
 
 | # | Décision | Détail |

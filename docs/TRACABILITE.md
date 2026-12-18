@@ -26,7 +26,7 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-CPT-01 | Inscription/connexion OTP SMS | M | Connexion OTP, Profil | `POST /auth/otp/request`, `POST /auth/otp/verify` | code_otp, utilisateur, appareil, session | API + intégration | à faire |
+| RF-CPT-01 | Inscription/connexion OTP SMS | M | Connexion OTP, Profil | `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify` | code_otp, utilisateur, appareil, session | API + intégration | en cours |
 | RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | à faire |
 | RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | à faire |
 | RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | à faire |
@@ -34,7 +34,7 @@
 | RF-CPT-06 | Employés à droits limités | S | Employés | `POST /shops/{id}/employees`, `PATCH .../{eid}` | employe_boutique | API (droits) | à faire |
 | RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | à faire |
 | RF-CPT-08 | Consentements | M | Paramètres/confidentialité | `GET/POST /me/consents` | consentement | API | à faire |
-| RF-CPT-09 | Sessions sécurisées | M | — (transverse) | refresh rotatif `/auth/refresh`, `/auth/logout` | session | API | à faire |
+| RF-CPT-09 | Sessions sécurisées | M | — (transverse) | refresh rotatif `/api/v1/auth/refresh`, `/api/v1/auth/logout`, accès 15 min | session | API | en cours |
 | RF-CPT-10 | PIN + biométrie | S | Verrouillage, ops sensibles | `POST /auth/pin`, `POST /auth/biometric` | — (local + jeton step-up) | widget + API | à faire |
 | RF-CPT-11 | Changement de téléphone | S | Paramètres | `POST /me/phone/change` | utilisateur, code_otp | API | à faire |
 

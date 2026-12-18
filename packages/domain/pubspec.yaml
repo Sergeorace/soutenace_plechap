@@ -1,0 +1,17 @@
+name: plechap_domain
+description: Domaine Pléchap : entités, cas d'utilisation, interfaces de dépôts. Aucun framework.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+
+dependencies:
+  freezed_annotation: ^3.0.0
+  meta: ^1.16.0
+
+dev_dependencies:
+  build_runner: ^2.4.0
+  freezed: ^3.0.0
+  test: ^1.26.0
+  very_good_analysis: ^7.0.0

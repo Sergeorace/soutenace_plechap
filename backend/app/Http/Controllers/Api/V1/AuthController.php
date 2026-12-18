@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Models\Role;
+use App\Services\Auth\AuthService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class AuthController extends Controller
+{
+    public function __construct(private readonly AuthService $auth) {}
+
+    /** POST /api/v1/auth/otp/request — envoi d'un code OTP (RF-CPT-01). */
+    public function requestOtp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'telephone' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
+        ]);
+
+        $key = 'otp:'.$data['telephone'].'|'.$request->ip();
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            throw ValidationException::withMessages([
+                'telephone' => 'Trop de demandes. Réessayez plus tard.',
+            ]);
+        }
+        RateLimiter::hit($key, 3600);
+
+        $devCode = null;
+        if (app()->environment('local', 'testing')) {
+            $devCode = $this->auth->requestOtp($data['telephone']);
+        } else {
+            $this->auth->requestOtp($data['telephone']);
+        }
+
+        $payload = ['message' => 'Si ce numéro est éligible, un code vient de vous être envoyé.'];
+        if ($devCode !== null) {
+            $payload['dev_code'] = $devCode; // simulateur uniquement
+        }
+
+        return response()->json($payload);
+    }
+
+    /** POST /api/v1/auth/otp/verify — vérification du code, jetons (RF-CPT-01/09). */
+    public function verifyOtp(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'telephone' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
+            'code' => ['required', 'string', 'size:6'],
+            'plateforme' => ['nullable', 'string', Rule::in(['android', 'ios', 'web'])],
+            'nom_appareil' => ['nullable', 'string', 'max:120'],
+            'jeton_push' => ['nullable', 'string', 'max:512'],
+            'role' => ['nullable', 'string', Rule::in(['client', 'commercant', 'livreur'])],
+        ]);
+
+        $result = $this->auth->verifyOtp($data['telephone'], $data['code'], $data);
+
+        if (! empty($data['role']) && $data['role'] !== 'client') {
+            $role = Role::query()->where('code', $data['role'])->first();
+            if ($role && ! $result['utilisateur']->hasRole($data['role'])) {
+                $result['utilisateur']->roles()->syncWithoutDetaching([$role->id]);
+            }
+        }
+
+        return response()->json([
+            'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
+            'token_type' => 'Bearer',
+            'expires_in' => AuthService::ACCESS_TOKEN_MINUTES * 60,
+            'utilisateur' => $this->userPayload($result['utilisateur']),
+        ]);
+    }
+
+    /** POST /api/v1/auth/refresh — rotation du refresh token (RF-CPT-09). */
+    public function refresh(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'refresh_token' => ['required', 'string'],
+        ]);
+
+        $result = $this->auth->refresh($data['refresh_token']);
+
+        return response()->json([
+            'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
+            'token_type' => 'Bearer',
+            'expires_in' => AuthService::ACCESS_TOKEN_MINUTES * 60,
+            'utilisateur' => $this->userPayload($result['utilisateur']),
+        ]);
+    }
+
+    /** POST /api/v1/auth/logout — révocation de la session. */
+    public function logout(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'refresh_token' => ['required', 'string'],
+        ]);
+
+        $this->auth->logout($data['refresh_token']);
+
+        return response()->json(['message' => 'Déconnecté.']);
+    }
+
+    /** GET /api/v1/me — profil courant. */
+    public function me(Request $request): JsonResponse
+    {
+        return response()->json(['utilisateur' => $this->userPayload($request->user())]);
+    }
+
+    /** @return array<string, mixed> */
+    private function userPayload($utilisateur): array
+    {
+        return [
+            'id' => $utilisateur->id,
+            'telephone' => $utilisateur->telephone,
+            'nom' => $utilisateur->nom,
+            'prenom' => $utilisateur->prenom,
+            'email' => $utilisateur->email,
+            'statut' => $utilisateur->statut,
+            'roles' => $utilisateur->roles->pluck('code'),
+        ];
+    }
+}

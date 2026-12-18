@@ -1,0 +1,19 @@
+name: plechap_design_system
+description: Design system Pléchap : composants Material 3, couleurs, typographies (charte orange).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  plechap_core:
+    path: ../core
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^7.0.0
