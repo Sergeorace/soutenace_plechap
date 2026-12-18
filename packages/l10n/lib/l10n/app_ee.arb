@@ -299,5 +299,10 @@
     "litigeResolveClose": "Clore",
     "litigeInProgress": "En cours",
     "litigeAwaitEvidence": "En attente de preuves",
-    "litigeComment": "Commentaire de décision"
+    "litigeComment": "Commentaire de décision",
+    "deliveryReschedule": "Reprogrammer",
+    "deliveryRescheduleSlot": "Nouveau créneau",
+    "deliveryRescheduled": "Livraison reprogrammée.",
+    "deliveryReturn": "Retourner au commerçant",
+    "deliveryReturned": "Colis retourné, stock restauré."
 }

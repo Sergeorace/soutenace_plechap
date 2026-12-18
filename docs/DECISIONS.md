@@ -49,6 +49,7 @@
 
 | E22 | Codes de statut | Les colonnes `statut`/`etat`/`reponse` stockent des **codes snake_case** (`en_attente_confirmation`, `en_cours_livraison`…) correspondant aux libellés du ch. 14 ; la correspondance code↔libellé vit dans `packages/l10n` (ARB) pour l'affichage. |
 | E23 | Tests backend | `phpunit.xml` pointe sur PostgreSQL `plechap_test` (port 55432) car les migrations exigent PostGIS ; `.env.testing` (non versionné) porte les identifiants locaux. |
+| E24 | Créneau/urgence commande | Le MPD ne porte `creneau`/`urgence` que sur `livraison`, mais la livraison n'est créée qu'à la confirmation (longtemps après le checkout). Ajout de `commande.creneau` + `commande.urgence` (migration dédiée) pour véhiculer le choix jusqu'à `creerPourCommande`. |
 
 ## Choix techniques
 

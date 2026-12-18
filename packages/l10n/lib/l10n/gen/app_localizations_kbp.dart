@@ -781,4 +781,19 @@ class AppLocalizationsKbp extends AppLocalizations {
 
   @override
   String get litigeComment => 'Commentaire de décision';
+
+  @override
+  String get deliveryReschedule => 'Reprogrammer';
+
+  @override
+  String get deliveryRescheduleSlot => 'Nouveau créneau';
+
+  @override
+  String get deliveryRescheduled => 'Livraison reprogrammée.';
+
+  @override
+  String get deliveryReturn => 'Retourner au commerçant';
+
+  @override
+  String get deliveryReturned => 'Colis retourné, stock restauré.';
 }

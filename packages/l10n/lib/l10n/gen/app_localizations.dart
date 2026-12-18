@@ -1554,6 +1554,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commentaire de décision'**
   String get litigeComment;
+
+  /// No description provided for @deliveryReschedule.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprogrammer'**
+  String get deliveryReschedule;
+
+  /// No description provided for @deliveryRescheduleSlot.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau créneau'**
+  String get deliveryRescheduleSlot;
+
+  /// No description provided for @deliveryRescheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison reprogrammée.'**
+  String get deliveryRescheduled;
+
+  /// No description provided for @deliveryReturn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retourner au commerçant'**
+  String get deliveryReturn;
+
+  /// No description provided for @deliveryReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis retourné, stock restauré.'**
+  String get deliveryReturned;
 }
 
 class _AppLocalizationsDelegate

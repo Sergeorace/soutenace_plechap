@@ -25,6 +25,12 @@ class DeliveryRepository {
 
   Future<void> cancelDelivery(String id) => _api.post('/deliveries/$id/cancel');
 
+  Future<void> rescheduleDelivery(String id, {String? creneau, String? commentaire}) =>
+      _api.post('/deliveries/$id/reschedule', data: {'creneau': ?creneau, 'commentaire': ?commentaire});
+
+  Future<void> returnDelivery(String id, {String? commentaire}) =>
+      _api.post('/deliveries/$id/return', data: {'commentaire': ?commentaire});
+
   Future<void> assignDelivery(String id, String livreurId) =>
       _api.post('/deliveries/$id/assign', data: {'livreur_id': livreurId});
 

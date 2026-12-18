@@ -45,6 +45,7 @@ class CourierMissionScreen extends ConsumerWidget {
           final retrait = m['retrait'] as Map<String, dynamic>?;
           final suivant = _next[statut];
           final peutLivrer = ['en_cours_livraison', 'arrive_destination'].contains(statut);
+          final peutRetourner = ['echec_livraison', 'en_litige'].contains(statut);
 
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -92,6 +93,14 @@ class CourierMissionScreen extends ConsumerWidget {
                 label: Text(l10n.reportIncident),
                 onPressed: () => _incident(context, ref),
               ),
+              if (peutRetourner) ...[
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.keyboard_return, color: Colors.orange),
+                  label: Text(l10n.deliveryReturn),
+                  onPressed: () => _retourner(context, ref),
+                ),
+              ],
             ],
           );
         },
@@ -195,6 +204,43 @@ class CourierMissionScreen extends ConsumerWidget {
           );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('OK')));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+
+  /// Retour au commerçant après échec/litige (RF-INC-04) : restaure le stock.
+  Future<void> _retourner(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final motifCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deliveryReturn),
+        content: TextField(
+          controller: motifCtrl,
+          maxLines: 2,
+          decoration: InputDecoration(labelText: l10n.incidentDescription, border: const OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await ref.read(deliveryRepositoryProvider).returnDelivery(
+            missionId,
+            commentaire: motifCtrl.text.trim().isEmpty ? null : motifCtrl.text.trim(),
+          );
+      ref.invalidate(_missionProvider(missionId));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.deliveryReturned)));
       }
     } catch (e) {
       if (context.mounted) {

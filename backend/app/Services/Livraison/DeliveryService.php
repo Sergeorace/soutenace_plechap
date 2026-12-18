@@ -17,6 +17,7 @@ use App\Models\OffreCourse;
 use App\Models\PositionGps;
 use App\Models\PreuveLivraison;
 use App\Models\Utilisateur;
+use App\Services\Commande\OrderService;
 use App\Services\Paiement\PaymentService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -33,17 +34,17 @@ class DeliveryService
     /** Statuts livrés par le livreur via POST /deliveries/{id}/status. */
     private const TRANSITIONS = [
         'cree' => ['en_attente_livreur', 'annulee'],
-        'en_attente_livreur' => ['assignee', 'annulee'],
-        'assignee' => ['acceptee', 'en_attente_livreur', 'annulee'],
-        'acceptee' => ['en_route_retrait', 'annulee'],
-        'en_route_retrait' => ['colis_recupere', 'echec_livraison'],
-        'colis_recupere' => ['en_cours_livraison', 'echec_livraison'],
-        'en_cours_livraison' => ['arrive_destination', 'echec_livraison'],
-        'arrive_destination' => ['livree', 'echec_livraison'],
+        'en_attente_livreur' => ['assignee', 'annulee', 'reprogrammee'],
+        'assignee' => ['acceptee', 'en_attente_livreur', 'annulee', 'reprogrammee'],
+        'acceptee' => ['en_route_retrait', 'annulee', 'reprogrammee'],
+        'en_route_retrait' => ['colis_recupere', 'echec_livraison', 'reprogrammee'],
+        'colis_recupere' => ['en_cours_livraison', 'echec_livraison', 'reprogrammee'],
+        'en_cours_livraison' => ['arrive_destination', 'echec_livraison', 'reprogrammee'],
+        'arrive_destination' => ['livree', 'echec_livraison', 'reprogrammee'],
         'livree' => ['cloturee'],
         'cloturee' => [],
         'echec_livraison' => ['en_attente_livreur', 'retournee', 'annulee'],
-        'reprogrammee' => ['en_attente_livreur'],
+        'reprogrammee' => ['en_attente_livreur', 'annulee'],
         'retournee' => [],
         'annulee' => [],
         'en_litige' => ['livree', 'retournee', 'cloturee'],
@@ -102,6 +103,11 @@ class DeliveryService
                 422, "Transition {$livraison->statut} → {$statut} non autorisée.");
 
             $livraison->statut = $statut;
+            // Retour en attente de livreur = désassignation : le champ
+            // livreur_id doit être vidé pour permettre une nouvelle offre.
+            if ($statut === 'en_attente_livreur') {
+                $livraison->livreur_id = null;
+            }
             $livraison->save();
 
             $histo = ['livraison_id' => $livraison->id, 'statut' => $statut, 'auteur_id' => $auteur?->id, 'commentaire' => $commentaire];
@@ -431,6 +437,48 @@ class DeliveryService
         }
 
         return $livraisonLivree;
+    }
+
+    /**
+     * Reprogrammation (RF-INC-03) : passe par l'état `reprogrammee`, met à
+     * jour le créneau puis remet la livraison en attente de livreur.
+     */
+    public function reprogrammer(Livraison $livraison, ?string $creneau, ?string $commentaire, ?Utilisateur $auteur = null): Livraison
+    {
+        $this->transition($livraison, 'reprogrammee', $auteur, $commentaire ?? 'Livraison reprogrammée');
+        if ($creneau !== null) {
+            $livraison->creneau = $creneau;
+            $livraison->save();
+        }
+
+        return $this->transition($livraison->fresh(), 'en_attente_livreur', $auteur, 'Reprogrammée');
+    }
+
+    /**
+     * Retour au commerçant (RF-INC-04/05) : depuis échec ou litige, la
+     * livraison est retournée et le stock de la commande est restauré.
+     */
+    public function retourner(Livraison $livraison, ?string $commentaire, ?Utilisateur $auteur = null): Livraison
+    {
+        $livraison = $this->transition($livraison, 'retournee', $auteur, $commentaire ?? 'Retour au commerçant');
+
+        // Remise en stock des lignes de la commande (une seule fois).
+        $commande = $livraison->commande;
+        if ($commande) {
+            $orderService = app(OrderService::class);
+            foreach ($commande->lignes as $ligne) {
+                $article = $ligne->article;
+                if (! $article) {
+                    continue;
+                }
+                $orderService->remettreStock(
+                    $article, $ligne->variante, (int) $ligne->quantite,
+                    $auteur, 'Retour livraison '.$livraison->numero_suivi
+                );
+            }
+        }
+
+        return $livraison;
     }
 
     // ------------------------------------------------------------------

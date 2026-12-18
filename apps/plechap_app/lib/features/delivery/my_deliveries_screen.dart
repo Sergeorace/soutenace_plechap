@@ -43,17 +43,23 @@ class MyDeliveriesScreen extends ConsumerWidget {
   }
 }
 
-class _DeliveryTile extends StatelessWidget {
+class _DeliveryTile extends ConsumerWidget {
   const _DeliveryTile({required this.delivery});
 
   final Map<String, dynamic> delivery;
 
+  static const _reprogrammons = {
+    'en_attente_livreur', 'assignee', 'acceptee', 'en_route_retrait',
+    'colis_recupere', 'en_cours_livraison', 'arrive_destination',
+  };
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final statut = delivery['statut'] as String? ?? '';
     final livreur = delivery['livreur'] as Map<String, dynamic>?;
     final adresse = delivery['adresse'] as Map<String, dynamic>?;
+    final peutReprogrammer = _reprogrammons.contains(statut);
 
     return Card(
       child: ListTile(
@@ -66,14 +72,25 @@ class _DeliveryTile extends StatelessWidget {
             if (adresse?['quartier'] != null) adresse!['quartier'] as String,
           ].join(' · '),
         ),
-        trailing: IconButton(
-          icon: const Icon(Icons.my_location),
-          tooltip: l10n.viewTracking,
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => DeliveryTrackingScreen(numero: delivery['numero_suivi'] as String),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (peutReprogrammer)
+              IconButton(
+                icon: const Icon(Icons.event_repeat),
+                tooltip: l10n.deliveryReschedule,
+                onPressed: () => _reprogrammer(context, ref, l10n),
+              ),
+            IconButton(
+              icon: const Icon(Icons.my_location),
+              tooltip: l10n.viewTracking,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => DeliveryTrackingScreen(numero: delivery['numero_suivi'] as String),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
@@ -82,5 +99,38 @@ class _DeliveryTile extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _reprogrammer(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final creneau = TextEditingController(text: delivery['creneau'] as String? ?? '');
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deliveryReschedule),
+        content: TextField(
+          controller: creneau,
+          decoration: InputDecoration(labelText: l10n.deliveryRescheduleSlot, border: const OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.validate)),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(deliveryRepositoryProvider).rescheduleDelivery(
+            delivery['id'] as String,
+            creneau: creneau.text.trim().isEmpty ? null : creneau.text.trim(),
+          );
+      ref.invalidate(_deliveriesProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.deliveryRescheduled)));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
   }
 }

@@ -193,10 +193,11 @@ class OrderService
                     'utilisateur_id' => $user?->id,
                     'boutique_id' => $boutiqueId,
                     'panier_id' => $panier->id,
+                    'creneau' => $creneau,
+                    'urgence' => $urgence,
                 ]);
 
-                // Le créneau/l'urgence sont portés par la future livraison (phase 4) ;
-                // on les historise dans le commentaire du statut initial.
+                // Créneau et urgence portés par la future livraison (RF-LIV-03).
                 $commentaire = trim(implode(' · ', array_filter([
                     $creneau ? "Créneau : {$creneau}" : null,
                     $urgence !== 'standard' ? "Urgence : {$urgence}" : null,
@@ -249,7 +250,7 @@ class OrderService
 
             // La livraison est créée dès la confirmation (RF-LIV-01) et attend
             // un livreur (attribution manuelle ou automatique).
-            app(DeliveryService::class)->creerPourCommande($commande, null, 'standard', $auteur);
+            app(DeliveryService::class)->creerPourCommande($commande, $commande->creneau, $commande->urgence ?? 'standard', $auteur);
 
             return $commande;
         });

@@ -1098,6 +1098,44 @@ paths:
         '200': {description: "Livraison assignée (statut assignee)"}
         '422': {description: "Livreur non validé ou livraison non attribuable"}
 
+  /deliveries/{id}/reschedule:
+    post:
+      tags: [deliveries]
+      summary: Reprogrammation d'une livraison en échec (RF-INC-03)
+      operationId: rescheduleDelivery
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                creneau: {type: string}
+                commentaire: {type: string}
+      responses:
+        '200': {description: "Livraison reprogrammée (retour en attente de livreur)"}
+        '422': {description: "Livraison non reprogrammable"}
+
+  /deliveries/{id}/return:
+    post:
+      tags: [deliveries]
+      summary: Retour au commerçant après échec/litige — restaure le stock (RF-INC-04)
+      operationId: returnDeliveryToShop
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {commentaire: {type: string}}
+      responses:
+        '200': {description: "Colis retourné, commande en retournee"}
+        '422': {description: "Livraison non retournable"}
+
   /deliveries/{id}/offers:
     post:
       tags: [deliveries]

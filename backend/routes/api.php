@@ -165,6 +165,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/shops/{shop}/deliveries', [DeliveryController::class, 'indexForShop']);
         Route::get('/deliveries/{id}', [DeliveryController::class, 'show']);
         Route::post('/deliveries/{id}/cancel', [DeliveryController::class, 'cancel']);
+        Route::post('/deliveries/{id}/reschedule', [DeliveryController::class, 'reschedule']);
+        Route::post('/deliveries/{id}/return', [DeliveryController::class, 'returnToShop']);
         Route::post('/deliveries/{id}/assign', [DeliveryController::class, 'assign']);
         Route::post('/deliveries/{id}/offers', [DeliveryController::class, 'sendOffers']);
         Route::post('/deliveries/{id}/status', [DeliveryController::class, 'transition']);

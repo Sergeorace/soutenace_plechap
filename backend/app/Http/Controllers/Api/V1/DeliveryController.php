@@ -112,6 +112,31 @@ class DeliveryController extends Controller
         return response()->json(['livraison' => $this->payload($liv->fresh(), detail: true)]);
     }
 
+    /** Reprogrammation d'une livraison (RF-INC-03) : client, boutique ou admin. */
+    public function reschedule(Request $request, string $livraison): JsonResponse
+    {
+        $liv = $this->findVisible($request, $livraison);
+        $data = $request->validate([
+            'creneau' => ['nullable', 'string', 'max:60'],
+            'commentaire' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $liv = $this->service->reprogrammer($liv, $data['creneau'] ?? null, $data['commentaire'] ?? null, $request->user());
+
+        return response()->json(['livraison' => $this->payload($liv->fresh(), detail: true)]);
+    }
+
+    /** Retour au commerçant (RF-INC-04) : livreur assigné, boutique ou admin. */
+    public function returnToShop(Request $request, string $livraison): JsonResponse
+    {
+        $liv = $this->findVisible($request, $livraison);
+        $data = $request->validate(['commentaire' => ['nullable', 'string', 'max:500']]);
+
+        $liv = $this->service->retourner($liv, $data['commentaire'] ?? null, $request->user());
+
+        return response()->json(['livraison' => $this->payload($liv->fresh(), detail: true)]);
+    }
+
     /** Livreurs validés, pour l'attribution manuelle (RF-LIV-04). */
     public function couriers(): JsonResponse
     {
