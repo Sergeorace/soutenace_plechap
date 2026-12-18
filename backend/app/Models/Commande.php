@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\BaseModel;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Commande extends BaseModel
 {
@@ -40,9 +41,9 @@ class Commande extends BaseModel
         return $this->hasMany(HistoriqueCommande::class, 'commande_id')->orderBy('date_statut');
     }
 
-    public function livraison(): HasMany
+    public function livraison(): HasOne
     {
-        return $this->hasMany(Livraison::class, 'commande_id');
+        return $this->hasOne(Livraison::class, 'commande_id');
     }
 
     /** Commande modifiable par le client (avant confirmation commerçant). */

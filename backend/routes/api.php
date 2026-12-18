@@ -7,12 +7,16 @@ use App\Http\Controllers\Api\V1\AdresseController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CartController;
+use App\Http\Controllers\Api\V1\CourierController;
+use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MerchantOrderController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\ShopController;
+use App\Http\Controllers\Api\V1\TrackingController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\VitrineController;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -22,6 +26,9 @@ use Illuminate\Support\Facades\Route;
 | JWT Bearer (Sanctum, 15 min) + refresh token rotatif.
 | En-tête Idempotency-Key exigé sur les créations sensibles.
 */
+
+// Auth des canaux privés Reverb (Echo/Pusher) via jeton Sanctum.
+Broadcast::routes(['prefix' => 'v1', 'middleware' => ['auth:sanctum']]);
 
 Route::prefix('v1')->group(function () {
 
@@ -61,6 +68,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/orders/{id}/whatsapp', [MerchantOrderController::class, 'whatsapp']);
     Route::post('/shipping/quote', [CartController::class, 'quote']);
     Route::get('/zones', [AdresseController::class, 'zones']);
+
+    // --- Suivi public d'une livraison par numéro (RF-SUI-01/02/05) ---
+    Route::get('/tracking/{numero}', [TrackingController::class, 'show']);
 
     Route::middleware('auth:sanctum')->group(function () {
         // --- Compte (RF-CPT-02, RF-CPT-07) ---
@@ -112,6 +122,32 @@ Route::prefix('v1')->group(function () {
         Route::post('/shops/{shop}/orders/{id}/status', [MerchantOrderController::class, 'updateStatus']);
         Route::post('/shops/{shop}/orders/{id}/confirm', [MerchantOrderController::class, 'confirm']);
         Route::post('/shops/{shop}/orders/{id}/reject', [MerchantOrderController::class, 'reject']);
+
+        // --- Livraisons (RF-LIV-01/04/05, RF-SUI-01/04/06) ---
+        Route::get('/deliveries/mine', [DeliveryController::class, 'mine']);
+        Route::get('/shops/{shop}/deliveries', [DeliveryController::class, 'indexForShop']);
+        Route::get('/deliveries/{id}', [DeliveryController::class, 'show']);
+        Route::post('/deliveries/{id}/cancel', [DeliveryController::class, 'cancel']);
+        Route::post('/deliveries/{id}/assign', [DeliveryController::class, 'assign']);
+        Route::post('/deliveries/{id}/offers', [DeliveryController::class, 'sendOffers']);
+        Route::post('/deliveries/{id}/status', [DeliveryController::class, 'transition']);
+
+        // --- Application livreur (RF-LVR-01 à 09) ---
+        Route::prefix('courier')->group(function () {
+            Route::get('/profile', [CourierController::class, 'profile']);
+            Route::post('/register', [CourierController::class, 'register']);
+            Route::post('/availability', [CourierController::class, 'availability']);
+            Route::get('/missions', [CourierController::class, 'missions']);
+            Route::get('/missions/{id}', [CourierController::class, 'mission']);
+            Route::post('/missions/{id}/status', [CourierController::class, 'transition']);
+            Route::post('/missions/{id}/deliver', [CourierController::class, 'deliver']);
+            Route::post('/missions/{id}/incident', [CourierController::class, 'incident']);
+            Route::post('/offers/{offre}/accept', [CourierController::class, 'acceptOffer']);
+            Route::post('/offers/{offre}/decline', [CourierController::class, 'declineOffer']);
+            Route::post('/positions', [CourierController::class, 'positions'])
+                ->middleware('throttle:120,1');
+            Route::get('/cash', [CourierController::class, 'cash']);
+        });
 
         // --- Administration (validation boutiques, catégories, pages) ---
         Route::prefix('admin')->middleware('role:administrateur,gestionnaire')->group(function () {

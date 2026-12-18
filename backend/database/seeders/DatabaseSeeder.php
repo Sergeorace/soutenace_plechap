@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             PageInformationSeeder::class,
             ZoneSeeder::class,
             TarifLivraisonSeeder::class,
+            ModeleMessageSeeder::class,
             DemoSeeder::class,
             // Seeders métier complémentaires (abonnements, zones, tarifs)
             // ajoutés par module aux phases suivantes.

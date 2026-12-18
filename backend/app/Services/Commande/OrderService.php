@@ -13,6 +13,7 @@ use App\Models\MouvementStock;
 use App\Models\Panier;
 use App\Models\TarifLivraison;
 use App\Models\Utilisateur;
+use App\Services\Livraison\DeliveryService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -245,6 +246,10 @@ class OrderService
                 'auteur_id' => $auteur->id,
                 'commentaire' => 'Confirmée par le commerçant.',
             ]);
+
+            // La livraison est créée dès la confirmation (RF-LIV-01) et attend
+            // un livreur (attribution manuelle ou automatique).
+            app(DeliveryService::class)->creerPourCommande($commande, null, 'standard', $auteur);
 
             return $commande;
         });
