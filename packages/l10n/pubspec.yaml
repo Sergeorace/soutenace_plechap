@@ -1,7 +1,9 @@
 name: plechap_l10n
-description: Internationalisation Pléchap : fichiers ARB (fr par défaut, ewe, kbp).
+description: "Internationalisation Pléchap : fichiers ARB (fr par défaut, ewe, kbp)."
 publish_to: none
 version: 0.1.0
+
+resolution: workspace
 
 environment:
   sdk: ^3.9.0
@@ -17,4 +19,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^7.0.0
+
+flutter:
+  generate: true

@@ -1,0 +1,25 @@
+{
+  "@@locale": "kbp",
+  "appTitle": "Pléchap",
+  "loginTitle": "Connexion ou inscription",
+  "loginSubtitle": "Entrez votre numéro de téléphone pour recevoir un code de vérification.",
+  "phoneLabel": "Numéro de téléphone",
+  "phoneHint": "+228 90 00 00 00",
+  "sendCode": "Recevoir le code",
+  "codeTitle": "Vérification",
+  "codeSubtitle": "Saisissez le code reçu par SMS.",
+  "codeLabel": "Code à 6 chiffres",
+  "verify": "Se connecter",
+  "resend": "Renvoyer le code",
+  "changePhone": "Changer de numéro",
+  "logout": "Se déconnecter",
+  "errorNetwork": "Pas de connexion. Vérifiez votre réseau et réessayez.",
+  "errorGeneric": "Une erreur est survenue. Réessayez.",
+  "errorInvalidPhone": "Numéro de téléphone invalide.",
+  "errorInvalidCode": "Code incorrect ou expiré.",
+  "homeTitle": "Pléchap",
+  "devCodeNotice": "Code de développement : {code}",
+  "@devCodeNotice": {
+    "placeholders": { "code": { "type": "String" } }
+  }
+}

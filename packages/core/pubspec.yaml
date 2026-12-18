@@ -1,7 +1,9 @@
 name: plechap_core
-description: Coeur transverse Pléchap : thème, erreurs, réseau Dio, sécurité, journalisation, utilitaires.
+description: "Coeur transverse Pléchap : thème, erreurs, réseau Dio, sécurité, journalisation, utilitaires."
 publish_to: none
 version: 0.1.0
+
+resolution: workspace
 
 environment:
   sdk: ^3.9.0
@@ -12,8 +14,6 @@ dependencies:
     sdk: flutter
   flutter_riverpod: ^3.0.0
   dio: ^5.7.0
-  freezed_annotation: ^3.0.0
-  json_annotation: ^4.9.0
   flutter_secure_storage: ^9.2.0
   connectivity_plus: ^6.1.0
   intl: ^0.20.2
@@ -21,8 +21,3 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  build_runner: ^2.4.0
-  freezed: ^3.0.0
-  json_serializable: ^6.9.0
-  mocktail: ^1.0.4
-  very_good_analysis: ^7.0.0

@@ -1,0 +1,32 @@
+name: plechap
+publish_to: none
+
+environment:
+  sdk: ^3.14.0
+
+workspace:
+  - apps/*
+  - packages/*
+
+dev_dependencies:
+  melos: 8.11.1
+
+melos:
+  scripts:
+    gen:
+      exec:
+        command: dart run build_runner build --delete-conflicting-outputs
+        concurrency: 4
+        packageFilters:
+          dependsOn: build_runner
+    analyze:
+      exec:
+        command: dart analyze --fatal-infos
+        concurrency: 8
+    test:
+      exec:
+        command: flutter test
+        concurrency: 4
+    format:
+      exec:
+        command: dart format .
