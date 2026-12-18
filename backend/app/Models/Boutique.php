@@ -49,6 +49,7 @@ class Boutique extends BaseModel
     /** Avis ciblant cette boutique (cible_type = boutique). */
     public function avis(): HasMany
     {
-        return $this->hasMany(Avis::class, 'cible_id')->where('cible_type', 'boutique');
+        return $this->hasMany(Avis::class, 'cible_id')
+            ->where('cible_type', 'boutique')->where('statut', 'publie');
     }
 }

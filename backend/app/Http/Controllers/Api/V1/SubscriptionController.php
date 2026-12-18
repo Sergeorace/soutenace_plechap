@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Abonnement;
+use App\Models\FactureAbonnement;
 use App\Models\OffreAbonnement;
 use App\Models\Paiement;
 use App\Services\Abonnement\SubscriptionService;
 use App\Services\Paiement\PaymentService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -79,6 +81,44 @@ class SubscriptionController extends Controller
         $this->service->resilier($abonnement);
 
         return response()->json(['abonnement' => $this->payloadAbonnement($abonnement->fresh())]);
+    }
+
+    /** Factures d'abonnement de l'utilisateur (RF-ABO-10). */
+    public function invoices(Request $request): JsonResponse
+    {
+        $factures = FactureAbonnement::query()
+            ->whereHas('abonnement', fn ($q) => $q->where('utilisateur_id', $request->user()->id))
+            ->with('abonnement.offre')
+            ->orderByDesc('emise_le')->limit(50)->get();
+
+        return response()->json([
+            'factures' => $factures->map(fn ($f) => [
+                'id' => $f->id,
+                'numero' => $f->numero,
+                'montant' => (int) $f->montant,
+                'devise' => $f->devise,
+                'statut' => $f->statut,
+                'emise_le' => $f->emise_le,
+                'payee_le' => $f->payee_le,
+                'offre' => $f->abonnement?->offre?->libelle,
+            ]),
+        ]);
+    }
+
+    /** GET /subscription/invoices/{id}.pdf — facture PDF (RF-ABO-10). */
+    public function invoicePdf(Request $request, string $id)
+    {
+        $facture = FactureAbonnement::query()
+            ->whereHas('abonnement', fn ($q) => $q->where('utilisateur_id', $request->user()->id))
+            ->with(['abonnement.offre', 'abonnement.utilisateur'])
+            ->findOrFail($id);
+
+        $pdf = Pdf::loadView('pdf.invoice', [
+            'facture' => $facture,
+            'abonnement' => $facture->abonnement,
+        ]);
+
+        return $pdf->download("facture-{$facture->numero}.pdf");
     }
 
     /** Tableau de bord admin des abonnements (RF-ABO-12). */

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\JournalAudit;
+use App\Models\ListeNoire;
 use App\Models\Utilisateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,5 +61,57 @@ class AdminOpsController extends Controller
             ]),
             'meta' => ['total' => $users->total()],
         ]);
+    }
+
+    /** Liste noire : sanctions utilisateurs (RF-ADM-05). */
+    public function blacklistIndex(Request $request): JsonResponse
+    {
+        $entries = ListeNoire::query()->with('utilisateur:id,nom,telephone')
+            ->when($request->query('actif'), fn ($q, $a) => $q->where('actif', $a === 'true' || $a === '1'))
+            ->orderByDesc('date_ajout')->paginate(30);
+
+        return response()->json([
+            'entrees' => $entries->getCollection()->map(fn ($e) => [
+                'id' => $e->id,
+                'utilisateur' => $e->utilisateur ? ['id' => $e->utilisateur->id, 'nom' => $e->utilisateur->nom, 'telephone' => $e->utilisateur->telephone] : null,
+                'motif' => $e->motif,
+                'recours' => $e->recours,
+                'actif' => (bool) $e->actif,
+                'date_ajout' => $e->date_ajout,
+            ]),
+            'meta' => ['total' => $entries->total()],
+        ]);
+    }
+
+    /** Ajoute ou réactive une entrée en liste noire (un utilisateur = une entrée). */
+    public function blacklistStore(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'utilisateur_id' => ['required', 'uuid', 'exists:utilisateur,id'],
+            'motif' => ['required', 'string', 'max:120'],
+            'recours' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $entree = ListeNoire::query()->updateOrCreate(
+            ['utilisateur_id' => $data['utilisateur_id']],
+            [
+                'motif' => $data['motif'],
+                'recours' => $data['recours'] ?? null,
+                'actif' => true,
+                'ajoute_par_id' => $request->user()->id,
+            ]
+        );
+
+        return response()->json(['entree' => ['id' => $entree->id, 'actif' => (bool) $entree->actif]], 201);
+    }
+
+    /** Lève une sanction (actif = false). */
+    public function blacklistDestroy(Request $request, string $id): JsonResponse
+    {
+        $entree = ListeNoire::query()->findOrFail($id);
+        $entree->actif = false;
+        $entree->save();
+
+        return response()->json(['message' => 'Sanction levée.']);
     }
 }

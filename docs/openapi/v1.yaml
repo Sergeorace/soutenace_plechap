@@ -1610,6 +1610,27 @@ paths:
       responses:
         '200': {description: Abonnement annulé}
         '404': {$ref: '#/components/responses/NotFound'}
+  /subscription/invoices:
+    get:
+      tags: [subscriptions]
+      summary: Factures d'abonnement de l'utilisateur (RF-ABO-10)
+      operationId: subscriptionInvoices
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Liste des factures}
+  /subscription/invoices/{id}.pdf:
+    get:
+      tags: [subscriptions]
+      summary: Facture d'abonnement en PDF (RF-ABO-10)
+      operationId: subscriptionInvoicePdf
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200':
+          description: Fichier PDF
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+        '404': {$ref: '#/components/responses/NotFound'}
   /litiges:
     post:
       tags: [disputes]
@@ -1779,6 +1800,86 @@ paths:
           description: Fichier CSV
           content:
             text/csv: {schema: {type: string}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/reports/finance.pdf:
+    get:
+      tags: [admin]
+      summary: Export PDF du journal comptable (RF-RAP-05)
+      operationId: financeReportPdf
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Fichier PDF
+          content:
+            application/pdf: {schema: {type: string, format: binary}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/blacklist:
+    get:
+      tags: [admin]
+      summary: Liste noire / sanctions utilisateurs (RF-ADM-05)
+      operationId: blacklistIndex
+      security: [{bearerAuth: []}]
+      parameters: [{name: actif, in: query, schema: {type: string, enum: ['true', 'false']}}]
+      responses:
+        '200': {description: Liste paginée}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [admin]
+      summary: Ajoute ou réactive une sanction (un utilisateur = une entrée)
+      operationId: blacklistStore
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [utilisateur_id, motif]
+              properties:
+                utilisateur_id: {type: string, format: uuid}
+                motif: {type: string, maxLength: 120}
+                recours: {type: string, maxLength: 500}
+      responses:
+        '201': {description: Entrée créée ou réactivée}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/blacklist/{id}:
+    delete:
+      tags: [admin]
+      summary: Lève une sanction (actif = false)
+      operationId: blacklistDestroy
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Sanction levée}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /admin/avis:
+    get:
+      tags: [admin]
+      summary: File admin des avis (modération — RF-EVA-04)
+      operationId: adminReviews
+      security: [{bearerAuth: []}]
+      parameters: [{name: statut, in: query, schema: {type: string, enum: [publie, masque, signale]}}]
+      responses:
+        '200': {description: Liste paginée des avis}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/avis/{id}:
+    patch:
+      tags: [admin]
+      summary: Modère un avis (publie/masque/signale — RF-EVA-04)
+      operationId: moderateReview
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut: {type: string, enum: [publie, masque, signale]}
+      responses:
+        '200': {description: Avis mis à jour}
         '403': {$ref: '#/components/responses/Forbidden'}
   /payments/{id}/refund:
     post:

@@ -149,6 +149,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/wallets/statement.csv', [PaymentController::class, 'statementCsv']);
         Route::post('/shops/{shop}/payouts', [PaymentController::class, 'payout']);
         Route::get('/subscription/me', [SubscriptionController::class, 'me']);
+        Route::get('/subscription/invoices', [SubscriptionController::class, 'invoices']);
+        Route::get('/subscription/invoices/{id}.pdf', [SubscriptionController::class, 'invoicePdf']);
         Route::post('/subscription/subscribe', [SubscriptionController::class, 'subscribe']);
         Route::post('/subscription/change', [SubscriptionController::class, 'change']);
         Route::post('/subscription/cancel', [SubscriptionController::class, 'cancel']);
@@ -214,8 +216,14 @@ Route::prefix('v1')->group(function () {
             Route::get('/subscriptions/stats', [SubscriptionController::class, 'stats']);
             Route::get('/reports/payments', [ReportController::class, 'paymentsStats']);
             Route::get('/reports/finance.csv', [ReportController::class, 'finance']);
+            Route::get('/reports/finance.pdf', [ReportController::class, 'financePdf']);
             Route::get('/audit', [AdminOpsController::class, 'audit']);
             Route::get('/users', [AdminOpsController::class, 'users']);
+            Route::get('/blacklist', [AdminOpsController::class, 'blacklistIndex']);
+            Route::post('/blacklist', [AdminOpsController::class, 'blacklistStore']);
+            Route::delete('/blacklist/{id}', [AdminOpsController::class, 'blacklistDestroy']);
+            Route::get('/avis', [AvisController::class, 'adminIndex']);
+            Route::patch('/avis/{id}', [AvisController::class, 'adminUpdate']);
         });
 
         // --- Rapport des ventes d'une boutique (propriétaire/admin) ---

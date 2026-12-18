@@ -844,4 +844,13 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get statementCsv => 'Relevé CSV';
+
+  @override
+  String get subscriptionInvoices => 'Mes factures';
+
+  @override
+  String get subscriptionNoInvoices => 'Aucune facture pour le moment.';
+
+  @override
+  String get downloadPdf => 'Télécharger le PDF';
 }

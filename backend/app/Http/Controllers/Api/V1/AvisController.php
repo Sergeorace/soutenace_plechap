@@ -71,10 +71,40 @@ class AvisController extends Controller
         abort_unless($query->exists(), 422, 'Un avis exige une commande livrée (achat vérifié).');
     }
 
+    /** File admin des avis (modération — RF-EVA-04). */
+    public function adminIndex(Request $request): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $avis = Avis::query()
+            ->when($request->query('statut'), fn ($q, $s) => $q->where('statut', $s))
+            ->with('utilisateur:id,nom,telephone')
+            ->orderByDesc('date_avis')->paginate(30);
+
+        return response()->json([
+            'avis' => $avis->getCollection()->map(fn ($a) => $this->payload($a)),
+            'meta' => ['total' => $avis->total()],
+        ]);
+    }
+
+    /** Modération : publie / masque / signale un avis (RF-EVA-04). */
+    public function adminUpdate(Request $request, string $id): JsonResponse
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $avis = Avis::query()->findOrFail($id);
+        $data = $request->validate(['statut' => ['required', 'in:publie,masque,signale']]);
+        $avis->statut = $data['statut'];
+        $avis->save();
+
+        return response()->json(['avis' => $this->payload($avis->fresh())]);
+    }
+
     /** @return array<string, mixed> */
     private function listing(string $cibleType, string $cibleId): JsonResponse
     {
         $avis = Avis::query()->where('cible_type', $cibleType)->where('cible_id', $cibleId)
+            ->where('statut', 'publie')
             ->with('utilisateur:id,nom')
             ->orderByDesc('date_avis')->limit(50)->get();
 
@@ -96,6 +126,7 @@ class AvisController extends Controller
             'cible_id' => $a->cible_id,
             'auteur' => $a->utilisateur?->nom,
             'achat_verifie' => $a->commande_id !== null,
+            'statut' => $a->statut ?? 'publie',
             'date_avis' => $a->date_avis,
         ];
     }

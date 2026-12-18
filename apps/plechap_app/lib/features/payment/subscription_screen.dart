@@ -3,10 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../shared/download_file.dart';
 import 'providers.dart';
 
 final _subscriptionProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
   (ref) => ref.watch(paymentRepositoryProvider).mySubscription(),
+);
+
+final _invoicesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+  (ref) => ref.watch(paymentRepositoryProvider).invoices(),
 );
 
 final _plansProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
@@ -57,6 +62,8 @@ class SubscriptionScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                _InvoicesSection(),
+                const SizedBox(height: 16),
                 Text(l10n.subscriptionPlans, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 ...plans.when(
@@ -83,6 +90,54 @@ class SubscriptionScreen extends ConsumerWidget {
     try {
       await ref.read(paymentRepositoryProvider).cancelSubscription();
       ref.invalidate(_subscriptionProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+}
+
+/// Liste des factures d'abonnement avec téléchargement PDF (RF-ABO-10).
+class _InvoicesSection extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final invoices = ref.watch(_invoicesProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.subscriptionInvoices, style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 8),
+        ...invoices.when(
+          loading: () => [const Center(child: CircularProgressIndicator())],
+          error: (_, _) => [Text(l10n.errorGeneric)],
+          data: (list) => list.isEmpty
+              ? [Text(l10n.subscriptionNoInvoices, style: Theme.of(context).textTheme.bodySmall)]
+              : [
+                  for (final f in list)
+                    ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.receipt_long_outlined),
+                      title: Text('${f['numero']} — ${Format.money((f['montant'] as num?) ?? 0)}'),
+                      subtitle: Text('${f['statut']} · ${f['emise_le'] ?? ''}'),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.picture_as_pdf_outlined),
+                        tooltip: l10n.downloadPdf,
+                        onPressed: () => _download(context, ref, f['id'] as String, f['numero'] as String?),
+                      ),
+                    ),
+                ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _download(BuildContext context, WidgetRef ref, String id, String? numero) async {
+    try {
+      final bytes = await ref.read(paymentRepositoryProvider).invoicePdf(id);
+      await saveAndOpen(bytes, 'facture-${numero ?? id}.pdf');
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));

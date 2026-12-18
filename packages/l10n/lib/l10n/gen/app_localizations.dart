@@ -1680,6 +1680,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Relevé CSV'**
   String get statementCsv;
+
+  /// No description provided for @subscriptionInvoices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes factures'**
+  String get subscriptionInvoices;
+
+  /// No description provided for @subscriptionNoInvoices.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune facture pour le moment.'**
+  String get subscriptionNoInvoices;
+
+  /// No description provided for @downloadPdf.
+  ///
+  /// In fr, this message translates to:
+  /// **'Télécharger le PDF'**
+  String get downloadPdf;
 }
 
 class _AppLocalizationsDelegate

@@ -327,5 +327,8 @@
     "returnMotifDefaut": "Défaut produit",
     "returnMotifAutre": "Autre",
     "receiptPdf": "Reçu PDF",
-    "statementCsv": "Relevé CSV"
+    "statementCsv": "Relevé CSV",
+    "subscriptionInvoices": "Mes factures",
+    "subscriptionNoInvoices": "Aucune facture pour le moment.",
+    "downloadPdf": "Télécharger le PDF"
 }

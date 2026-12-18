@@ -171,7 +171,7 @@
 | RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | à faire |
 | RF-ABO-08 | Commission par offre | S | (serveur) | calcul à la clôture | commission, offre_abonnement | domaine | en cours |
 | RF-ABO-09 | Limites par offre | S | Articles (plafond) | `PATCH /articles/{id}/state` (contrôle à la publication) | article, offre_abonnement | API | fait |
-| RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | à faire |
+| RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices`, `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | fait |
 | RF-ABO-11 | Simulateur d'économie | C | Mon abonnement | `GET /subscription/simulate` | — | domaine | à faire |
 | RF-ABO-12 | Dashboard abonnés | S | Admin : Abonnements | `GET /admin/subscriptions/stats` | abonnement, offre_abonnement | API | fait |
 | RF-ABO-13 | Prélèvement sur gains | C | Mon abonnement | `PATCH /subscription/payment-source` | portefeuille, abonnement | API | à faire |
@@ -225,7 +225,7 @@
 | RF-EVA-01 | Note livraison | S | Notation et avis | `POST /avis` (cible livraison, achat vérifié) | avis (cible livraison) | API | fait |
 | RF-EVA-02 | Avis article/boutique (achat vérifié) | S | Notation et avis | `POST /avis` (cible article/boutique, achat vérifié) | avis, commande | API | fait |
 | RF-EVA-03 | Moyennes + badges | S | Fiche boutique/article | `note_moyenne`/`avis_count` dans vitrine + `GET /articles/{id}/avis` | avis | API | fait |
-| RF-EVA-04 | Modération avis | S | Admin | `PATCH /admin/reviews/{id}` | avis.statut? → flag | API | à faire |
+| RF-EVA-04 | Modération avis | S | Admin | `GET /admin/avis`, `PATCH /admin/avis/{id}` (publie/masque/signale) | avis.statut | API | fait |
 | RF-EVA-05 | Note client/commerçant + réponse | C | Notation | `POST /reviews/{id}/reply` | avis | API | à faire |
 
 ## Module RAP — Rapports (5)
@@ -236,7 +236,7 @@
 | RF-RAP-02 | Dashboard livreur | S | Gains | `GET /courier/stats` | livraison, commission | API | à faire |
 | RF-RAP-03 | Dashboard admin | S | Pilotage | `GET /admin/dashboard` | toutes | API | à faire |
 | RF-RAP-04 | Alertes pilotage | C | Pilotage | jobs + notifications | — | job | à faire |
-| RF-RAP-05 | Exports PDF/Excel/CSV | S | Finances, Rapports | `GET /reports/export?format=` | paiement, ecriture_comptable | API | en cours |
+| RF-RAP-05 | Exports PDF/Excel/CSV | S | Finances, Rapports | `GET /reports/finance.csv`, `GET /reports/finance.pdf`, `GET /shops/{id}/reports/sales.csv` | paiement, ecriture_comptable | API | fait |
 
 ## Module ADM — Administration (9)
 
@@ -246,9 +246,9 @@
 | RF-ADM-02 | Catégories, interdits, modération | M | Catégories, Modération | `CRUD /admin/categories`, `/admin/reports` | categorie, signalement | API | à faire |
 | RF-ADM-03 | Zones, tarifs, commissions, offres | M | Zones et tarifs, Commissions | `CRUD /admin/zones`, `/admin/tariffs`, `/admin/plans` | zone, tarif_livraison, offre_abonnement | API | à faire |
 | RF-ADM-04 | Contenu vitrine | M | Contenu vitrine | `CRUD /admin/banners`, `/admin/pages`, `/admin/featured` | banniere, page_information | API | à faire |
-| RF-ADM-05 | Litiges, remboursements, sanctions | S | Litiges | `GET /admin/disputes`, `POST .../decide` | litige, remboursement, liste_noire | API | en cours |
+| RF-ADM-05 | Litiges, remboursements, sanctions | S | Litiges | `GET /admin/litiges`, `POST .../resolve`, `GET/POST/DELETE /admin/blacklist` | litige, remboursement, liste_noire | API | fait |
 | RF-ADM-06 | Modèles messages + notifications | S | Modèles | `CRUD /admin/message-templates` | modele_message | API | à faire |
-| RF-ADM-07 | Journal d'audit | S | Journal d'audit | `GET /admin/audit` | journal_audit | API | en cours |
+| RF-ADM-07 | Journal d'audit | S | Journal d'audit | `GET /admin/audit` | journal_audit | API | fait |
 | RF-ADM-08 | Points relais | C | Points relais | `CRUD /admin/relay-points` | point_relais | API | à faire |
 | RF-ADM-09 | Versions + maintenance + interrupteurs | M | Versions et interrupteurs | `GET /app-config` (public), `/admin/config` | app_config | API | à faire |
 

@@ -7,6 +7,7 @@ use App\Models\Boutique;
 use App\Models\Commande;
 use App\Models\EcritureComptable;
 use App\Models\Paiement;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -48,6 +49,17 @@ class ReportController extends Controller
                 (string) $e->date_ecr, $e->libelle, $e->sens,
                 (int) $e->montant, $e->devise ?? 'XOF',
             ])->all());
+    }
+
+    /** Export PDF du journal comptable (admin) — RF-RAP-05. */
+    public function financePdf(Request $request)
+    {
+        abort_unless($request->user()->hasRole('administrateur') || $request->user()->hasRole('gestionnaire'), 403);
+
+        $ecritures = EcritureComptable::query()->orderByDesc('date_ecr')->limit(500)->get();
+
+        return Pdf::loadView('pdf.finance', ['ecritures' => $ecritures])
+            ->download('finance-'.now()->format('Ymd').'.pdf');
     }
 
     /** Synthèse paiements admin (dashboard). */

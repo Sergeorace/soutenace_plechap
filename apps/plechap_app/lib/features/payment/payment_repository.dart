@@ -52,6 +52,15 @@ class PaymentRepository {
   /// Relevé CSV des opérations du portefeuille (RF-PAI-09).
   Future<Uint8List> statementCsv() => _api.download('/wallets/statement.csv');
 
+  /// Factures d'abonnement de l'utilisateur (RF-ABO-10).
+  Future<List<Map<String, dynamic>>> invoices() async {
+    final data = await _api.get('/subscription/invoices') as Map;
+    return [for (final f in data['factures'] as List? ?? const []) Map<String, dynamic>.from(f as Map)];
+  }
+
+  /// Télécharge la facture PDF (RF-ABO-10).
+  Future<Uint8List> invoicePdf(String id) => _api.download('/subscription/invoices/$id.pdf');
+
   /// Change d'offre d'abonnement (RF-ABO-05).
   Future<Map<String, dynamic>> changeSubscription(String offreId) async =>
       Map<String, dynamic>.from((await _api.post('/subscription/change', data: {'offre_id': offreId}) as Map)['abonnement'] as Map);

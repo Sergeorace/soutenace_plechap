@@ -44,7 +44,8 @@ class Article extends BaseModel
     /** Avis ciblant cet article (cible_type = article). */
     public function avis(): HasMany
     {
-        return $this->hasMany(Avis::class, 'cible_id')->where('cible_type', 'article');
+        return $this->hasMany(Avis::class, 'cible_id')
+            ->where('cible_type', 'article')->where('statut', 'publie');
     }
 
     /** Stock visible : celui de l'article ou la somme des variantes. */
