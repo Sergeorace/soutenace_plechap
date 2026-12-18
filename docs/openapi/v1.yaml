@@ -1354,6 +1354,287 @@ paths:
       responses:
         '200': {description: "Solde espèces, plafond, devise"}
 
+  # --- Paiements, portefeuilles, abonnements, litiges, avis, rapports (phase 5) ---
+  /payments:
+    post:
+      tags: [payments]
+      summary: Initie un paiement mobile money pour une commande (RF-PAI-01)
+      operationId: initiatePayment
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [commande_id]
+              properties:
+                commande_id: {type: string, format: uuid}
+                operateur: {type: string, example: tmoney}
+                cle_idempotence: {type: string}
+      responses:
+        '201': {description: Paiement créé (en_attente)}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /payments/{id}:
+    get:
+      tags: [payments]
+      summary: Statut d'un paiement
+      operationId: paymentStatus
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Détail du paiement}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /payments/{id}/simulate:
+    post:
+      tags: [payments]
+      summary: Simule la confirmation opérateur (dev) — équivalent webhook
+      operationId: simulatePayment
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Paiement confirmé + séquestre}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /webhooks/payment/{provider}:
+    post:
+      tags: [payments]
+      summary: Webhook opérateur de paiement (HMAC X-Signature, idempotent — RF-PAI-10)
+      operationId: paymentWebhook
+      parameters: [{name: provider, in: path, required: true, schema: {type: string}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reference, statut]
+              properties:
+                reference: {type: string}
+                statut: {type: string, enum: [success, failure]}
+                payload: {type: object}
+      responses:
+        '200': {description: Paiement traité}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /wallets:
+    get:
+      tags: [payments]
+      summary: Portefeuilles de l'utilisateur (client/boutique/livreur — RF-PAI-07)
+      operationId: myWallets
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Soldes + dernières opérations}
+  /shops/{shop}/payouts:
+    post:
+      tags: [payments]
+      summary: Reversement du solde boutique vers l'opérateur (RF-PAI-07)
+      operationId: shopPayout
+      security: [{bearerAuth: []}]
+      parameters: [{name: shop, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [montant]
+              properties: {montant: {type: integer, minimum: 1}}
+      responses:
+        '201': {description: Opération de débit créée}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /courier/cash/reverse:
+    post:
+      tags: [courier]
+      summary: Reversement des espèces encaissées (RF-PAI-06)
+      operationId: courierCashReverse
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [montant]
+              properties:
+                montant: {type: integer, minimum: 1}
+                reference_tx: {type: string}
+      responses:
+        '201': {description: Reversement effectué}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /subscription/plans:
+    get:
+      tags: [subscriptions]
+      summary: Catalogue des offres d'abonnement actives
+      operationId: subscriptionPlans
+      responses:
+        '200': {description: Liste des offres}
+  /subscription/me:
+    get:
+      tags: [subscriptions]
+      summary: Abonnement courant + offre effective (RF-ABO-04/05)
+      operationId: mySubscription
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Abonnement, offre, limite articles"}
+  /subscription/subscribe:
+    post:
+      tags: [subscriptions]
+      summary: Souscrit à une offre (payante → paiement simulé — RF-ABO-02)
+      operationId: subscribe
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [offre_id]
+              properties: {offre_id: {type: string, format: uuid}}
+      responses:
+        '201': {description: Abonnement créé (+ paiement si payant)}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /subscription/cancel:
+    post:
+      tags: [subscriptions]
+      summary: Résilie l'abonnement courant (RF-ABO-09)
+      operationId: cancelSubscription
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Abonnement annulé}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /litiges:
+    post:
+      tags: [disputes]
+      summary: Déclare un litige sur une commande ou livraison (INC)
+      operationId: createLitige
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                commande_id: {type: string, format: uuid}
+                livraison_id: {type: string, format: uuid}
+                motif: {type: string, maxLength: 120}
+                description: {type: string, maxLength: 1000}
+      responses:
+        '201': {description: Litige ouvert}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /litiges/mine:
+    get:
+      tags: [disputes]
+      summary: Mes litiges (alias)
+      operationId: myLitigesAlias
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Liste des litiges}
+  /avis:
+    post:
+      tags: [reviews]
+      summary: Publie un avis (boutique uniquement après livraison — EVA)
+      operationId: createAvis
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cible_type, cible_id, note]
+              properties:
+                cible_type: {type: string, enum: [boutique, article, livraison]}
+                cible_id: {type: string, format: uuid}
+                note: {type: integer, minimum: 1, maximum: 5}
+                commentaire: {type: string, maxLength: 500}
+                commande_id: {type: string, format: uuid}
+      responses:
+        '201': {description: Avis publié}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /boutiques/{id}/avis:
+    get:
+      tags: [reviews]
+      summary: Avis publics d'une boutique (note moyenne + liste)
+      operationId: boutiqueReviews
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200': {description: Note moyenne et avis}
+  /shops/{shop}/reports/sales.csv:
+    get:
+      tags: [reports]
+      summary: Export CSV des ventes de la boutique (RAP)
+      operationId: shopSalesReport
+      security: [{bearerAuth: []}]
+      parameters: [{name: shop, in: path, required: true, schema: {type: string, format: uuid}}]
+      responses:
+        '200':
+          description: Fichier CSV (UTF-8 BOM, séparateur ;)
+          content:
+            text/csv: {schema: {type: string}}
+  /admin/litiges:
+    get:
+      tags: [admin]
+      summary: File admin des litiges
+      operationId: adminLitiges
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Liste paginée des litiges}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/litiges/{id}/resolve:
+    post:
+      tags: [admin]
+      summary: Résout un litige (resolu/rejete/clos/en_cours/en_attente_preuves)
+      operationId: resolveLitige
+      security: [{bearerAuth: []}]
+      parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: {type: string, enum: [resolu, rejete, clos, en_cours, en_attente_preuves]}
+                commentaire: {type: string}
+      responses:
+        '200': {description: Litige mis à jour + journal d'audit}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/subscriptions/stats:
+    get:
+      tags: [admin]
+      summary: Tableau de bord abonnements (MRR, répartition — RF-ABO-12)
+      operationId: subscriptionStats
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Statistiques}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/reports/payments:
+    get:
+      tags: [admin]
+      summary: Synthèse des paiements par statut
+      operationId: paymentsStats
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Compteurs et montants par statut}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /admin/reports/finance.csv:
+    get:
+      tags: [admin]
+      summary: Export CSV du journal comptable
+      operationId: financeReport
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Fichier CSV
+          content:
+            text/csv: {schema: {type: string}}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
 components:
   securitySchemes:
     bearerAuth:

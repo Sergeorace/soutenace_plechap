@@ -615,4 +615,134 @@ class AppLocalizationsKbp extends AppLocalizations {
 
   @override
   String get historyTitle => 'Historique';
+
+  @override
+  String get payTitle => 'Paiement mobile money';
+
+  @override
+  String get payAmount => 'Montant à payer';
+
+  @override
+  String get payStatus => 'Statut';
+
+  @override
+  String get payInitiate => 'Payer';
+
+  @override
+  String get paySimulate => 'Simuler la confirmation';
+
+  @override
+  String get paySimulateHint =>
+      'Simulateur de dev : confirme le paiement comme le ferait l opérateur.';
+
+  @override
+  String get done => 'Terminé';
+
+  @override
+  String get walletsTitle => 'Portefeuille';
+
+  @override
+  String get walletsSubtitle => 'Soldes et reversements';
+
+  @override
+  String get walletsEmpty => 'Aucun portefeuille pour le moment';
+
+  @override
+  String get walletShop => 'Boutique';
+
+  @override
+  String get walletCourier => 'Livreur';
+
+  @override
+  String get walletClient => 'Client';
+
+  @override
+  String get subscriptionTitle => 'Abonnement';
+
+  @override
+  String get subscriptionSubtitle => 'Offres et facturation';
+
+  @override
+  String get subscriptionFree => 'Gratuit';
+
+  @override
+  String get subscriptionNone => 'Aucun abonnement';
+
+  @override
+  String get subscriptionPlans => 'Offres disponibles';
+
+  @override
+  String get subscriptionCurrent => 'Actuelle';
+
+  @override
+  String get subscriptionChoose => 'Choisir';
+
+  @override
+  String get subscriptionCancel => 'Résilier';
+
+  @override
+  String get subscriptionActivated => 'Abonnement activé.';
+
+  @override
+  String get subscriptionPaymentPending =>
+      'Paiement en attente de confirmation.';
+
+  @override
+  String get litigesTitle => 'Litiges';
+
+  @override
+  String get litigesSubtitle => 'Réclamations et suivi';
+
+  @override
+  String get litigesEmpty => 'Aucun litige';
+
+  @override
+  String get litigeNew => 'Déclarer un litige';
+
+  @override
+  String get litigeCreated => 'Litige déclaré.';
+
+  @override
+  String get litigeReason => 'Motif';
+
+  @override
+  String get litigeDescription => 'Description';
+
+  @override
+  String get litigeDelivery => 'Problème de livraison';
+
+  @override
+  String get litigeProduct => 'Produit non conforme';
+
+  @override
+  String get litigePayment => 'Problème de paiement';
+
+  @override
+  String get litigeOther => 'Autre';
+
+  @override
+  String get avisTitle => 'Noter la boutique';
+
+  @override
+  String get avisComment => 'Commentaire (optionnel)';
+
+  @override
+  String get avisSent => 'Merci pour votre avis !';
+
+  @override
+  String get cashReverse => 'Reversement';
+
+  @override
+  String get cashReverseHint => 'Espèces à reverser à la plateforme';
+
+  @override
+  String get cashReverseAmount => 'Montant (FCFA)';
+
+  @override
+  String get cashReversed => 'Reversement enregistré.';
+
+  @override
+  String subscriptionMaxArticles(int count) {
+    return '$count articles max';
+  }
 }

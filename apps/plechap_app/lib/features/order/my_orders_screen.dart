@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../payment/avis_dialog.dart';
+import '../payment/litiges_screen.dart';
+import '../payment/payment_sheet.dart';
 import 'cart_controller.dart';
 
 final _ordersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
@@ -68,6 +71,9 @@ class _OrderCard extends ConsumerWidget {
     final statut = order['statut'] as String? ?? '';
     final boutique = order['boutique'] as Map<String, dynamic>?;
     final annulable = ['panier', 'en_attente_paiement', 'en_attente_confirmation', 'confirmee', 'en_preparation'].contains(statut);
+    final payable = statut == 'en_attente_paiement';
+    final livree = ['livree', 'cloturee'].contains(statut);
+    final boutiqueId = boutique?['id'] as String?;
 
     return Card(
       child: ExpansionTile(
@@ -84,11 +90,29 @@ class _OrderCard extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
+                  runSpacing: 4,
                   children: [
+                    if (payable)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.payments_outlined, size: 18),
+                        label: Text(l10n.payInitiate),
+                        onPressed: () => showPaymentSheet(context, ref, order),
+                      ),
                     OutlinedButton.icon(
                       icon: const Icon(Icons.share, size: 18),
                       label: Text(l10n.shareWhatsapp),
                       onPressed: () => _whatsapp(context, ref, l10n),
+                    ),
+                    if (livree && boutiqueId != null)
+                      TextButton.icon(
+                        icon: const Icon(Icons.star_outline, size: 18),
+                        label: Text(l10n.avisTitle),
+                        onPressed: () => showAvisDialog(context, ref, boutiqueId: boutiqueId, commandeId: order['id'] as String?),
+                      ),
+                    TextButton.icon(
+                      icon: const Icon(Icons.gavel_outlined, size: 18),
+                      label: Text(l10n.litigeNew),
+                      onPressed: () => showLitigeDialog(context, ref, commandeId: order['id'] as String?),
                     ),
                     if (annulable)
                       TextButton.icon(

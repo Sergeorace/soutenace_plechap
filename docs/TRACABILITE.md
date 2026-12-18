@@ -146,34 +146,34 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-PAI-01 | Mobile money + webhook | S | Étape paiement | `POST /payments`, `POST /webhooks/payment/{provider}` | paiement, sequestre | API + signature | à faire |
-| RF-PAI-02 | Séquestre | S | (serveur) | libération après remise/délai | sequestre, ecriture_comptable | domaine | à faire |
+| RF-PAI-01 | Mobile money + webhook | S | Étape paiement | `POST /payments`, `POST /webhooks/payment/{provider}` | paiement, sequestre | API + signature | fait |
+| RF-PAI-02 | Séquestre | S | (serveur) | libération après remise/délai | sequestre, ecriture_comptable | domaine | fait |
 | RF-PAI-03 | Payeur des frais | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique | API | à faire |
-| RF-PAI-04 | Paiement à la livraison | S | Détail mission, Encaissement | `POST /deliveries/{id}/collect` | livraison, paiement, caisse_livreur | API + alerte | à faire |
-| RF-PAI-05 | Plafond caisse | S | Caisse livreur | contrôle avant offre | caisse_livreur | domaine | à faire |
-| RF-PAI-06 | Reversement espèces | S | Caisse | `POST /courier/cash/reverse` | reversement | API | à faire |
-| RF-PAI-07 | Reversement commerçant | S | Finances | `POST /shops/{id}/payouts` (job) | portefeuille, operation_portefeuille | job + domaine | à faire |
+| RF-PAI-04 | Paiement à la livraison | S | Détail mission, Encaissement | `POST /deliveries/{id}/collect` | livraison, paiement, caisse_livreur | API + alerte | fait |
+| RF-PAI-05 | Plafond caisse | S | Caisse livreur | contrôle avant offre | caisse_livreur | domaine | fait |
+| RF-PAI-06 | Reversement espèces | S | Caisse | `POST /courier/cash/reverse` | reversement | API | fait |
+| RF-PAI-07 | Reversement commerçant | S | Finances | `POST /shops/{id}/payouts` (job) | portefeuille, operation_portefeuille | job + domaine | fait |
 | RF-PAI-08 | Remboursement | S | Litige/Commandes | `POST /payments/{id}/refund` | remboursement | API | à faire |
-| RF-PAI-09 | Relevé PDF/CSV | S | Finances | `GET /reports/finance?format=` | paiement, ecriture_comptable | API | à faire |
-| RF-PAI-10 | Journal inaltérable + webhooks idempotents | S | (serveur) | `ecriture_comptable` (append-only) | ecriture_comptable, paiement | API + idempotence | à faire |
+| RF-PAI-09 | Relevé PDF/CSV | S | Finances | `GET /reports/finance?format=` | paiement, ecriture_comptable | API | en cours |
+| RF-PAI-10 | Journal inaltérable + webhooks idempotents | S | (serveur) | `ecriture_comptable` (append-only) | ecriture_comptable, paiement | API + idempotence | fait |
 | RF-PAI-11 | Acompte + avoir | C | Tunnel commande | `POST /orders` (acompte), `GET /wallet/credits` | commande.montant_acompte | API | à faire |
 
 ## Module ABO — Abonnements (14)
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-ABO-01 | Offres paramétrables | S | Mon abonnement (admin CRUD) | `GET /subscription/plans`, `/admin/plans` | offre_abonnement | API | à faire |
-| RF-ABO-02 | Offre gratuite | S | Mon abonnement | `GET /subscription/me` | abonnement | API | à faire |
-| RF-ABO-03 | Essai 30 jours | S | Mon abonnement | création auto à l'inscription | abonnement.essai_jusqu_au | domaine | à faire |
-| RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, job rappels J-5/J-1 | abonnement, paiement, facture_abonnement | API + job | à faire |
-| RF-ABO-05 | Changement/résiliation | S | Mon abonnement | `POST /subscription/change`, `/cancel` | abonnement | API + domaine | à faire |
+| RF-ABO-01 | Offres paramétrables | S | Mon abonnement (admin CRUD) | `GET /subscription/plans`, `/admin/plans` | offre_abonnement | API | fait |
+| RF-ABO-02 | Offre gratuite | S | Mon abonnement | `GET /subscription/me` | abonnement | API | fait |
+| RF-ABO-03 | Essai 30 jours | S | Mon abonnement | création auto à l'inscription | abonnement.essai_jusqu_au | domaine | en cours |
+| RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, job rappels J-5/J-1 | abonnement, paiement, facture_abonnement | API + job | en cours |
+| RF-ABO-05 | Changement/résiliation | S | Mon abonnement | `POST /subscription/change`, `/cancel` | abonnement | API + domaine | en cours |
 | RF-ABO-06 | Grâce 7 j puis downgrade | S | (serveur) | job échéances | abonnement | job | à faire |
 | RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | à faire |
-| RF-ABO-08 | Commission par offre | S | (serveur) | calcul à la clôture | commission, offre_abonnement | domaine | à faire |
-| RF-ABO-09 | Limites par offre | S | Articles (plafond) | `POST /articles` (contrôle) | article, offre_abonnement | API | à faire |
+| RF-ABO-08 | Commission par offre | S | (serveur) | calcul à la clôture | commission, offre_abonnement | domaine | en cours |
+| RF-ABO-09 | Limites par offre | S | Articles (plafond) | `POST /articles` (contrôle) | article, offre_abonnement | API | en cours |
 | RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | à faire |
 | RF-ABO-11 | Simulateur d'économie | C | Mon abonnement | `GET /subscription/simulate` | — | domaine | à faire |
-| RF-ABO-12 | Dashboard abonnés | S | Admin : Abonnements | `GET /admin/subscriptions/stats` | abonnement, offre_abonnement | API | à faire |
+| RF-ABO-12 | Dashboard abonnés | S | Admin : Abonnements | `GET /admin/subscriptions/stats` | abonnement, offre_abonnement | API | fait |
 | RF-ABO-13 | Prélèvement sur gains | C | Mon abonnement | `PATCH /subscription/payment-source` | portefeuille, abonnement | API | à faire |
 | RF-ABO-14 | Codes de lancement | C | Admin | `POST /admin/promo-codes` | code_promo | API | à faire |
 
@@ -214,17 +214,17 @@
 | RF-INC-03 | Reprogrammation | S | Commandes, Mission | `POST /deliveries/{id}/reschedule` | livraison | API | à faire |
 | RF-INC-04 | Retour commerçant | S | Mission | `POST /deliveries/{id}/return` | livraison, mouvement_stock | API | à faire |
 | RF-INC-05 | Retour/échange client | S | Commandes | `POST /orders/{id}/return-request` | litige? → livraison | API | à faire |
-| RF-INC-06 | Litige + preuves + arbitrage | S | Litiges | `POST /disputes`, `POST /admin/disputes/{id}/decide` | litige, preuve_litige | API | à faire |
-| RF-INC-07 | Suivi litiges | S | Litiges (admin) | `GET /disputes`, `GET /admin/disputes` | litige | API | à faire |
+| RF-INC-06 | Litige + preuves + arbitrage | S | Litiges | `POST /disputes`, `POST /admin/disputes/{id}/decide` | litige, preuve_litige | API | en cours |
+| RF-INC-07 | Suivi litiges | S | Litiges (admin) | `GET /disputes`, `GET /admin/disputes` | litige | API | en cours |
 | RF-INC-08 | Tiers autorisé / point relais | C | Livraison | `POST /deliveries/{id}/deliver` (type) | livraison, point_relais | API | à faire |
 
 ## Module EVA — Évaluations (5)
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-EVA-01 | Note livraison | S | Notation et avis | `POST /deliveries/{id}/review` | avis (cible livraison) | API | à faire |
-| RF-EVA-02 | Avis article/boutique (achat vérifié) | S | Notation et avis | `POST /articles/{id}/review`, `/shops/{id}/review` | avis (cible article/boutique), commande | API | à faire |
-| RF-EVA-03 | Moyennes + badges | S | Fiche boutique/article | `GET /shops/{id}` (note) | avis | domaine | à faire |
+| RF-EVA-01 | Note livraison | S | Notation et avis | `POST /deliveries/{id}/review` | avis (cible livraison) | API | en cours |
+| RF-EVA-02 | Avis article/boutique (achat vérifié) | S | Notation et avis | `POST /articles/{id}/review`, `/shops/{id}/review` | avis (cible article/boutique), commande | API | en cours |
+| RF-EVA-03 | Moyennes + badges | S | Fiche boutique/article | `GET /shops/{id}` (note) | avis | domaine | en cours |
 | RF-EVA-04 | Modération avis | S | Admin | `PATCH /admin/reviews/{id}` | avis.statut? → flag | API | à faire |
 | RF-EVA-05 | Note client/commerçant + réponse | C | Notation | `POST /reviews/{id}/reply` | avis | API | à faire |
 
@@ -236,7 +236,7 @@
 | RF-RAP-02 | Dashboard livreur | S | Gains | `GET /courier/stats` | livraison, commission | API | à faire |
 | RF-RAP-03 | Dashboard admin | S | Pilotage | `GET /admin/dashboard` | toutes | API | à faire |
 | RF-RAP-04 | Alertes pilotage | C | Pilotage | jobs + notifications | — | job | à faire |
-| RF-RAP-05 | Exports PDF/Excel/CSV | S | Finances, Rapports | `GET /reports/export?format=` | paiement, ecriture_comptable | API | à faire |
+| RF-RAP-05 | Exports PDF/Excel/CSV | S | Finances, Rapports | `GET /reports/export?format=` | paiement, ecriture_comptable | API | en cours |
 
 ## Module ADM — Administration (9)
 
@@ -246,9 +246,9 @@
 | RF-ADM-02 | Catégories, interdits, modération | M | Catégories, Modération | `CRUD /admin/categories`, `/admin/reports` | categorie, signalement | API | à faire |
 | RF-ADM-03 | Zones, tarifs, commissions, offres | M | Zones et tarifs, Commissions | `CRUD /admin/zones`, `/admin/tariffs`, `/admin/plans` | zone, tarif_livraison, offre_abonnement | API | à faire |
 | RF-ADM-04 | Contenu vitrine | M | Contenu vitrine | `CRUD /admin/banners`, `/admin/pages`, `/admin/featured` | banniere, page_information | API | à faire |
-| RF-ADM-05 | Litiges, remboursements, sanctions | S | Litiges | `GET /admin/disputes`, `POST .../decide` | litige, remboursement, liste_noire | API | à faire |
+| RF-ADM-05 | Litiges, remboursements, sanctions | S | Litiges | `GET /admin/disputes`, `POST .../decide` | litige, remboursement, liste_noire | API | en cours |
 | RF-ADM-06 | Modèles messages + notifications | S | Modèles | `CRUD /admin/message-templates` | modele_message | API | à faire |
-| RF-ADM-07 | Journal d'audit | S | Journal d'audit | `GET /admin/audit` | journal_audit | API | à faire |
+| RF-ADM-07 | Journal d'audit | S | Journal d'audit | `GET /admin/audit` | journal_audit | API | en cours |
 | RF-ADM-08 | Points relais | C | Points relais | `CRUD /admin/relay-points` | point_relais | API | à faire |
 | RF-ADM-09 | Versions + maintenance + interrupteurs | M | Versions et interrupteurs | `GET /app-config` (public), `/admin/config` | app_config | API | à faire |
 

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../payment/providers.dart';
 import 'courier_mission_screen.dart';
 import 'delivery_labels.dart';
 import 'providers.dart';
@@ -179,21 +180,64 @@ class _DisponibiliteBar extends ConsumerWidget {
   }
 }
 
-class _CaisseCard extends StatelessWidget {
+class _CaisseCard extends ConsumerWidget {
   const _CaisseCard({required this.solde});
 
   final num solde;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Card(
       child: ListTile(
         leading: const Icon(Icons.payments_outlined),
         title: Text(l10n.cashBalance),
-        trailing: Text(Format.money(solde)),
+        subtitle: Text(l10n.cashReverseHint),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(Format.money(solde)),
+            IconButton(
+              icon: const Icon(Icons.send_outlined),
+              tooltip: l10n.cashReverse,
+              onPressed: solde <= 0 ? null : () => _reverse(context, ref, l10n),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _reverse(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final controller = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.cashReverse),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: l10n.cashReverseAmount, border: const OutlineInputBorder()),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.validate)),
+        ],
+      ),
+    );
+    final montant = int.tryParse(controller.text.trim());
+    if (ok != true || montant == null || montant <= 0) return;
+    try {
+      await ref.read(paymentRepositoryProvider).cashReverse(montant);
+      ref.invalidate(_courierProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.cashReversed)));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
   }
 }
 

@@ -63,6 +63,24 @@ class AccountScreen extends ConsumerWidget {
               onTap: () => context.push('/livreur'),
             ),
           _MenuTile(
+            icon: Icons.account_balance_wallet_outlined,
+            title: l10n.walletsTitle,
+            subtitle: l10n.walletsSubtitle,
+            onTap: () => context.push('/portefeuille'),
+          ),
+          _MenuTile(
+            icon: Icons.workspace_premium_outlined,
+            title: l10n.subscriptionTitle,
+            subtitle: l10n.subscriptionSubtitle,
+            onTap: () => context.push('/abonnement'),
+          ),
+          _MenuTile(
+            icon: Icons.gavel_outlined,
+            title: l10n.litigesTitle,
+            subtitle: l10n.litigesSubtitle,
+            onTap: () => context.push('/litiges'),
+          ),
+          _MenuTile(
             icon: Icons.storefront_outlined,
             title: l10n.merchantSpace,
             subtitle: l10n.myShops,

@@ -1230,6 +1230,258 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Historique'**
   String get historyTitle;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement mobile money'**
+  String get payTitle;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant à payer'**
+  String get payAmount;
+
+  /// No description provided for @payStatus.
+  ///
+  /// In fr, this message translates to:
+  /// **'Statut'**
+  String get payStatus;
+
+  /// No description provided for @payInitiate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payer'**
+  String get payInitiate;
+
+  /// No description provided for @paySimulate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simuler la confirmation'**
+  String get paySimulate;
+
+  /// No description provided for @paySimulateHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simulateur de dev : confirme le paiement comme le ferait l opérateur.'**
+  String get paySimulateHint;
+
+  /// No description provided for @done.
+  ///
+  /// In fr, this message translates to:
+  /// **'Terminé'**
+  String get done;
+
+  /// No description provided for @walletsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Portefeuille'**
+  String get walletsTitle;
+
+  /// No description provided for @walletsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Soldes et reversements'**
+  String get walletsSubtitle;
+
+  /// No description provided for @walletsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun portefeuille pour le moment'**
+  String get walletsEmpty;
+
+  /// No description provided for @walletShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutique'**
+  String get walletShop;
+
+  /// No description provided for @walletCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur'**
+  String get walletCourier;
+
+  /// No description provided for @walletClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get walletClient;
+
+  /// No description provided for @subscriptionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement'**
+  String get subscriptionTitle;
+
+  /// No description provided for @subscriptionSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres et facturation'**
+  String get subscriptionSubtitle;
+
+  /// No description provided for @subscriptionFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gratuit'**
+  String get subscriptionFree;
+
+  /// No description provided for @subscriptionNone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun abonnement'**
+  String get subscriptionNone;
+
+  /// No description provided for @subscriptionPlans.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres disponibles'**
+  String get subscriptionPlans;
+
+  /// No description provided for @subscriptionCurrent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Actuelle'**
+  String get subscriptionCurrent;
+
+  /// No description provided for @subscriptionChoose.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir'**
+  String get subscriptionChoose;
+
+  /// No description provided for @subscriptionCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Résilier'**
+  String get subscriptionCancel;
+
+  /// No description provided for @subscriptionActivated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnement activé.'**
+  String get subscriptionActivated;
+
+  /// No description provided for @subscriptionPaymentPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement en attente de confirmation.'**
+  String get subscriptionPaymentPending;
+
+  /// No description provided for @litigesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Litiges'**
+  String get litigesTitle;
+
+  /// No description provided for @litigesSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réclamations et suivi'**
+  String get litigesSubtitle;
+
+  /// No description provided for @litigesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun litige'**
+  String get litigesEmpty;
+
+  /// No description provided for @litigeNew.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer un litige'**
+  String get litigeNew;
+
+  /// No description provided for @litigeCreated.
+  ///
+  /// In fr, this message translates to:
+  /// **'Litige déclaré.'**
+  String get litigeCreated;
+
+  /// No description provided for @litigeReason.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get litigeReason;
+
+  /// No description provided for @litigeDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get litigeDescription;
+
+  /// No description provided for @litigeDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème de livraison'**
+  String get litigeDelivery;
+
+  /// No description provided for @litigeProduct.
+  ///
+  /// In fr, this message translates to:
+  /// **'Produit non conforme'**
+  String get litigeProduct;
+
+  /// No description provided for @litigePayment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Problème de paiement'**
+  String get litigePayment;
+
+  /// No description provided for @litigeOther.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get litigeOther;
+
+  /// No description provided for @avisTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Noter la boutique'**
+  String get avisTitle;
+
+  /// No description provided for @avisComment.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commentaire (optionnel)'**
+  String get avisComment;
+
+  /// No description provided for @avisSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Merci pour votre avis !'**
+  String get avisSent;
+
+  /// No description provided for @cashReverse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reversement'**
+  String get cashReverse;
+
+  /// No description provided for @cashReverseHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces à reverser à la plateforme'**
+  String get cashReverseHint;
+
+  /// No description provided for @cashReverseAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Montant (FCFA)'**
+  String get cashReverseAmount;
+
+  /// No description provided for @cashReversed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reversement enregistré.'**
+  String get cashReversed;
+
+  /// Limite d articles
+  ///
+  /// In fr, this message translates to:
+  /// **'{count} articles max'**
+  String subscriptionMaxArticles(int count);
 }
 
 class _AppLocalizationsDelegate
