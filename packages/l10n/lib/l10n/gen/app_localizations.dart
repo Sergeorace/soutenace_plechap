@@ -1758,6 +1758,114 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre réponse'**
   String get supportReply;
+
+  /// No description provided for @shopSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres boutique'**
+  String get shopSettings;
+
+  /// No description provided for @feePayer.
+  ///
+  /// In fr, this message translates to:
+  /// **'Payeur des frais de livraison'**
+  String get feePayer;
+
+  /// No description provided for @feePayerClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le client'**
+  String get feePayerClient;
+
+  /// No description provided for @feePayerShop.
+  ///
+  /// In fr, this message translates to:
+  /// **'La boutique'**
+  String get feePayerShop;
+
+  /// No description provided for @freeDeliveryThreshold.
+  ///
+  /// In fr, this message translates to:
+  /// **'Seuil de livraison offerte (FCFA)'**
+  String get freeDeliveryThreshold;
+
+  /// No description provided for @paymentMethods.
+  ///
+  /// In fr, this message translates to:
+  /// **'Moyens de paiement acceptés'**
+  String get paymentMethods;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paramètres enregistrés.'**
+  String get settingsSaved;
+
+  /// No description provided for @methodCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espèces'**
+  String get methodCash;
+
+  /// No description provided for @methodCard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Carte'**
+  String get methodCard;
+
+  /// No description provided for @employees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Employés'**
+  String get employees;
+
+  /// No description provided for @addEmployee.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un employé'**
+  String get addEmployee;
+
+  /// No description provided for @noEmployees.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun employé.'**
+  String get noEmployees;
+
+  /// No description provided for @allRights.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous droits'**
+  String get allRights;
+
+  /// No description provided for @privateCouriers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreurs privés'**
+  String get privateCouriers;
+
+  /// No description provided for @addCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajouter un livreur'**
+  String get addCourier;
+
+  /// No description provided for @noCouriers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun livreur privé.'**
+  String get noCouriers;
+
+  /// No description provided for @noCouriersAvailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun livreur disponible.'**
+  String get noCouriersAvailable;
+
+  /// No description provided for @selectCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisir un livreur'**
+  String get selectCourier;
 }
 
 class _AppLocalizationsDelegate

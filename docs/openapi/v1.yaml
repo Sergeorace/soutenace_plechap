@@ -314,6 +314,131 @@ paths:
       responses:
         '200':
           description: Boutique mise à jour
+  /shops/{id}/settings:
+    patch:
+      tags: [boutique]
+      summary: Paramètres boutique — payeur des frais, seuil, moyens de paiement, zone (RF-BOU-04, RF-PAI-03)
+      operationId: updateShopSettings
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                payeur_frais: {type: string, enum: [client, boutique]}
+                seuil_livraison_offerte: {type: integer, minimum: 0}
+                moyens_paiement: {type: array, items: {type: string}}
+                zone_id: {type: string, format: uuid, nullable: true}
+      responses:
+        '200': {description: Paramètres mis à jour}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /shops/{shop}/employees:
+    get:
+      tags: [boutique]
+      summary: Employés de la boutique (RF-CPT-06)
+      operationId: shopEmployees
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Liste des employés}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [boutique]
+      summary: Ajouter un employé par téléphone ou id (RF-CPT-06)
+      operationId: addShopEmployee
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                telephone: {type: string}
+                utilisateur_id: {type: string, format: uuid}
+                droits: {type: array, items: {type: string}}
+      responses:
+        '201': {description: Employé ajouté}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /shops/{shop}/employees/{employee}:
+    patch:
+      tags: [boutique]
+      summary: Modifier droits/activation d'un employé (RF-CPT-06)
+      operationId: updateShopEmployee
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: employee, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                droits: {type: array, items: {type: string}}
+                actif: {type: boolean}
+      responses:
+        '200': {description: Employé mis à jour}
+    delete:
+      tags: [boutique]
+      summary: Retirer un employé (désactivation) (RF-CPT-06)
+      operationId: removeShopEmployee
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: employee, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Employé retiré}
+  /shops/{shop}/couriers:
+    get:
+      tags: [boutique]
+      summary: Livreurs privés rattachés (RF-BOU-09)
+      operationId: shopCouriers
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Liste des livreurs privés}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [boutique]
+      summary: Rattacher un livreur à la boutique (RF-BOU-09)
+      operationId: addShopCourier
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [livreur_id]
+              properties:
+                livreur_id: {type: string, format: uuid}
+      responses:
+        '201': {description: Livreur rattaché}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /shops/{shop}/couriers/{livreur}:
+    delete:
+      tags: [boutique]
+      summary: Détacher un livreur privé (RF-BOU-09)
+      operationId: removeShopCourier
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: livreur, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: Livreur détaché}
   /shops/{shop}/articles:
     get:
       tags: [catalogue]
@@ -1473,6 +1598,68 @@ paths:
                 email: {type: boolean}
       responses:
         '200': {description: Préférences mises à jour}
+
+  /me/phone/change:
+    post:
+      tags: [compte]
+      summary: Changement de numéro de téléphone validé par OTP (RF-CPT-11)
+      operationId: changePhone
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telephone, code]
+              properties:
+                telephone: {type: string}
+                code: {type: string}
+      responses:
+        '200': {description: Téléphone mis à jour}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /me/pin:
+    put:
+      tags: [compte]
+      summary: Définir le code PIN (RF-CPT-10)
+      operationId: setPin
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pin]
+              properties:
+                pin: {type: string, pattern: '^\d{4,6}$'}
+      responses:
+        '200': {description: PIN défini}
+    delete:
+      tags: [compte]
+      summary: Supprimer le code PIN (RF-CPT-10)
+      operationId: deletePin
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: PIN supprimé}
+  /me/pin/verify:
+    post:
+      tags: [compte]
+      summary: Vérifier le code PIN — step-up (RF-CPT-10)
+      operationId: verifyPin
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pin]
+              properties:
+                pin: {type: string, pattern: '^\d{4,6}$'}
+      responses:
+        '200': {description: PIN valide}
+        '422': {$ref: '#/components/responses/Unprocessable'}
 
   /help/faqs:
     get:

@@ -97,6 +97,10 @@ Route::prefix('v1')->group(function () {
         Route::patch('/me', [MeController::class, 'update']);
         Route::get('/me/roles', [MeController::class, 'roles']);
         Route::patch('/me/notification-prefs', [MeController::class, 'notificationPrefs']);
+        Route::post('/me/phone/change', [MeController::class, 'changePhone']);
+        Route::put('/me/pin', [MeController::class, 'setPin']);
+        Route::delete('/me/pin', [MeController::class, 'deletePin']);
+        Route::post('/me/pin/verify', [MeController::class, 'verifyPin']);
 
         // --- Uploads (RF-ART-05) ---
         Route::post('/uploads', [UploadController::class, 'store']);
@@ -106,6 +110,14 @@ Route::prefix('v1')->group(function () {
         Route::post('/shops', [ShopController::class, 'store']);
         Route::get('/shops/{id}', [ShopController::class, 'show']);
         Route::patch('/shops/{id}', [ShopController::class, 'update']);
+        Route::patch('/shops/{id}/settings', [ShopController::class, 'updateSettings']);
+        Route::get('/shops/{shop}/employees', [ShopController::class, 'employees']);
+        Route::post('/shops/{shop}/employees', [ShopController::class, 'storeEmployee']);
+        Route::patch('/shops/{shop}/employees/{employee}', [ShopController::class, 'updateEmployee']);
+        Route::delete('/shops/{shop}/employees/{employee}', [ShopController::class, 'destroyEmployee']);
+        Route::get('/shops/{shop}/couriers', [ShopController::class, 'couriers']);
+        Route::post('/shops/{shop}/couriers', [ShopController::class, 'storeCourier']);
+        Route::delete('/shops/{shop}/couriers/{livreur}', [ShopController::class, 'destroyCourier']);
 
         // --- Catalogue commerçant (RF-ART-01 à 04, 10) ---
         Route::get('/shops/{shop}/articles', [ArticleController::class, 'index']);

@@ -883,4 +883,58 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get supportReply => 'Votre réponse';
+
+  @override
+  String get shopSettings => 'Paramètres boutique';
+
+  @override
+  String get feePayer => 'Payeur des frais de livraison';
+
+  @override
+  String get feePayerClient => 'Le client';
+
+  @override
+  String get feePayerShop => 'La boutique';
+
+  @override
+  String get freeDeliveryThreshold => 'Seuil de livraison offerte (FCFA)';
+
+  @override
+  String get paymentMethods => 'Moyens de paiement acceptés';
+
+  @override
+  String get settingsSaved => 'Paramètres enregistrés.';
+
+  @override
+  String get methodCash => 'Espèces';
+
+  @override
+  String get methodCard => 'Carte';
+
+  @override
+  String get employees => 'Employés';
+
+  @override
+  String get addEmployee => 'Ajouter un employé';
+
+  @override
+  String get noEmployees => 'Aucun employé.';
+
+  @override
+  String get allRights => 'Tous droits';
+
+  @override
+  String get privateCouriers => 'Livreurs privés';
+
+  @override
+  String get addCourier => 'Ajouter un livreur';
+
+  @override
+  String get noCouriers => 'Aucun livreur privé.';
+
+  @override
+  String get noCouriersAvailable => 'Aucun livreur disponible.';
+
+  @override
+  String get selectCourier => 'Choisir un livreur';
 }

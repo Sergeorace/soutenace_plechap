@@ -24,6 +24,7 @@ import 'features/payment/wallets_screen.dart';
 import 'features/shop/my_articles_screen.dart';
 import 'features/shop/my_shops_screen.dart';
 import 'features/shop/shop_orders_screen.dart';
+import 'features/shop/shop_settings_screen.dart';
 import 'features/vitrine/article_screen.dart';
 import 'features/vitrine/boutiques_screen.dart';
 import 'features/vitrine/catalog_screen.dart';
@@ -108,6 +109,10 @@ class PlechapApp extends ConsumerWidget {
         GoRoute(
           path: '/boutiques/:id/commandes',
           builder: (_, state) => ShopOrdersScreen(shopId: state.pathParameters['id']!),
+        ),
+        GoRoute(
+          path: '/boutiques/:id/parametres',
+          builder: (_, state) => ShopSettingsScreen(shopId: state.pathParameters['id']!),
         ),
       ],
       redirect: (context, state) {

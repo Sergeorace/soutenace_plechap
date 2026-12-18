@@ -31,12 +31,12 @@
 | RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | à faire |
 | RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | à faire |
 | RF-CPT-05 | Dossier commerçant | S | Création boutique | `POST /shops` | boutique | API | fait |
-| RF-CPT-06 | Employés à droits limités | S | Employés | `POST /shops/{id}/employees`, `PATCH .../{eid}` | employe_boutique | API (droits) | à faire |
+| RF-CPT-06 | Employés à droits limités | S | Employés | `POST /shops/{id}/employees`, `PATCH .../{eid}` | employe_boutique | API (droits) | fait |
 | RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | en cours |
 | RF-CPT-08 | Consentements | M | Paramètres/confidentialité | `GET/POST /me/consents` | consentement | API | à faire |
 | RF-CPT-09 | Sessions sécurisées | M | — (transverse) | refresh rotatif `/api/v1/auth/refresh`, `/api/v1/auth/logout`, accès 15 min | session | API | en cours |
-| RF-CPT-10 | PIN + biométrie | S | Verrouillage, ops sensibles | `POST /auth/pin`, `POST /auth/biometric` | — (local + jeton step-up) | widget + API | à faire |
-| RF-CPT-11 | Changement de téléphone | S | Paramètres | `POST /me/phone/change` | utilisateur, code_otp | API | à faire |
+| RF-CPT-10 | PIN + biométrie | S | Verrouillage, ops sensibles | `POST /auth/pin`, `POST /auth/biometric` | — (local + jeton step-up) | widget + API | fait |
+| RF-CPT-11 | Changement de téléphone | S | Paramètres | `POST /me/phone/change` | utilisateur, code_otp | API | fait |
 
 ## Module BOU — Espace commerçant (9)
 
@@ -45,12 +45,12 @@
 | RF-BOU-01 | Création boutique | M | Création/édition boutique | `POST /shops`, `PATCH /shops/{id}` | boutique, horaire_boutique, parametre_boutique | API | en cours |
 | RF-BOU-02 | États boutique | M | Boutique (statut) | `GET /shops/{id}` | boutique | API | fait |
 | RF-BOU-03 | Tableau de bord | M | Tableau de bord | `GET /shops/{id}/dashboard` | commande, article, paiement | API | à faire |
-| RF-BOU-04 | Paramètres boutique | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique, tarif_livraison, zone | API | à faire |
+| RF-BOU-04 | Paramètres boutique | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique, tarif_livraison, zone | API | fait |
 | RF-BOU-05 | Partage lien + QR | M | Partage | `GET /shops/{id}/share` | boutique | widget | à faire |
 | RF-BOU-06 | Personnalisation | C | Boutique (thème) | `PATCH /shops/{id}` | boutique | API | à faire |
 | RF-BOU-07 | Plusieurs boutiques | C | Sélecteur boutique | `GET /shops` (liste) | boutique | API | fait |
 | RF-BOU-08 | Statistiques | C | Statistiques | `GET /shops/{id}/stats` | commande, ligne_commande | API | à faire |
-| RF-BOU-09 | Invitation livreurs privés | S | Employés/livreurs | `POST /shops/{id}/couriers/invite` | livreur, employe_boutique | API | à faire |
+| RF-BOU-09 | Invitation livreurs privés | S | Employés/livreurs | `POST /shops/{id}/couriers/invite` | livreur, employe_boutique | API | fait |
 
 ## Module ART — Catalogue et articles (10)
 
@@ -148,7 +148,7 @@
 |---|---|---|---|---|---|---|---|
 | RF-PAI-01 | Mobile money + webhook | S | Étape paiement | `POST /payments`, `POST /webhooks/payment/{provider}` | paiement, sequestre | API + signature | fait |
 | RF-PAI-02 | Séquestre | S | (serveur) | libération après remise/délai | sequestre, ecriture_comptable | domaine | fait |
-| RF-PAI-03 | Payeur des frais | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique | API | à faire |
+| RF-PAI-03 | Payeur des frais | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique | API | fait |
 | RF-PAI-04 | Paiement à la livraison | S | Détail mission, Encaissement | `POST /deliveries/{id}/collect` | livraison, paiement, caisse_livreur | API + alerte | fait |
 | RF-PAI-05 | Plafond caisse | S | Caisse livreur | contrôle avant offre | caisse_livreur | domaine | fait |
 | RF-PAI-06 | Reversement espèces | S | Caisse | `POST /courier/cash/reverse` | reversement | API | fait |

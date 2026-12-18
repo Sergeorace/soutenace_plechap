@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Boutique;
 use App\Models\EmployeBoutique;
 use App\Models\HoraireBoutique;
+use App\Models\Livreur;
 use App\Models\ParametreBoutique;
 use App\Models\Role;
+use App\Models\Utilisateur;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -129,6 +131,193 @@ class ShopController extends Controller
         }
 
         return response()->json(['boutique' => $this->payload($boutique->fresh('horaires', 'parametres'))]);
+    }
+
+    /** PATCH /shops/{id}/settings — paramètres boutique : payeur des frais, seuil, moyens de paiement, zone (RF-BOU-04, RF-PAI-03). */
+    public function updateSettings(Request $request, string $id): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $id);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire peut modifier les paramètres.');
+
+        $data = $request->validate([
+            'payeur_frais' => ['sometimes', 'string', 'in:client,boutique'],
+            'seuil_livraison_offerte' => ['sometimes', 'integer', 'min:0'],
+            'moyens_paiement' => ['nullable', 'array'],
+            'moyens_paiement.*' => ['string', 'max:30'],
+            'zone_id' => ['nullable', 'uuid', 'exists:zone,id'],
+        ]);
+
+        $parametres = ParametreBoutique::query()->firstOrNew(['boutique_id' => $boutique->id]);
+        $parametres->fill(collect($data)->only(['payeur_frais', 'seuil_livraison_offerte', 'moyens_paiement', 'zone_id'])->all());
+        $parametres->boutique_id = $boutique->id;
+        $parametres->save();
+
+        return response()->json(['parametres' => $this->settingsPayload($parametres)]);
+    }
+
+    /** GET /shops/{shop}/employees — liste des employés (RF-CPT-06). */
+    public function employees(Request $request, string $shop): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les employés.');
+
+        $employes = EmployeBoutique::query()
+            ->where('boutique_id', $boutique->id)
+            ->with('utilisateur:id,telephone,nom,prenom')
+            ->orderBy('cree_le')
+            ->get()
+            ->map(fn (EmployeBoutique $e) => $this->employeePayload($e));
+
+        return response()->json(['employes' => $employes]);
+    }
+
+    /** POST /shops/{shop}/employees — ajout d'un employé par téléphone (RF-CPT-06). */
+    public function storeEmployee(Request $request, string $shop): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les employés.');
+
+        $data = $request->validate([
+            'telephone' => ['required_without:utilisateur_id', 'string', 'max:20'],
+            'utilisateur_id' => ['required_without:telephone', 'uuid', 'exists:utilisateur,id'],
+            'droits' => ['nullable', 'array'],
+            'droits.*' => ['string', 'max:50'],
+        ]);
+
+        $utilisateur = isset($data['telephone'])
+            ? Utilisateur::query()->where('telephone', $data['telephone'])->firstOrFail()
+            : Utilisateur::query()->findOrFail($data['utilisateur_id']);
+
+        abort_if($utilisateur->id === $boutique->utilisateur_id, 422, 'Le propriétaire ne peut pas être employé de sa propre boutique.');
+
+        $employe = EmployeBoutique::query()->updateOrCreate(
+            ['utilisateur_id' => $utilisateur->id, 'boutique_id' => $boutique->id],
+            ['droits' => $data['droits'] ?? [], 'actif' => true]
+        );
+
+        return response()->json(['employe' => $this->employeePayload($employe->load('utilisateur:id,telephone,nom,prenom'))], 201);
+    }
+
+    /** PATCH /shops/{shop}/employees/{employee} — droits / activation (RF-CPT-06). */
+    public function updateEmployee(Request $request, string $shop, string $employee): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les employés.');
+
+        $employe = EmployeBoutique::query()
+            ->where('boutique_id', $boutique->id)
+            ->findOrFail($employee);
+
+        $data = $request->validate([
+            'droits' => ['sometimes', 'array'],
+            'droits.*' => ['string', 'max:50'],
+            'actif' => ['sometimes', 'boolean'],
+        ]);
+
+        $employe->fill(collect($data)->only(['droits', 'actif'])->all());
+        $employe->save();
+
+        return response()->json(['employe' => $this->employeePayload($employe->load('utilisateur:id,telephone,nom,prenom'))]);
+    }
+
+    /** DELETE /shops/{shop}/employees/{employee} — retrait (désactivation) de l'employé. */
+    public function destroyEmployee(Request $request, string $shop, string $employee): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les employés.');
+
+        $employe = EmployeBoutique::query()
+            ->where('boutique_id', $boutique->id)
+            ->findOrFail($employee);
+        $employe->update(['actif' => false]);
+
+        return response()->json(['supprime' => true]);
+    }
+
+    /** GET /shops/{shop}/couriers — livreurs privés rattachés à la boutique (RF-BOU-09). */
+    public function couriers(Request $request, string $shop): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les livreurs.');
+
+        $livreurs = Livreur::query()
+            ->where('boutique_id', $boutique->id)
+            ->with('utilisateur:id,telephone,nom,prenom')
+            ->orderBy('cree_le')
+            ->get()
+            ->map(fn (Livreur $l) => [
+                'id' => $l->id,
+                'statut_validation' => $l->statut_validation,
+                'vehicule' => $l->vehicule,
+                'plaque' => $l->plaque,
+                'utilisateur' => $l->utilisateur ? [
+                    'id' => $l->utilisateur->id,
+                    'telephone' => $l->utilisateur->telephone,
+                    'nom' => $l->utilisateur->nom,
+                    'prenom' => $l->utilisateur->prenom,
+                ] : null,
+            ]);
+
+        return response()->json(['livreurs' => $livreurs]);
+    }
+
+    /** POST /shops/{shop}/couriers — rattache un livreur à la boutique (livreur privé, RF-BOU-09). */
+    public function storeCourier(Request $request, string $shop): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les livreurs.');
+
+        $data = $request->validate([
+            'livreur_id' => ['required', 'uuid', 'exists:livreur,id'],
+        ]);
+
+        $livreur = Livreur::query()->findOrFail($data['livreur_id']);
+        abort_if($livreur->boutique_id && $livreur->boutique_id !== $boutique->id, 422, 'Ce livreur est déjà rattaché à une autre boutique.');
+        $livreur->boutique_id = $boutique->id;
+        $livreur->save();
+
+        return response()->json(['livreur' => ['id' => $livreur->id, 'boutique_id' => $livreur->boutique_id]], 201);
+    }
+
+    /** DELETE /shops/{shop}/couriers/{livreur} — détache un livreur privé. */
+    public function destroyCourier(Request $request, string $shop, string $livreurId): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $shop);
+        abort_unless($boutique->utilisateur_id === $request->user()->id, 403, 'Seul le propriétaire gère les livreurs.');
+
+        $livreur = Livreur::query()
+            ->where('boutique_id', $boutique->id)
+            ->findOrFail($livreurId);
+        $livreur->boutique_id = null;
+        $livreur->save();
+
+        return response()->json(['supprime' => true]);
+    }
+
+    private function employeePayload(EmployeBoutique $e): array
+    {
+        return [
+            'id' => $e->id,
+            'actif' => $e->actif,
+            'droits' => $e->droits ?? [],
+            'utilisateur' => $e->relationLoaded('utilisateur') && $e->utilisateur ? [
+                'id' => $e->utilisateur->id,
+                'telephone' => $e->utilisateur->telephone,
+                'nom' => $e->utilisateur->nom,
+                'prenom' => $e->utilisateur->prenom,
+            ] : null,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function settingsPayload(ParametreBoutique $p): array
+    {
+        return [
+            'payeur_frais' => $p->payeur_frais,
+            'seuil_livraison_offerte' => $p->seuil_livraison_offerte,
+            'moyens_paiement' => $p->moyens_paiement ?? [],
+            'zone_id' => $p->zone_id,
+        ];
     }
 
     private function authorizeBoutique(Request $request, string $id): Boutique

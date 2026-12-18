@@ -16,7 +16,7 @@ class Utilisateur extends BaseModel implements Authenticatable
 
     protected $table = 'utilisateur';
 
-    protected $hidden = ['supprime_le'];
+    protected $hidden = ['supprime_le', 'pin_hache'];
 
     protected function casts(): array
     {

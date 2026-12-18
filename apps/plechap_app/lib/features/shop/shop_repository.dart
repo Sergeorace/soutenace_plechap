@@ -87,6 +87,58 @@ class ShopRepository {
     return results;
   }
 
+  // --- Paramètres boutique (RF-BOU-04, RF-PAI-03) ---
+  Future<Map<String, dynamic>> shop(String id) async {
+    final data = await _api.get('/shops/$id');
+    return Map<String, dynamic>.from((data as Map)['boutique'] as Map);
+  }
+
+  Future<Map<String, dynamic>> updateSettings(String shopId, Map<String, dynamic> payload) async {
+    final data = await _api.patch('/shops/$shopId/settings', data: payload);
+    return Map<String, dynamic>.from((data as Map)['parametres'] as Map);
+  }
+
+  // --- Employés (RF-CPT-06) ---
+  Future<List<Map<String, dynamic>>> employees(String shopId) async {
+    final data = await _api.get('/shops/$shopId/employees');
+    return [for (final e in (data as Map)['employes'] as List? ?? const []) Map<String, dynamic>.from(e as Map)];
+  }
+
+  Future<void> addEmployee(String shopId, {String? telephone, String? utilisateurId, List<String>? droits}) =>
+      _api.post('/shops/$shopId/employees', data: {
+        if (telephone != null && telephone.isNotEmpty) 'telephone': telephone.trim(),
+        'utilisateur_id': ?utilisateurId,
+        'droits': ?droits,
+      });
+
+  Future<void> updateEmployee(String shopId, String employeeId, {List<String>? droits, bool? actif}) =>
+      _api.patch('/shops/$shopId/employees/$employeeId', data: {
+        'droits': ?droits,
+        'actif': ?actif,
+      });
+
+
+  Future<void> removeEmployee(String shopId, String employeeId) =>
+      _api.delete('/shops/$shopId/employees/$employeeId');
+
+  // --- Livreurs privés (RF-BOU-09) ---
+  Future<List<Map<String, dynamic>>> couriers(String shopId) async {
+    final data = await _api.get('/shops/$shopId/couriers');
+    return [for (final l in (data as Map)['livreurs'] as List? ?? const []) Map<String, dynamic>.from(l as Map)];
+  }
+
+  Future<void> addCourier(String shopId, String livreurId) =>
+      _api.post('/shops/$shopId/couriers', data: {'livreur_id': livreurId});
+
+  Future<void> removeCourier(String shopId, String livreurId) =>
+      _api.delete('/shops/$shopId/couriers/$livreurId');
+
+  /// Livreurs validés disponibles (endpoint public /livreurs).
+  Future<List<Map<String, dynamic>>> availableCouriers() async {
+    final data = await _api.get('/livreurs');
+    return [for (final l in (data as Map)['livreurs'] as List? ?? const []) Map<String, dynamic>.from(l as Map)];
+  }
+
   // --- Admin ---
   Future<Map<String, dynamic>> adminShops({String? statut}) async {
     final data = await _api.get('/admin/shops', query: {'statut': ?statut});
