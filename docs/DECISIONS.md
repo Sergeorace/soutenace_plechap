@@ -1,0 +1,53 @@
+# Journal des décisions — Pléchap
+
+> Toute évolution du modèle ou choix d'architecture est consignée ici. Ordre de priorité en cas de contradiction : arbitrages du prompt (§9) > cahier des charges > conception UML/Merise > script SQL.
+
+## Corrections du script SQL (arbitrages §9 du prompt)
+
+| # | Décision | Détail |
+|---|---|---|
+| C1 | Paiement avant confirmation | Le paiement mobile money est initié et confirmé (webhook) **avant** la confirmation du commerçant, contrairement à la figure 2 du cahier. Séquence : commande créée → paiement → séquestre bloqué → notification commerçant → confirmation. |
+| C2 | Champs manquants | `devise` (XOF) à côté de chaque montant ; `cree_le`/`maj_le` (horodatage) sur toutes les tables ; `supprime_le` (suppression logique) sur les données métier ; clés d'idempotence sur les créations. |
+| C3 | Statuts contraints | CHECK sur `utilisateur.statut`, `boutique.statut`, `article.etat`, `commande.statut`, `livraison.statut`, `abonnement.statut`, `litige.statut`, `paiement.statut`, `sequestre.statut`, `offre_course.reponse`, `disponibilite_livreur.etat`, `ecriture_comptable.sens`, avec les valeurs des chapitres 14 et 17. |
+| C4 | Avis multi-cibles | `avis` devient polymorphe : `cible_type` ∈ {livraison, article, boutique} + `cible_id`, en plus du lien `commande_id`. Unicité (auteur, cible). Couvre RF-EVA-01 (livraison) et RF-EVA-02 (article/boutique). |
+| C5 | Litige ↔ livraison | `litige.livraison_id` (nullable) ajouté ; le litige référence commande **et/ou** livraison. |
+| C6 | Portefeuilles multiples | `portefeuille` : `type` ∈ {client, boutique, livreur}, `utilisateur_id` nullable, `boutique_id` / `livreur_id` nullables, unicité par (type, propriétaire). Un commerçant a un portefeuille de boutique, un livreur un portefeuille de livreur. |
+| C7 | Paiement d'abonnement | `paiement.commande_id` devient nullable ; ajout de `paiement.facture_abonnement_id` (nullable) et `paiement.type` ∈ {commande, abonnement}. |
+| C8 | Livraison sans commande | `livraison` : `destinataire_nom`, `destinataire_telephone`, `montant_encaisse`, `mode_encaisse` ajoutés ; `commission.commande_id` nullable + `commission.livraison_id` nullable (commission sur la livraison). |
+
+## Écarts supplémentaires relevés dans le MPD (proposés — à valider)
+
+| # | Décision | Détail |
+|---|---|---|
+| E1 | OTP avant compte | `code_otp.utilisateur_id` nullable ; ajout de `telephone` sur `code_otp` (indexé). L'OTP est demandé avant l'existence du compte. |
+| E2 | Variante dans le panier | `ligne_panier.variante_article_id` ajouté (nullable). |
+| E3 | Historique complet | `historique_commande` et `historique_livraison` : `auteur_id` (qui) + `position` géographique — exigence §11.2. |
+| E4 | Instantané commande | `commande.adresse_id`, `devise`, `cle_idempotence`, `montant_acompte` ; `ligne_commande.prix_promo_unitaire` + `promotion_id` pour figer les prix. |
+| E5 | Livraison enrichie | `livraison.qr_code` (jeton de scan), `devise` sur les montants encaissés. |
+| E6 | Tarification par boutique | `tarif_livraison.boutique_id` (nullable) : une boutique peut avoir sa propre grille ou utiliser la grille par zones ; `parametre_boutique` référence les zones desservies. |
+| E7 | Table `app_config` | Nouvelle table (hors des 60 entités) : version minimale d'app, mode maintenance, interrupteurs de fonctionnalités — RF-MOB-04, RF-ADM-09. |
+| E8 | Facture d'abonnement | `facture_abonnement` : `devise`, `statut`, `pdf_url` ; lien vers `paiement` via `paiement.facture_abonnement_id`. |
+| E9 | Abonnement détaillé | `abonnement.essai_jusqu_au`, `prochain_rappel_le`, `profil` figé au moment de la souscription. |
+| E10 | Inaltérabilité | `ecriture_comptable` et `journal_audit` : UPDATE/DELETE interdits (permissions applicatives + trigger de blocage). |
+| E11 | Modèles de messages | `modele_message` : placeholders `{nom_boutique}`, `{montant}`, `{delai}`… ; un texte par canal (push/sms/whatsapp). |
+| E12 | Signalement d'abus | Table `signalement` (cible_type, cible_id, motif, description, statut) pour RF-SUP-05 — absente des 60 entités. |
+| E13 | Code promo | Table `code_promo` (code, type, valeur, debut, fin, limite, boutique_id nullable) pour RF-ART-08/CMD-11 (priorité C, créée dès la phase 1 pour éviter une migration tardive). |
+| E14 | Devise et fuseau | Devise `XOF` (FCFA BCEAO) stockée sur chaque montant ; fuseau `Africa/Lome` (= UTC+0) pour l'affichage ; dates stockées en UTC. |
+| E15 | Clés uniques | `avis(auteur_id, cible_type, cible_id)`, `favori(utilisateur_id, article_id)`, `ligne_panier(panier_id, article_id, variante_article_id)` avec COALESCE pour les variantes nulles. |
+
+## Choix techniques
+
+| # | Décision | Détail |
+|---|---|---|
+| T1 | Backend | Laravel 11/12 (PHP 8.3+), API `/api/v1`, OpenAPI via Scramble (à confirmer phase 1), queues Redis, Laravel Reverb pour le temps réel, Sanctum/Passport pour les jetons (15 min + refresh rotatif). |
+| T2 | Monorepo | Melos + FVM ; Flutter figé sur la stable installée (3.50.2). Structure exacte §9.4. |
+| T3 | Temps réel | Reverb auto-hébergé ; repli client : polling API 15 s (RF-SUI). |
+| T4 | Hors connexion | Drift (SQLite) + file persistée avec `cle_idempotence` et UUID local temporaire ; rejeu ordonné. |
+| T5 | iOS | Pas de machine Apple : cibles Android + Web ; iOS via simulateur/CI macOS plus tard (à valider). |
+| T6 | Services externes | Interfaces `SmsGateway`, `PaymentGateway`, `PushGateway`, `Storage` avec simulateurs en dev. Aucun compte payant sans accord. |
+| T7 | Pages légères | Blade/HTML servi par Laravel pour `/suivi/{code}` et aperçus Open Graph ; <150 Ko, <4 s en 3G. |
+| T8 | Tests | flutter_test + mocktail (≥70 % domaine), Pest/PHPUnit (API, autorisations, idempotence), k6 (charge), integration_test (parcours critiques). |
+
+## Points ouverts (questions posées au donneur d'ordre)
+
+Voir `docs/PLAN.md` §7 : environnement PHP/Docker, fournisseurs externes, dépôt Git, iOS, agrégateur mobile money, SMS, Firebase, domaine/hébergement, tarifs d'abonnement.

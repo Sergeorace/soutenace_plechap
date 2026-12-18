@@ -1,0 +1,3131 @@
+Pléchap
+
+Dossier de conception
+UML et Merise
+
+CHAOLD Komi Serge · Développeur web et mobile
+Projet de soutenance de fin de formation
+Académie Numérique Digitale · ADN Golfe 1
+Basé sur le cahier des charges v1.1 · Décembre 2026
+  Sommaire                                                4
+                                                          5
+    Partie 1 · Modélisation UML                           6
+     Cas d'utilisation : vue générale                     7
+     Cas d'utilisation : visiteur et client               8
+     Cas d'utilisation : commerçant et employé            9
+     Cas d'utilisation : livreur                         10
+     Cas d'utilisation : administrateur                  11
+     Classes : coeur métier                              12
+     Classes : Identité et accès                         13
+     Classes : Boutiques                                 14
+     Classes : Catalogue                                 15
+     Classes : Commandes                                 16
+     Classes : Adresses et zones                         17
+     Classes : Livraison                                 18
+     Classes : Finances                                  19
+     Classes : Confiance et qualité                      20
+     Classes : Communication et contenu                  21
+     Diagramme d'objets                                  22
+     Diagramme de paquetages                             23
+     Diagramme de composants                             24
+     Structure composite                                 25
+     Diagramme de déploiement                            26
+     Diagramme de profil                                 27
+     Séquence : inscription et connexion par OTP         28
+     Séquence : ouverture d'une boutique et publication  29
+     Séquence : de la commande à la confirmation         30
+     Séquence : attribution automatique du livreur       31
+     Séquence : retrait, suivi et remise                 32
+     Séquence : synchronisation hors connexion           33
+     Séquence : abonnement et renouvellement             34
+     Séquence : traitement d'un litige                   35
+     Activité : processus de commande                    36
+     Activité : mission de livraison                     37
+     Activité : validation d'une boutique                38
+     Activité : caisse et reversement                    39
+     États : commande                                    40
+     États : livraison                                   41
+     États : abonnement                                  42
+     États : boutique                                    43
+     États : article                                     44
+     Diagramme de communication                          45
+     Vue d'ensemble des interactions
+     Diagramme de temps                                  46
+     Description des cas d'utilisation clés              47
+                                                         48
+    Partie 2 · Modélisation Merise                       49
+     Règles de gestion                                   50
+     MCC : modèle conceptuel de communication            51
+     MCD : Identité et accès                             52
+     MCD : Boutiques                                     53
+     MCD : Catalogue                                     54
+     MCD : Commandes                                     55
+     MCD : Adresses et zones
+     MCD : Livraison                                       2 / 81
+     MCD : Finances
+     MCD : Confiance et qualité
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge
+MCD : Communication et contenu                          56
+
+MCT : ouverture de boutique et catalogue                57
+
+MCT : commande et attribution                           58
+
+MCT : livraison et clôture                              59
+
+MCT : abonnement et litige                              60
+
+MOT : modèle organisationnel des traitements            61
+
+MLD : Identité et accès                                 62
+
+MLD : Boutiques                                         63
+
+MLD : Catalogue                                         64
+
+MLD : Commandes                                         65
+
+MLD : Adresses et zones                                 66
+
+MLD : Livraison                                         67
+
+MLD : Finances                                          68
+
+MLD : Confiance et qualité                              69
+
+MLD : Communication et contenu                          70
+
+MLD : schéma relationnel textuel                        71
+
+MLT : transaction « créer une commande »                73
+
+MLT : transaction « valider une remise »                74
+
+MPD : script SQL PostgreSQL + PostGIS                   75
+
+Dictionnaire de données                                 79
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge  3 / 81
+UML · 1.1
+
+Cas d'utilisation : vue générale
+
+Les acteurs principaux et les grandes fonctions de la plateforme.
+
+                                                                           Pléchap
+                                                                   Consulter la vitrine
+
+Visiteur                                                                  Suivre un colis par code
+                        Administrateur                                      Valider et paramétrer
+                              Client
+                                                                                Gérer un litige
+                                                                            Commander et payer
+                                                                   Gérer sa boutique et son catalogue
+
+                                  Commerçant                       Traiter les commandes
+                                      Livreur                       S'authentifier (OTP)
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge             Gérer son abonnement
+                                                                   Effectuer des livraisons
+
+                                                                                                                                               4 / 81
+UML · 1.2
+
+Cas d'utilisation : visiteur et client
+
+Le client hérite de tous les cas du visiteur.
+
+                                                                               Pléchap
+
+                        Agrégateur    Payer par mobile money         «extend»
+                        mobile money    Rechercher et filtrer
+Visiteur
+                                      Voir les livreurs disponibles
+                              Client
+                                      Suivre un colis par code       «extend»
+
+                                      S'inscrire
+
+                                      Donner le code de remise
+
+                                          Noter et commenter                   Passer une commande     «include»  Vérifier le téléphone (OTP)
+                                             Ouvrir un litige                  Consulter le catalogue  «include»  Saisir l'adresse de livraison
+
+                                         Annuler la commande
+                                             Gérer le panier
+
+                                      Suivre la livraison en direct
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                            5 / 81
+UML · 1.3
+
+Cas d'utilisation : commerçant et employé
+
+L'employé a des droits limités : ni finances, ni abonnement.
+
+                                            Gérer son abonnement         Pléchap
+                                              Répondre aux avis                                   Choisir le mode d'attribution
+                                               Créer la boutique
+                                                                         «include»
+                                          Confirmer une commande
+
+                              Commerçant  Saisir une commande manuelle
+Employé de
+boutique                                   Partager lien et QR code
+                                             Consulter les finances
+                                              Gérer les employés
+                                          Publier et gérer les articles
+
+                                                  Gérer le stock
+                                           Préparer les commandes
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                           6 / 81
+UML · 1.4
+
+Cas d'utilisation : livreur
+
+Application Pléchap Livreur.
+
+                                                         Pléchap
+
+         Constituer son dossier
+           Se mettre en ligne
+
+         Accepter ou refuser une course
+
+            Valider la remise                            «include»  Prendre une photo de preuve
+              Retirer le colis                           «include»
+
+          Signaler un incident                           «include»  Scanner le QR code
+           Reverser la caisse                            «include»
+Livreur     Retirer ses gains
+         Gérer son abonnement
+           Déclencher un SOS                                        Partager sa position
+
+                                        Service de                                               7 / 81
+                                        géolocalisation
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge
+UML · 1.5
+
+Cas d'utilisation : administrateur
+
+Pléchap Web, espace d'administration.
+
+                  Suspendre un compte                                        Pléchap
+                   Modérer les articles                 «extend»
+                  Rembourser un client
+                Paramétrer zones et tarifs
+
+                Paramétrer offres et commissions
+
+Administrateur  Gérer le contenu de la vitrine           Arbitrer les litiges         «include»  S'authentifier
+                 Consulter rapports et audit            Valider les boutiques
+                       Traiter les tickets               Valider les livreurs         «include»
+                                                                                      «include»
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                           8 / 81
+UML · 1.6
+
+Classes : coeur métier
+
+Les dix classes centrales du cycle commande, paiement et livraison.
+
+                                                                                1 Utilisateur 1
+                                                                                        1 0..1
+
+                                                                     Détenir                                 Être livreur
+
+                                                            *
+
+         Boutique                                                                  Passer
+
+                                                        11                                                                 0..1
+
+                                                        Recevoir commande                                                        Livreur
+
+                                                               *     *                                                        0..1
+                                                                                                 Enregistrer adresse Effectuer
+                                                                  Commande
+
+Publier                                                          1 1 0..1                  Acheminer               *
+         1..*                                               Détailler Régler                           0..1  Livraison
+
+                                                                            *
+
+LigneCommande                                                        Paiement
+
+             *                                                           1                                  *
+          Porter sur                                                      Bloquer                          Livrer à
+*1                                                                                               *1
+                                                                     0..1
+
+Article                                                              Sequestre                   Adresse
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                    9 / 81
+UML · 1.7
+
+Classes : Identité et accès
+
+Relations avec les autres domaines : voir leurs diagrammes.
+
+                             Posséder rôle                                   Utilisateur     Consentir   Tracer
+                                              *
+                 1..*                                                   id : UUID            *                                              JournalAudit
+    Role                     CodeOTP                                    telephone : String                                          *
+id : UUID              id : UUID                                        nom : String                                                   id : UUID
+code : String          code_hache : String                              prenom : String         Consentement                           action : String
+libelle : String       expire_le : DateTime                             email : String                                                 cible : String
+                       essais : int                                     statut : String      id : UUID                                 date_action : DateTime
+                       verifier(code)                           * cree_le : DateTime 1       type : String
+                                                                        sInscrire()          accorde : bool
+                                                                        seConnecter()        date_accord : DateTime
+                                                                1 supprimerCompte() 1
+                                                                                             revoquer()
+                                                                                   1
+                                                             Recevoir OTP Enregistrer
+
+                                                                                   *
+
+                                                                              Appareil
+
+                                                                        id : UUID
+                                                                        plateforme : String
+                                                                        jeton_push : String
+                                                                        vu_le : DateTime
+
+                                                                                   1
+
+                                                              Ouvrir
+                                                             *
+
+                                                                         Session
+
+                                                             id : UUID
+                                                             jeton_renouv_hache : String
+                                                             expire_le : DateTime
+                                                             revoquee : bool
+
+                                                             renouveler()
+                                                             revoquer()
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                         10 / 81
+UML · 1.8
+
+Classes : Boutiques
+
+Les classes grisées appartiennent à un autre domaine.
+
+                                                                                                                                         Utilisateur
+
+                                                                                                                                           11
+                                                                                                                                        Détenir
+
+                                                                                                                                     *                             Être employé
+                                                                                                          Boutique
+                                                                                                                                                      Employer
+                                                                                                  id : UUID                                                   **
+                                                                                                  nom : String                                               EmployeBoutique
+                                                                                                  slug : String                                                  id : UUID
+                                                                                                  description : String                                           droits : String
+                                                                                                  logo_url : String                                              actif : bool
+                                                                                                  adresse_retrait : String
+                                                                                           1 position : GeoPoint
+                                                                                           statut : String 1 1
+                                                                                                  activer()
+                                                                                                  suspendre()
+                                                                                                  partager()
+
+                                                                                           0..1  1           1
+
+                                            Ouvrir aux heures               Paramétrer     Héberger Publier     Recevoir commande
+
+                           1..*                                          1              *
+HoraireBoutique
+                                         ParametreBoutique                   PointRelais           *                *
+ id : UUID                       id : UUID                                                       Article        Commande
+ jour : int                      moyens_paiement : String                   id : UUID
+ ouverture : Time                payeur_frais : String                      nom : String
+ fermeture : Time                seuil_livraison_offerte : int «FCFA»       capacite : int
+                                                                            horaires : String
+ estOuverte()
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                11 / 81
+UML · 1.9
+
+Classes : Catalogue
+
+Les classes grisées appartiennent à un autre domaine.
+
+                                                        Utilisateur
+
+                                                        1
+                                                         Marquer
+
+LigneCommande                                                      *                 Boutique         LignePanier           Categorie *                     Sous-catégorie de
+          **                                                    Favori                   1                *                 id : UUID
+                                                        id : UUID                                                           nom : String 0..1
+           Choisir variante                             ajoute_le : DateTime                                                slug : String
+
+     0..1 *                                                           *   Viser        Publier       Référencer       1
+VarianteArticle                                         Porter sur         1                                       Classer
+id : UUID
+libelle : String                                                                     *           1
+prix : int «FCFA»
+stock : int                                                                          Article          *
+
+                                                                          1 id : UUID
+                                                                              titre : String
+                                                                              description : String
+
+                                                                              prix : int «FCFA»
+                                                                              etat : String
+                                                                              taille_colis : String
+                                                                              stock : int
+                                                                                                      1
+
+                                                                          1 publier()
+                                                                                 masquer()
+                                                                                 decrementerStock(q) 1
+
+                                                                          *            1
+
+                                                            Décliner      Étiqueter       Mouvementer    Promouvoir   Illustrer
+
+                                                                     *                 *                         *
+                                                         Etiquette                                                                                    1..*
+                                                        id : UUID                MouvementStock
+                                                        libelle : String                                                Promotion
+                                                                                 id : UUID
+                                                                                 type : String           id : UUID                                          PhotoArticle
+                                                                                 quantite : int          prix_promo : int «FCFA»                              id : UUID
+                                                                                 date_mvt : DateTime     debut : DateTime                                     url : String
+                                                                                                         fin : DateTime                                       ordre : int
+
+                                                                                                         estActive()
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                         12 / 81
+UML · 1.10
+
+Classes : Commandes
+
+Les classes grisées appartiennent à un autre domaine.
+
+                                                                            Boutique                                                        Utilisateur
+
+                                                                               1                                                          1 0..1   Remplir
+                                                                                Recevoir commande                                Passer
+                                                                               *
+
+                                                                       Commande                                                                              *
+                                                                                                                                                                 Panier
+                                                                    id : UUID                               *
+                                                                                                                                                         id : UUID
+                                                                    numero : String                                                                      jeton_invite : String
+                                                                    total : int «FCFA»                                                                   maj_le : DateTime
+                                                                                                                                                         ajouter(article,q)
+                                                                           frais_livraison : int «FCFA»                                                  scinderParBoutique()
+                                                                           mode_paiement : String
+                                                                    1 statut : String                                                                                     1
+                                                                           cree_le : DateTime
+
+                                                                    1 confirmer() annuler() 1
+                                                                    1 calculerTotal()
+
+                                                                    1          0..1                      1
+
+                        Historiser commande             Évaluer  Prélever Contester Acheminer                  Régler      Détailler                                  Composer panier
+                                                                                                                               1..*
+           1..*                                                                                                      *                                                  *
+                                                                                                                 Paiement                                            LignePanier
+HistoriqueCommande      *                                      *     *               0..1                                                 LigneCommande              id : UUID
+                                                        Commission  Litige           Livraison                                        id : UUID                      quantite : int
+id : UUID               Avis                                                                                                          quantite : int
+statut : String                                                                                                                       prix_unitaire : int «FCFA»        *
+date_statut : DateTime                                                                                                                sousTotal()
+                                                                                                                                                                     Référencer
+                                                                                                                                 *                 *
+
+                                                                                                                                 Choisir variante        Porter sur
+                                                                                                                                                             11
+                                                                                                                           0..1
+
+                                                                                                                           VarianteArticle                        Article
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                          13 / 81
+UML · 1.11
+
+Classes : Adresses et zones
+
+Les classes grisées appartiennent à un autre domaine.
+
+                                                           Livraison        Utilisateur
+
+                                                           *                0..1
+
+                                                              Livrer à Enregistrer adresse
+
+                                                              1             *
+
+   TarifLivraison                                                Adresse
+id : UUID
+montant : int «FCFA»                                       id : UUID
+urgence : String                                           quartier : String
+calculer(distance)                                         ville : String
+                                                           repere : String
+*          *                                               precisions : String
+                                                           position : GeoPoint
+                                                           code_lieu : String
+
+                                                           estComplete()
+
+                                                           *             *
+
+Partir de     Arriver à                                    Appartenir à
+
+              1                                         1
+
+   1             Zone
+
+              id : UUID                                                     Situer près de
+              nom : String
+              contour : GeoPoint
+
+              contient(point)
+
+                                                        1
+                                                              Couvrir
+                                                                * 0..1
+
+                                                              RepereLieu
+
+                                                           id : UUID
+                                                           nom : String
+                                                           type : String
+                                                           position : GeoPoint
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                      14 / 81
+UML · 1.12
+
+Classes : Livraison
+
+Les classes grisées appartiennent à un autre domaine.
+
+                                                                    Utilisateur
+
+                                                                                 1
+                                                                                  Être livreur
+
+                                                                              0..1
+
+                                                                              Livreur
+
+                                                                        id : UUID                                                           Commande
+                                                                        vehicule : String                                                     0..1
+                                                                 1 plaque : String
+                                                                        note_moyenne : double
+                                                                        statut_validation : String 0..1
+
+                                                                 1 passerEnLigne()              1
+                                                                    retirerGains()
+
+                                                                 1                     1
+
+                                                        Fournir  Déclarer disponibilité   Localiser      Tenir caisse         Effectuer          Acheminer
+                                                                                                                                            0..1
+                                                                                                                                     *
+Recevoir offre                   1..*                             *                           *                                                     Livraison
+                                                        DisponibiliteLivreur                                      1
+                DocumentLivreur                                                            PositionGPS       CaisseLivreur               id : UUID
+                 id : UUID                                id : UUID                    id : UUID                                         numero_suivi : String
+                 type : String                            etat : String                position : GeoPoint                               code_remise_hache : String
+                 fichier_url : String                     depuis : DateTime            vitesse : double                                  statut : String
+                 statut : String                                                       releve_le : DateTime                              creneau : String
+                                                                                                                                         urgence : String
+                                                                                                                                    1
+                                                                                                                                    1    assigner(livreur)
+                                                                                                                                         changerStatut(s)
+                                                                                                                              Prouver    validerRemise(code,pos)
+
+                                                                                                                                         1              *   1
+
+                                                                                                             Proposer                    Signaler Livrer à           Historiser livraison
+
+                OffreCourse                                                                                                *                     *                        1..*
+                                                                                                                                                                             HistoriqueLivraison
+                * id : UUID                             *                                       PreuveLivraison                         Incident             1               id : UUID
+                gain : int «FCFA»                                                               id : UUID                     id : UUID                    Adresse           statut : String
+                envoyee_le : DateTime                                                           type : String                 motif : String                                 date_statut : DateTime
+                                                                                                photo_url : String            description : String                           position : GeoPoint
+                expire_le : DateTime                                                            prise_le : DateTime           photo_url : String
+                reponse : String                                                                position : GeoPoint           date_incident : DateTime
+
+                accepter()
+                refuser()
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                                               15 / 81
+UML · 1.13
+
+Classes : Finances
+
+Les classes grisées appartiennent à un autre domaine.
+
+                                                           Commande                                         Utilisateur          OffreAbonnement                      Livreur
+                                                               11                                              11                                                        1
+                                                                                                                             id : UUID
+                                                                                                       Détenir portefeuille  code : String                                 Tenir caisse
+                                                                                                                             profil : String
+                                                                                                0..1                         prix_mensuel : int «FCFA»                   1
+                                                                                               Portefeuille                  taux_commission : double            CaisseLivreur
+                                                                                             id : UUID                       limite_articles : int        id : UUID
+                                                                                             solde : int «FCFA»                                           solde_especes : int «FCFA»
+                                                           Régler      Prélever              crediter(m)                     Souscrire    1               plafond : int «FCFA»
+                                                    *                                        debiter(m)                         *         Proposer offre  plafondDepasse()
+                                                                          *                                                             *
+                                    Paiement                           Commission                     1                                                                  1
+                            id : UUID                              id : UUID                                                    Abonnement
+                            montant : int «FCFA»                   taux : double                        Mouvementer solde                                                  Reverser
+                            operateur : String                     montant : int «FCFA»                                      id : UUID                                   *
+                            reference : String                     calculer()                         *                      statut : String                     Reversement
+                            statut : String                                              OperationPortefeuille               debut : DateTime                 id : UUID
+                            confirmerParWebhook()                                                                            echeance : DateTime              montant : int «FCFA»
+                            rembourser()                                                   id : UUID                                                          reference_tx : String
+                                                                                           type : String                     renouveler()                     statut : String
+                                                                                           montant : int «FCFA»              resilier()                       date_rev : DateTime
+                                                                                           date_op : DateTime                changerOffre()
+
+                               1     0..1               1                                                                               1
+                            Bloquer                                                                                                      Facturer
+                                           Comptabiliser           Rembourser
+
+                      0..1             *                           *                                                                     *
+
+     Sequestre              EcritureComptable                       Remboursement                                            FactureAbonnement
+id : UUID                   id : UUID                              id : UUID                                                  id : UUID
+montant : int «FCFA»        libelle : String                       montant : int «FCFA»                                       numero : String
+statut : String             montant : int «FCFA»                   motif : String                                             montant : int «FCFA»
+libere_le : DateTime        sens : String                          statut : String                                            emise_le : DateTime
+liberer()                   date_ecr : DateTime
+bloquer()
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                    16 / 81
+UML · 1.14
+
+Classes : Confiance et qualité
+
+Les classes grisées appartiennent à un autre domaine.
+
+   Commande                                                                      Utilisateur
+
+   1                                                    1                     11            1
+
+   Évaluer                                                 Contester  Rédiger Ouvrir litige Inscrire liste noire
+
+                                                                              *
+
+*                                                          **         Litige                   *
+
+          Avis                                                        id : UUID                      ListeNoire
+                                                                      motif : String
+id : UUID                                                             description : String     id : UUID
+note : int                                                            statut : String          motif : String
+commentaire : String                                                  decision : String        date_ajout : DateTime
+date_avis : DateTime                                                                           recours : String
+                                                                      instruire()
+                                                                      trancher()
+
+                                                                      1
+                                                                       Étayer
+                                                                      *
+
+                                                                        PreuveLitige
+                                                                      id : UUID
+                                                                      fichier_url : String
+                                                                      legende : String
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                17 / 81
+UML · 1.15
+
+Classes : Communication et contenu
+
+Les classes grisées appartiennent à un autre domaine.
+
+   ModeleMessage                                                                 Utilisateur
+                                                                              1 1 11 1
+      id : UUID
+      code : String                                     Notifier Créer ticket                 Publier bannière  Rédiger page
+      canal : String
+      texte : String                                                    *        Écrire       *                   *
+
+         0..1                                              TicketSupport                          Banniere          PageInformation
+              Modéliser                                 id : UUID                             id : UUID               id : UUID
+            *                                           sujet : String                        image_url : String      slug : String
+                                  *                     statut : String                       lien : String           titre : String
+                                                        ouvert_le : DateTime                  active : bool           contenu : String
+     Notification                                       affecter()
+                                                        clore()
+id : UUID
+canal : String                                                     1
+titre : String
+contenu : String
+lue : bool
+envoyee_le : DateTime
+envoyer()
+basculerSMS()
+
+                                                        Contenir message
+
+                                                        1..*                  *
+
+                                                          MessageTicket
+                                                        id : UUID
+                                                        contenu : String
+                                                        date_msg : DateTime
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                  18 / 81
+UML · 1.16
+
+Diagramme d'objets
+
+Instantané fictif : une commande payée, en cours de livraison.
+
+                                                                afi : Utilisateur        kossiShop : Boutique
+                                                                nom = "Afi"              nom = "Kossi Mode"
+                                                                statut = "actif"         statut = "active"
+
+                                                                  cmd1 : Commande             yao : Livreur
+                                                                numero = "PC-000127"     vehicule = "Moto"
+                                                                total = 11000            note_moyenne = 4.7
+                                                                statut = "En livraison"
+
+      p1 : Paiement                                             l1 : LigneCommande               liv1 : Livraison
+operateur = "T-Money"                                           quantite = 1             statut = "En cours"
+montant = 11000                                                 prix_unitaire = 10000    numero_suivi = "PLC-7F3K"
+
+                             s1 : Sequestre                                              robe : Article
+                           statut = "bloqué"                                             prix = 10000
+                                                                                         stock = 4
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge
+                                                                                                                                                                                                    19 / 81
+UML · 1.17
+
+Diagramme de paquetages
+
+Monorepo Dart (Melos) et dépendances. Le domaine ne dépend d'aucun framework.
+
+                                                               apps               plechap_web       plechap_courier
+                                                                     plechap_app
+
+                                   packages : fonctionnalités  features_shop      features_catalog  features_wallet  features_delivery
+                                               features_order
+
+packages : socle     data          l10n
+      design_system
+
+                           implémente
+
+core                       domain
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                  20 / 81
+UML · 1.18
+
+Diagramme de composants
+
+Clients Flutter, API Laravel, stockage et services externes.
+
+                                                                                                                     Clients Flutter         App Livreur            Pléchap Web
+                                                                                                                           App Pléchap
+
+OpenStreetMap                Serveur Laravel                  Catalogue & stock        Reverb          Commandes     Abonnements
+                                   Pages légères
+
+                                                                                                                                             WebSockReEtST /api/v1
+
+Stockage S3                                                   Livraison & attribution  Paiements & séquestre         Authentification & OTP
+
+PostgreSQL + PostGIS  Redis                                                            Notifications                                         Agrégateur mobile money
+
+                                                                                       Passerelle SMS  Firebase FCM
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                           21 / 81
+UML · 1.19
+
+Structure composite
+
+Composition interne de la classe structurée « Application Livreur ».
+
+                                                             IHM
+                                                ApplicationLivreur
+
+                          écrans : Présentation
+
+missions : GestionMission
+
+                                                        suivi : ServiceLocalisation
+
+API file : FileHorsConnexion GPS
+
+sync : Synchroniseur                                    base : Drift
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                               22 / 81
+UML · 1.20
+
+Diagramme de déploiement
+
+Pilote : un serveur Linux virtuel avec Docker Compose.
+
+Smartphone client / commerçant                          Smartphone livreur             Navigateur web
+        (Android 6+, iOS 13+)                                                         plechap_web
+                             plechap_app  SQLite (Drift)             plechap_courier
+
+                                                        HTTPS / WSS         HTTPS / WSS HTTPS
+
+                                                                Serveur virtuel Linux (Docker Compose)
+
+                                                                     nginx (TLS)
+
+                                                        reverb       api Laravel      worker (files)                        webhook signé
+
+                                                                                                                       Services externes
+
+                                                                     redis            postgres + postgis  Stockage S3  SMS  FCM            Mobile money
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                   23 / 81
+UML · 1.21
+
+Diagramme de profil
+
+Stéréotypes propres à Pléchap, utilisables dans les modèles.
+
+    «stereotype»      «stereotype»                                «stereotype»             «stereotype»            «stereotype»
+         Entite        ValeurFCFA                                   Immuable          DonneePersonnelle            Idempotente
+                  entier = true                                                  effacable : bool              cle : UUID
+table : String                                          suppression = interdite  dureeConservation : int
+
+                  «metaclass»       EcritureComptable, JournalAudit              DocumentLivreur, PositionGPS  «metaclass»  commande, paiement, remise
+                       Class                                                                                    Operation
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                           24 / 81
+UML · 1.22
+
+Séquence : inscription et connexion par OTP
+
+RF-CPT-01, 08 et 09.
+
+Utilisateur       Application                           API Base                                                        Passerelle SMS
+                                                           3 enregistrer CodeOTP (haché, expiration)
+1 saisit son numéro                                        4 envoyer le SMS
+
+                       2 demander un code                  8 lire CodeOTP
+
+  5 code OTP
+6 saisit le code
+
+                       7 vérifier le code
+
+                  alt  [code valide et non expiré]
+
+                                                                   9 créer ou retrouver Utilisateur, Appareil, Session
+
+                       10 jeton d'accès (15 min) + renouvellement
+
+                       11 stockage chiffré
+
+             [code invalide]                                       12 incrémenter les essais
+                           13 erreur
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                  25 / 81
+UML · 1.23
+
+Séquence : ouverture d'une boutique et publication
+
+Parcours 6.1.
+
+Commerçant                                              Application           API Administrateur             Base
+
+1 crée la boutique
+
+                                                        2 POST boutique
+
+                                                                                 3 enregistrer (en attente)
+
+                                                                                 4 dossier à valider
+
+                                                                                 5 approuve
+
+                                                                                 6 statut = active
+
+7 notification
+
+8 ajoute un article et des photos
+
+                                                        9 compresser les images
+
+                                                        10 POST article          11 enregistrer (publié)
+                                                          12 lien et QR code
+
+13 partage sur WhatsApp
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                             26 / 81
+UML · 1.24
+
+Séquence : de la commande à la confirmation
+
+Paiement d'avance avant confirmation, conformément au diagramme des statuts (chapitre 14).
+
+Client                                                  Application                              API Mobile money Commerçant                  Base
+
+     1 valide panier et adresse
+
+                                                        2 créer la commande (clé d'idempotence)
+
+                                                                                                 3 vérifier le stock, calculer les frais
+
+                                                                                                 loop  [pour chaque boutique du panier]
+
+                                                                                                 4 créer Commande et LigneCommande
+
+opt     [mode = mobile money]
+
+       6 demande de validation                                                                   5 initier le paiement
+     7 code secret
+                                                                                                   8 webhook signé
+alt     [accepte dans le délai]                                                                  9 Paiement confirmé, Séquestre bloqué
+                                                                                                 10 nouvelle commande
+         13 lien de suivi
+[refus ou délai dépassé]                                                                           11 confirmer
+                                                                                                 12 décrémenter le stock, créer la Livraison
+
+                                                                                                 14 annuler la commande
+                                                                                                 15 rembourser
+
+        16 annulation
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                              27 / 81
+UML · 1.25
+
+Séquence : attribution automatique du livreur
+
+Chapitre 10.5 : offre de 60 secondes, puis élargissement du rayon.
+
+File de tâches  Service d'attribution                   Redis / PostGIS Livreur Commerçant
+
+1 livraison en attente
+
+                loop    [tant qu'aucune acceptation]
+                            2 livreurs en ligne dans le rayon
+
+                              3 liste
+
+                            4 classer (45 % proximité, 25 % note,
+                              20 % acceptation, 10 % charge)
+
+                loop    [pour chaque candidat]
+                         5 OffreCourse (60 s)
+
+                alt     [acceptée]
+
+                        6 accepter
+
+                        7 assigner (verrou)
+
+                                  8 livreur désigné
+
+                [refus ou expiration]
+                                  9 noter la réponse
+
+                opt     [aucun candidat]
+
+                        10 élargir le rayon
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                      28 / 81
+UML · 1.26
+
+Séquence : retrait, suivi et remise
+
+Code à 4 chiffres, photo et géofence de 150 m.
+
+Livreur                                                 App Livreur                API                              Reverb  Client
+
+     1 scanne le QR et photographie
+
+                                                              2 colis récupéré
+
+                                                                                   3 SMS / push avec lien de suivi
+
+                                                        loop        [toutes les 5 à 10 s]
+                                                              4 positions GPS
+
+                                                                                             5 diffuser
+
+                                                                                                                           6 position et ETA
+
+       7 communique le code
+     8 saisit le code + photo
+
+                                                              9 valider la remise
+
+alt      [code correct et distance <= 150 m]
+
+                                                                                   10 statut Livrée, libérer le séquestre
+
+                                                                                   11 prélever la commission
+
+          12 gains crédités                                                        13 demande d'avis
+[code faux ou trop loin]
+
+                                                              14 refus motivé
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                        29 / 81
+UML · 1.27
+
+Séquence : synchronisation hors connexion
+
+ENF-10 : actions rejouées dans l'ordre et sans doublon.
+
+Livreur                                                 App Livreur                              File Drift API
+
+1 change un statut (sans réseau)
+
+                                                              2 enregistrer l'action (UUID, horodatage)
+
+3 « en attente d'envoi »
+
+                                                              retour du réseau
+
+                                                        loop      [actions dans l'ordre]
+                                                              4 lire la suivante
+
+                                                              5 envoyer (en-tête d'idempotence)
+
+                                                        alt         [déjà traitée]
+
+                                                                    6 même résultat
+
+                                                        [nouvelle]
+
+                                                                                                         7 appliquer
+
+                                                                8 succès
+                                                              9 supprimer
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                30 / 81
+UML · 1.28
+
+Séquence : abonnement et renouvellement
+
+Essai de 30 jours, rappels J-5 et J-1, grâce de 7 jours.
+
+Abonné  Application                                     API                                       Mobile money
+
+1 choisit une offre
+
+                     2 souscrire
+
+                                                             3 demande de paiement
+
+                                                             4 webhook : payé
+
+                                                             5 Abonnement actif, FactureAbonnement
+
+6 reçu PDF                                              J-5 puis J-1
+7 rappel d'échéance
+
+                                                        alt  [renouvellement payé]
+
+                                                             8 webhook
+
+                                                             9 prolonger d'un mois
+
+                                                        [impayé après 7 jours de grâce]
+                                                              10 offre gratuite (commerçant)
+                                                                  ou offres suspendues (livreur)
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                              31 / 81
+UML · 1.29
+
+Séquence : traitement d'un litige
+
+Module 14.
+
+Client API                                                                             Base            Administrateur  Commerçant
+
+     1 ouvrir un litige (photos)
+
+                                                        2 Litige + PreuveLitige, bloquer le séquestre
+
+                                                        3 notification
+
+                                                        4 apporter sa réponse
+
+                                                        5 consulter l'historique
+
+                                                        6 statuts, positions, preuves
+
+alt  [client fondé]
+
+         8 remboursement                                  7 rembourser
+[commerçant fondé]
+                                                          9 libérer le séquestre
+                                                        10 fonds crédités
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                             32 / 81
+UML · 1.30
+
+Activité : processus de commande
+
+Couloirs : client, système, commerçant.
+
+               Client                    Système                  Commerçant
+      Choisir des articles
+                                Adresse complète ?
+        Valider le panier                     non
+Saisir l'adresse et le créneau
+
+    Confirmer sa position
+
+Choisir le mode de paiement                Calculer les frais
+
+                                           Mobile money ?
+                                                       oui
+
+                                Encaisser et mettre en séquestre
+                                           Paiement reçu ?
+                                                       non
+                                                 Annuler
+
+                                                                                                       oui Accepte dans le délai ? non
+                                                        Annuler et rembourser Préparer le colis
+
+                                Créer la livraison
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                        33 / 81
+UML · 1.31                                                                                                                                                                                          Système                                Client
+                                                                                                                                                                                    Proposer une course
+Activité : mission de livraison                                                                                                                                                     Proposer au suivant
+
+Couloirs : livreur, système, client.
+
+                                                                                                 Livreur
+
+                                                                                            Passer en ligne
+
+                                                                                                Accepte ?
+                                                                                                        non
+
+                                                                                                                                                      Aller au retrait
+                                                                                                                                           Scanner le QR et photographier
+
+                                                                                                                                           Rouler vers le client                    Diffuser la position
+
+                                    Arriver à destination                                                                                                                                                                                  Donner le code
+                                 oui Client présent ? non
+
+                                                                       Attendre 10 minutes au plus
+
+Saisir le code et photographier                                                                              Constater l'échec avec photo
+
+                                                                                                                                           Libérer les fonds et créditer les gains                           oui Reprogrammée ? non
+
+                                                                                                                                                                                    Créer une nouvelle tentative  Retourner au commerçant
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                                                                                                     34 / 81
+UML · 1.32
+
+Activité : validation d'une boutique
+
+Saisir le numéro et l'OTP
+    Créer la boutique
+
+Déposer les justificatifs
+
+Examiner le dossier                                     Corriger le dossier
+
+Dossier conforme ? non
+              oui
+
+Activer la boutique
+
+Publier des articles                                    Partager lien et QR code
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                            35 / 81
+UML · 1.33
+
+Activité : caisse et reversement
+
+RF-PAI-04 à 07.
+
+     Encaisser en espèces
+
+      Montant conforme ?
+                     non
+
+Déclencher une alerte d'écart
+
+Ajouter à la caisse du livreur
+
+oui Plafond dépassé ? non
+
+Bloquer les nouvelles courses                           Reverser selon la périodicité
+
+Reverser par mobile money avec preuve
+
+Débloquer les courses
+
+   Déduire la commission
+    Verser au commerçant
+Inscrire l'écriture comptable
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                 36 / 81
+UML · 1.34
+
+États : commande
+
+Chapitre 14.1.
+
+                  mobile money
+
+En attente de paiement                                  autre paiement
+
+                  paiement reçu
+
+                  En attente de confirmation
+
+                  refus / expiration                    accepte
+
+                                                        refus / délai Confirmée
+
+                                                        annulation
+
+                        Annulée                         En préparation
+
+                                                                        Prête
+
+                                                                                 colis récupéré
+
+                                                        reprogrammation En livraison
+
+                                                                        remise impossible remise validée
+
+                                                        Échec de livraison                     Livrée
+
+                                                                                 contestation
+
+                                                                               En litige       délai écoulé
+
+                                                        Retournée                décision
+
+                                                                               Clôturée
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                       37 / 81
+UML · 1.35
+
+États : livraison
+
+Les 15 statuts du chapitre 14.2.
+
+                                                                               Créée
+
+                                                                          En attente de livreur
+                                                                        refus / injoignable
+                                                                   Assignée
+
+                                                                   Acceptée
+
+                                                          Vers le retrait             Annulée
+                                                                   photo + QR
+
+                                                        Colis récupéré
+
+                                                        En cours
+
+                                                                   distance <= 150 m
+
+                                                        Arrivé
+
+                                             code + photo motif + photo
+
+                                  Livrée                Échec
+
+                                  En litige                        Reprogrammée
+
+                                                        Retournée
+
+                                  Clôturée
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                           38 / 81
+UML · 1.36
+
+États : abonnement
+
+Chapitre 17.5.
+
+                                                                      Essai (30 j)
+
+                                                                      paiement
+
+                                                        Actif    renouvellement
+
+impayé              paiement reçu résiliation (fin de période) réactivation                      fin d'essai
+
+Période de grâce (7 j)                                  Résilié                  souscription
+
+                                                        délai écoulé
+
+                                                                             Gratuit / suspendu
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                        39 / 81
+UML · 1.37
+
+États : boutique
+
+RF-BOU-02.
+
+                  EnAttente
+
+                                                        validation
+
+                  Active
+
+sanction          réactivation                          fermeture temporaire réouverture
+
+Suspendue                                                           Vacances
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                    40 / 81
+UML · 1.38
+
+États : article
+
+RF-ART-04.
+
+                                                                Brouillon
+
+                                                                publier
+
+                                                                Publié
+
+masquer / plafond d'offre                                       réafficher stock = 0 réassort
+
+                                                        Masqué          Épuisé
+
+                                                                Archivé
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                         41 / 81
+UML · 1.39
+
+Diagramme de communication
+
+La validation d'une remise, vue par les liens entre objets (messages numérotés).
+
+                                                                                                3: verifierCodeEtDistance()  :Livraison
+                                                                                                 4: changerStatut(Livrée)
+
+                                                                                                5: liberer()                 :Sequestre     6: crediter(montant - commission)  :Portefeuille
+                                                                                                7: envoyer()
+                                                         2: validerRemise()  :ControleurRemise
+                                                          8: gains crédités
+                1: saisirCode(code, photo)  :AppLivreur
+Livreur
+                                                                                                                             :Notification
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                         42 / 81
+UML · 1.40
+
+Vue d'ensemble des interactions
+
+Enchaînement des séquences détaillées précédentes.
+
+       ref : authentification OTP
+             Identifier le client
+
+ref : commande et paiement
+   Créer et confirmer la commande
+
+                   oui Confirmée ? non
+
+ref : attribution                                       Annuler et rembourser
+
+Désigner un livreur
+
+ref : retrait et remise
+      Livrer le colis
+
+Contestation ?
+          oui
+
+ref : litige
+
+    Arbitrer
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                         43 / 81
+UML · 1.41                                              60  85  100
+
+Diagramme de temps                                                   44 / 81
+
+Exemple : une offre de course sur 60 secondes.
+
+   Offre de course
+   Acceptée
+   Proposée à L2
+   Proposée à L1
+   Livreur 1
+
+          En ligne
+          Notifié
+   Livreur 2
+      En mission
+      Notifié
+      En ligne
+
+                     0
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge
+Description textuelle des cas d'utilisation clés
+
+Passer une commande
+
+Rubrique           Contenu
+Acteur
+Préconditions      Client
+Scénario nominal
+                   Panier non vide, stock disponible
+Alternatives
+Postconditions     1. Valider le panier
+                   2. Saisir l'adresse et le créneau
+                   3. Choisir le paiement
+                   4. Payer si mobile money
+                   5. Attendre la confirmation du commerçant
+
+                   Adresse incomplète : position exigée. Paiement refusé ou délai dépassé : annulation et remboursement.
+
+                   Commande confirmée, stock décrémenté, livraison créée
+
+Accepter une course
+
+Rubrique           Contenu
+
+Acteur             Livreur
+
+Préconditions      Livreur validé, en ligne, caisse sous le plafond
+
+Scénario nominal   1. Recevoir l'offre
+                   2. Consulter gain et distance
+                   3. Accepter sous 60 secondes
+
+Alternatives       Refus ou expiration : offre au candidat suivant. Aucun candidat : rayon élargi.
+
+Postconditions     Livraison assignée à un seul livreur
+
+Valider la remise  Contenu
+
+Rubrique           Livreur
+Acteur
+Préconditions      Colis récupéré, livreur à moins de 150 m
+Scénario nominal
+                   1. Demander le code au client
+Alternatives       2. Saisir le code
+Postconditions     3. Prendre la photo
+                   4. Confirmer
+
+                   Code faux ou distance excessive : refus. Client absent : échec avec motif et photo.
+
+                   Livraison « Livrée », séquestre libéré, gains crédités
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                  45 / 81
+Règles de gestion
+
+N°    Règle
+RG01  Un utilisateur possède au moins un rôle ; il peut être à la fois client et commerçant.
+RG02  Une boutique appartient à un seul utilisateur ; elle n'est publique qu'après validation.
+RG03  Un article appartient à une seule boutique et à une seule catégorie.
+RG04  Un panier multi-boutiques est scindé en une commande par boutique.
+RG05  Une commande donne lieu à au plus une livraison ; une livraison manuelle n'a pas de commande.
+RG06  Une livraison est effectuée par au plus un livreur à la fois.
+RG07  La remise exige le code à 4 chiffres et une distance inférieure à 150 m.
+RG08  Le séquestre n'est libéré qu'après remise confirmée ou fin du délai de contestation.
+RG09  Au-delà du plafond de caisse, aucune nouvelle course n'est proposée au livreur.
+RG10  Un impayé d'abonnement ne supprime aucune donnée ; grâce de 7 jours.
+RG11  Les écritures comptables et le journal d'audit sont inaltérables.
+RG12  Les montants sont des entiers en FCFA.
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                               46 / 81
+MERISE · 2.1
+
+MCC : modèle conceptuel de communication
+
+Flux d'information entre le système et les acteurs externes (numéros : voir la légende).
+
+                                                                                                  Client
+
+Passerelle SMS                                2 1                                                                                                Commerçant
+                                         11  PLÉCHAP                                                             4
+                                             (système)
+              10                              7 8                                                                    3
+                   9
+                                                                                                                    6
+  Agrégateur                                                                                                     5
+mobile money
+                                                                                                                                                     Livreur
+
+                                                                                            Administrateur                                                    47 / 81
+
+                                                                           1 commande, paiement, code de remise
+                                                                           2 lien de suivi, reçu, notifications
+                                                                           3 boutique, articles, confirmation
+                                                                           4 commandes, reversements
+                                                                           5 dossier, positions, preuves
+                                                                           6 offres de course, gains
+                                                                           7 validations, paramètres, décisions
+                                                                           8 dossiers, litiges, rapports
+                                                                           9 demande de paiement
+                                                                          10 confirmation (webhook)
+                                                                          11 messages
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge
+MERISE · 3.1.1
+
+MCD : Identité et accès
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                                                               Utilisateur
+                                                             id_utilisateur
+                                                             telephone
+                                                             nom
+                                                             prenom
+                                                             email
+                                                             statut
+                                                             cree_le
+
+               1,n                                      0,n  0,n             0,n               0,n
+
+Posséder rôle  Recevoir OTP                                  Enregistrer     Consentir               Tracer
+
+          0,n            1,1                                            1,1               1,1                  1,1
+                                                               Appareil
+     Role        CodeOTP                                     id_appareil      Consentement             JournalAudit
+   id_role     id_code_otp                                   plateforme      id_consentement         id_journal_audit
+   code        code_hache                                    jeton_push      type                    action
+   libelle     expire_le                                     vu_le           accorde                 cible
+               essais                                                        date_accord             date_action
+                                                                      0,n
+
+                                                             Ouvrir
+
+                                                                       1,1
+
+                                                                Session
+                                                        id_session
+                                                        jeton_renouv_hache
+                                                        expire_le
+                                                        revoquee
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                 48 / 81
+MERISE · 3.2.1
+
+MCD : Boutiques
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                                                                                                                                     Utilisateur
+
+                                                                                                                                     0,n  0,n
+
+                                                                                                                            Détenir
+
+                                                                                                                   1,1                    Être employé
+
+                                                                                            Boutique
+                                                                                        id_boutique
+                                                                                        nom
+                                                                                        slug
+                                                                                        description
+                                                                                        logo_url
+                                                                                        adresse_retrait
+                                                                                        position
+                                                                                        statut
+
+                                                        1,n         1,1            0,n    0,n            0,n                0,n                              1,1
+                                                                                                                                     Employer
+      Ouvrir aux heures                                 Paramétrer       Héberger         Publier        Recevoir commande
+                                                                                                                                                   1,1
+                  1,1                      1,1                                    0,1       1,1               1,1                            EmployeBoutique
+  HoraireBoutique                                                                         Article                                         id_employe_boutique
+id_horaire_boutique        ParametreBoutique                               PointRelais                   Commande                         droits
+jour                     id_parametre_boutique                           id_point_relais                                                  actif
+ouverture                moyens_paiement                                 nom
+fermeture                payeur_frais                                    capacite
+                         seuil_livraison_offerte                         horaires
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                            49 / 81
+MERISE · 3.3.1
+
+MCD : Catalogue
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+Boutique               Categorie                                     Utilisateur       LignePanier                 LigneCommande
+       0,n           id_categorie                                            0,n                1,1
+                     nom                                                                                              1,1  0,1
+ Publier             slug                                              Marquer          Référencer
+                                                                             1,1
+                     0,n 0,1 0,n
+                                                                        Favori
+            Classer                          Sous-catégorie de        id_favori                           Porter sur
+                                                                      ajoute_le
+
+                                                                             1,1
+                                                                         Viser
+
+                                        1,1       1,1                0,n               0,n           0,n                   Choisir variante
+
+                    Mouvementer                                         Article
+                              1,1                                    id_article
+                                                                     titre
+              MouvementStock                                         description
+            id_mouvement_stock                                       prix
+            type                                                     etat
+            quantite                                                 taille_colis
+            date_mvt                                                 stock
+
+                                             0,n                0,n  1,n               0,n           0,n                        0,n
+
+                                             Promouvoir              Illustrer         Décliner           Étiqueter
+
+                                                        1,1                    1,1                        0,n 1,1
+
+                                               Promotion                PhotoArticle                   Etiquette             VarianteArticle
+                                             id_promotion            id_photo_article                id_etiquette          id_variante_article
+                                             prix_promo              url                             libelle               libelle
+                                             debut                   ordre                                                 prix
+                                             fin                                                                           stock
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                          50 / 81
+MERISE · 3.4.1
+
+MCD : Commandes
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                                                                           Utilisateur                                    Boutique
+                                                                                                                                 0,n
+                                                                           0,n               0,n
+
+                                                             Remplir                         Passer            Recevoir commande
+
+                                                0,1                                                       1,1              1,1
+
+                            Panier                                                                                Commande
+                        id_panier                                                                              id_commande
+                        jeton_invite                                                                           numero
+                        maj_le                                                                                 total
+                                                                                                               frais_livraison
+                    0,n                                                                                        mode_paiement
+                                                                                                               statut
+                                                                                                               cree_le
+
+                                                                                        1,n          1,n       0,1                    0,n     0,n            0,n        0,n
+                                                                                                                                                                  Évaluer
+Composer panier                                         Détailler          Historiser commande                 Acheminer              Régler       Prélever                  Contester
+                                                                                                                                                                        1,1         1,1
+               1,1                                           1,1                             1,1                      0,1             1,1          1,1
+                                                                                                               Livraison                                            Avis       Litige
+  LignePanier          LigneCommande                                         HistoriqueCommande                                 Paiement      Commission
+id_ligne_panier      id_ligne_commande                                     id_historique_commande
+quantite             quantite                                              statut
+                     prix_unitaire                                         date_statut
+            1,1
+                                                        1,1           0,1
+
+Référencer           Porter sur                                       Choisir variante
+
+            0,n      0,n                                                          0,n
+                                                                      VarianteArticle
+            Article
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                                   51 / 81
+MERISE · 3.5.1
+
+MCD : Adresses et zones
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                                                                  Livraison               Utilisateur
+                                                                         1,1                      0,n
+
+                                                                  Livrer à                Enregistrer adresse
+
+                                                                              0,n              0,1
+
+             TarifLivraison                                                          Adresse
+           id_tarif_livraison                                                      id_adresse
+           montant                                                                 quartier
+           urgence                                                                 ville
+                                                                                   repere
+                                                                                   precisions
+                                                                                   position
+                                                                                   code_lieu
+
+           1,1                                          1,1                          1,1       0,1
+
+Arriver à       Partir de                                                   Appartenir à
+
+                0,n                                          0,n              0,n         Situer près de
+
+                                                          Zone
+                                                        id_zone
+                                                        nom
+                                                        contour
+
+                                                                  0,n                          0,n
+
+                                                                            Couvrir
+
+                                                                                      1,1
+
+                                                                                     RepereLieu
+                                                                                   id_repere_lieu
+                                                                                   nom
+                                                                                   type
+                                                                                   position
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                         52 / 81
+MERISE · 3.6.1
+
+MCD : Livraison
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                                                                                            Utilisateur
+                                                                                                    0,1
+
+                                                                                            Être livreur
+
+                                                                                                 1,1
+
+Commande                                                                                     Livreur
+                                                                                      id_livreur
+                                                                                      vehicule
+                                                                                      plaque
+                                                                                      note_moyenne
+                                                                                      statut_validation
+
+        0,1                                                     0,n         0,n             0,n           1,1           0,n             1,n
+Acheminer                                                                                                                                       Fournir
+                               Effectuer       Déclarer disponibilité            Localiser                Tenir caisse
+
+                     0,1             0,1                        1,1                   1,1                        1,1    Recevoir offre                1,1
+
+                       Livraison            DisponibiliteLivreur              PositionGPS             CaisseLivreur                       DocumentLivreur
+                id_livraison              id_disponibilite_livreur          id_position_gps                                       1,1   id_document_livreur
+                numero_suivi              etat                              position                                                    type
+                code_remise_hache         depuis                            vitesse                                                     fichier_url
+                statut                                                      releve_le                                                   statut
+                creneau
+                urgence
+
+                0,n       1,1             1,n  0,n                     0,n
+
+Signaler                  Livrer à        Historiser livraison              Proposer                      Prouver
+
+           1,1                  0,n                         1,1                            1,1                          1,1
+                          Adresse
+   Incident                                 HistoriqueLivraison                                   OffreCourse                      PreuveLivraison
+id_incident                               id_historique_livraison                               id_offre_course                  id_preuve_livraison
+motif                                     statut                                                gain                             type
+description                               date_statut                                           envoyee_le                       photo_url
+photo_url                                 position                                              expire_le                        prise_le
+date_incident                                                                                   reponse                          position
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                       53 / 81
+MERISE · 3.7.1
+
+MCD : Finances
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                           Commande                                                                  Utilisateur                    OffreAbonnement           Livreur
+                                                                                                                                  id_offre_abonnement
+                              0,n                       0,n                                          0,1          0,n             code                               1,1
+                                                                                                                                  profil                    Tenir caisse
+                                                                                                                                  prix_mensuel
+                                                                                                                                  taux_commission                    1,1
+                                                                                                                                  limite_articles         CaisseLivreur
+                                                                                                                                                        id_caisse_livreur
+                                                                                                                                                   0,n  solde_especes
+                                                                                                                                                        plafond
+                      Régler                            Prélever          Détenir portefeuille                    Souscrire       Proposer offre
+                                                                                                                                                                     0,n
+                      1,1                                         1,1     1,1                                                1,1       1,1                    Reverser
+
+                        Paiement                         Commission         Portefeuille                                            Abonnement                       1,1
+                      id_paiement                       id_commission     id_portefeuille                                         id_abonnement           Reversement
+                      montant                           taux              solde                                                   statut                id_reversement
+                      operateur                         montant                                                                   debut                 montant
+                      reference                                                                                                   echeance              reference_tx
+                      statut                                 0,n                                                                                        statut
+                                                                                                                                                        date_rev
+                 0,1  0,n                                                 0,n                                                     0,n
+
+       Bloquer        Comptabiliser                          Rembourser   Mouvementer solde                                       Facturer
+
+            1,1                    0,1                               1,1  1,1                                                     1,1
+
+ Sequestre         EcritureComptable                     Remboursement      OperationPortefeuille                              FactureAbonnement
+id_sequestre     id_ecriture_comptable                  id_remboursement  id_operation_portefeuille                          id_facture_abonnement
+montant          libelle                                montant           type                                               numero
+statut           montant                                motif             montant                                            montant
+libere_le        sens                                   statut            date_op                                            emise_le
+                 date_ecr
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                     54 / 81
+MERISE · 3.8.1
+
+MCD : Confiance et qualité
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+                           Utilisateur                                                    Commande
+
+                      0,n  0,n                               0,n                          0,n        0,n
+
+Inscrire liste noire       Rédiger                                Ouvrir litige  Évaluer             Contester
+
+             1,1                                        1,1          1,1 1,1                         1,1
+                                                                                     Litige
+    ListeNoire                                                Avis               id_litige
+ id_liste_noire                                         id_avis                  motif
+ motif                                                  note                     description
+ date_ajout                                             commentaire              statut
+ recours                                                date_avis                decision
+
+                                                                                          0,n
+
+                                                                                          Étayer
+
+                                                                                              1,1
+
+                                                                                   PreuveLitige
+                                                                                 id_preuve_litige
+                                                                                 fichier_url
+                                                                                 legende
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                          55 / 81
+MERISE · 3.9.1
+
+MCD : Communication et contenu
+
+Cardinalités notées du côté de l'entité. Les entités grisées sont détaillées dans un autre domaine.
+
+  ModeleMessage                                                        Utilisateur
+id_modele_message
+code                                                    0,n       0,n       0,n     0,n               0,n
+canal
+texte
+
+                0,n
+
+Modéliser            Notifier  Créer ticket                                         Publier bannière       Rédiger page
+
+           0,1       1,1                                     1,1       Écrire                1,1                           1,1
+
+ Notification                    TicketSupport                                        Banniere               PageInformation
+id_notification                id_ticket_support                                    id_banniere            id_page_information
+canal                          sujet                                                image_url              slug
+titre                          statut                                               lien                   titre
+contenu                        ouvert_le                                            active                 contenu
+lue
+envoyee_le
+
+                                                        1,n            1,1
+
+                               Contenir message
+
+                                                              1,1
+
+                                                          MessageTicket
+                                                        id_message_ticket
+                                                        contenu
+                                                        date_msg
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                          56 / 81
+MERISE · 4.1
+
+MCT : ouverture de boutique et catalogue
+
+Événements (ellipses), synchronisation, opération et règles d'émission.
+
+                                                                                     Demande d'inscription
+
+                                                                                         Synchronisation : E1
+                                                                                           Créer le compte
+
+                                                                                     Vérifier le numéro par OTP
+
+                                                                                             si code valide sinon
+
+                                 Dossier boutique déposé                             Compte créé  Inscription refusée
+
+                                   Synchronisation : E1 ET E2
+                                       Valider la boutique
+
+                                 Contrôler identité et activité
+
+                                                        si conforme  sinon
+
+Article saisi                    Boutique active                     Dossier rejeté
+
+  Synchronisation : E1 ET E2
+         Publier l'article
+
+Titre, prix, photo obligatoires
+Respecter la limite de l'offre
+
+                      toujours
+
+ Article visible sur la vitrine
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                 57 / 81
+MERISE · 4.1
+
+MCT : commande et attribution
+
+De la validation du panier à l'attribution de la course.
+
+                                                                                                              Panier validé
+
+                                                                                                 Synchronisation : E1
+                                                                                             Enregistrer la commande
+                                                                                           Une commande par boutique
+                                                                                           Vérifier le stock
+
+                                                                                                              si stock suffisant  sinon
+
+                                                          Paiement reçu ou différé         Commande enregistrée                   Commande refusée
+
+                                                               Synchronisation : E1 ET E2
+                                                                Confirmer la commande
+                                                          Délai de réponse du commerçant
+
+                                                          si acceptée               sinon
+
+Livreur disponible                                        Commande confirmée  Commande annulée et remboursée
+
+Synchronisation : E1 ET E2
+    Attribuer la course
+
+Offre de 60 secondes
+                    si acceptée
+
+      Course attribuée
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                              58 / 81
+MERISE · 4.1
+
+MCT : livraison et clôture
+
+Du retrait du colis à la clôture de la commande.
+
+                                                                                Course attribuée    Colis prêt
+
+                                                        Code présenté           Synchronisation : E1 ET E2
+                                                                                       Retirer le colis
+
+                                                                                Photo et scan du QR code
+                                                                                                    toujours
+
+                                                                                        Colis en route
+
+                                                            Synchronisation : E1 ET E2
+                                                                  Remettre le colis
+
+                                                        Code exact et distance <= 150 m
+
+                                                                     si réussi  sinon
+
+Délai de contestation écoulé                            Colis livré             Échec de livraison
+
+      Synchronisation : E1 ET E2
+                  Clôturer
+
+      Libérer le séquestre
+      Prélever la commission
+
+                           toujours
+          Commande clôturée
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                          59 / 81
+MERISE · 4.1
+
+MCT : abonnement et litige
+
+Demande de souscription                                 Paiement confirmé  Échéance atteinte                                                Réclamation reçue
+
+ Synchronisation : E1 ET E2                                                 Synchronisation : E1                                            Synchronisation : E1
+    Activer l'abonnement                                                   Contrôler le paiement                                              Instruire le litige
+                                                                           Grâce de 7 jours
+ Émettre la facture                                                                                                                         Bloquer le séquestre
+                     toujours                                                      si payé       sinon        Décision de l'admin           Réunir les preuves
+                                                        Abonnement renouvelé                  Droits réduits
+      Abonnement actif                                                                                                                                      toujours
+
+                                                                                                                                              Dossier à arbitrer
+
+                                                                                                              Synchronisation : E1 ET E2
+                                                                                                                         Trancher
+
+                                                                                                              Rembourser ou libérer
+                                                                                                                                  toujours
+
+                                                                                                                        Litige clos
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                                                                60 / 81
+MOT : modèle organisationnel des traitements
+
+Procédure              Poste           Tâche                                       Nature             Quand
+Ouverture de boutique  Commerçant      Saisir et envoyer le dossier                Interactive        À la demande
+                       Administrateur  Vérifier et valider                         Manuelle assistée  Sous 48 h
+                                                                                                      (proposition)
+Commande               Serveur         Activer et notifier                         Automatique        Immédiat
+                       Client          Valider panier, adresse, paiement           Interactive        24 h/24
+Attribution            Serveur         Contrôler stock, calculer frais, encaisser  Automatique        Temps réel
+Livraison              Commerçant      Confirmer puis préparer                     Interactive puis   Dans le délai
+                                                                                   manuelle           fixé
+                       Serveur         Classer et proposer la course               Automatique        Offre de 60 s
+                       Livreur         Accepter ou refuser                         Interactive        60 s maximum
+                       Livreur         Retirer, transporter, remettre              Manuelle assistée  Créneau choisi
+                       Serveur         Suivre la position, notifier                Automatique        Toutes les 5 à 10
+                                                                                                      s
+Finances               Serveur         Libérer le séquestre, commissions           Automatique /      Après remise
+                                                                                   différé
+Abonnement             Serveur         Rapprocher les encaissements                Différé (lot)      Quotidien
+Litige                 Livreur         Reverser la caisse                          Interactive        Plafond atteint
+                       Serveur         Rappeler et contrôler l'échéance            Différé            J-5, J-1, J+7
+                       Administrateur  Instruire et trancher                       Manuelle assistée  À la réclamation
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                61 / 81
+MERISE · 5.1.1
+
+MLD : Identité et accès
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+        session                                             code_otp
+id                                                      id
+jeton_renouv_hache                                      code_hache
+expire_le                                               expire_le
+revoquee                                                essais
+#appareil_id                                            #utilisateur_id
+
+                                                            appareil      utilisateur
+                                                        id                id
+                                                        plateforme        telephone
+                                                        jeton_push        nom
+                                                        vu_le             prenom
+                                                        #utilisateur_id   email
+                                                                          statut
+                                                        consentement      cree_le
+                                                        id
+                                                        type                  role
+                                                        accorde             id
+                                                        date_accord         code
+                                                        #utilisateur_id     libelle
+
+                                                         journal_audit
+                                                        id
+                                                        action
+                                                        cible
+                                                        date_action
+                                                        #utilisateur_id
+
+                                                        utilisateur_role
+                                                        #utilisateur_id
+                                                        #role_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                       62 / 81
+MERISE · 5.2.1
+
+MLD : Boutiques
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+  employe_boutique                                          boutique                         utilisateur
+  id                                                    id                                   id
+  droits                                                nom
+  actif                                                 slug
+  #utilisateur_id                                       description
+  #boutique_id                                          logo_url
+                                                        adresse_retrait
+   horaire_boutique                                     position
+   id                                                   statut
+   jour                                                 #utilisateur_id
+   ouverture
+   fermeture
+   #boutique_id
+
+ parametre_boutique
+id
+moyens_paiement
+payeur_frais
+seuil_livraison_offerte
+#boutique_id
+
+       point_relais
+      id
+      nom
+      capacite
+      horaires
+      #boutique_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                    63 / 81
+MERISE · 5.3.1
+
+MLD : Catalogue
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+mouvement_stock                                             article     boutique
+id                                                      id              id
+type                                                    titre
+quantite                                                description     categorie
+date_mvt                                                prix           id
+#article_id                                             etat           nom
+                                                        taille_colis   slug
+     promotion                                          stock          #parent_id
+    id                                                  #boutique_id
+    prix_promo                                          #categorie_id
+    debut
+    fin                                                   utilisateur
+    #article_id                                           id
+
+   photo_article                                          etiquette
+   id                                                     id
+   url                                                    libelle
+   ordre
+   #article_id
+
+ variante_article
+ id
+ libelle
+ prix
+ stock
+ #article_id
+
+        favori
+  id
+  ajoute_le
+  #utilisateur_id
+  #article_id
+
+ article_etiquette
+ #article_id
+ #etiquette_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                       64 / 81
+MERISE · 5.4.1
+
+MLD : Commandes
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+      ligne_panier                                            panier                         utilisateur
+      id                                                 id                                  id
+      quantite                                           jeton_invite
+      #panier_id                                         maj_le                               boutique
+      #article_id                                        #utilisateur_id                      id
+
+historique_commande                                        commande
+id                                                      id
+statut                                                  numero
+date_statut                                             total
+#commande_id                                            frais_livraison
+                                                        mode_paiement
+   ligne_commande                                       statut
+ id                                                     cree_le
+ quantite                                               #utilisateur_id
+ prix_unitaire                                          #boutique_id
+ #commande_id
+ #article_id                                                  article
+ #variante_article_id                                         id
+
+                                                        variante_article
+                                                        id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                    65 / 81
+MERISE · 5.5.1
+
+MLD : Adresses et zones
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+     adresse                                            utilisateur
+id                                                      id
+quartier
+ville                                                   repere_lieu
+repere                                                  id
+precisions                                              nom
+position                                                type
+code_lieu                                               position
+#utilisateur_id                                         #zone_id
+#repere_lieu_id
+#zone_id
+
+                                                         tarif_livraison                       zone
+                                                        id                                   id
+                                                        montant                              nom
+                                                        urgence                              contour
+                                                        #zone_depart_id
+                                                        #zone_arrivee_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                66 / 81
+MERISE · 5.6.1
+
+MLD : Livraison
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+        incident                                                livraison          commande
+    id                                                  id                         id
+    motif                                               numero_suivi
+    description                                         code_remise_hache            adresse
+    photo_url                                           statut                       id
+    date_incident                                       creneau
+    #livraison_id                                       urgence                       livreur
+                                                        #commande_id           id
+historique_livraison                                    #adresse_id            vehicule
+id                                                      #livreur_id            plaque
+statut                                                                         note_moyenne
+date_statut                                                  position_gps      statut_validation
+position                                                     id                #utilisateur_id
+#livraison_id                                                position
+                                                             vitesse
+  preuve_livraison                                           releve_le
+  id                                                         #livreur_id
+  type
+  photo_url                                               document_livreur
+  prise_le                                                id
+  position                                                type
+  #livraison_id                                           fichier_url
+                                                          statut
+     offre_course                                         #livreur_id
+     id
+     gain                                               disponibilite_livreur
+     envoyee_le                                         id
+     expire_le                                          etat
+     reponse                                            depuis
+     #livraison_id                                      #livreur_id
+     #livreur_id
+
+                                                                                                  utilisateur
+                                                                                                  id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                         67 / 81
+MERISE · 5.7.1
+
+MLD : Finances
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+       reversement                                           caisse_livreur           livreur
+   id                                                        id                       id
+   montant                                                   solde_especes
+   reference_tx                                              plafond          offre_abonnement
+   statut                                                    #livreur_id      id
+   date_rev                                                                   code
+   #caisse_livreur_id                                         abonnement      profil
+                                                        id                    prix_mensuel
+ facture_abonnement                                     statut                taux_commission
+ id                                                     debut                 limite_articles
+ numero                                                 echeance
+ montant                                                #offre_abonnement_id       utilisateur
+ emise_le                                               #utilisateur_id            id
+ #abonnement_id
+                                                               portefeuille        commande
+operation_portefeuille                                       id                    id
+id                                                           solde
+type                                                         #utilisateur_id
+montant
+date_op                                                        commission
+#portefeuille_id                                             id
+                                                             taux
+        sequestre                                            montant
+      id                                                     #commande_id
+      montant
+      statut                                                    paiement
+      libere_le                                              id
+      #paiement_id                                           montant
+                                                             operateur
+  ecriture_comptable                                         reference
+  id                                                         statut
+  libelle                                                    #commande_id
+  montant
+  sens
+  date_ecr
+  #paiement_id
+
+    remboursement
+    id
+    montant
+    motif
+    statut
+    #paiement_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                          68 / 81
+MERISE · 5.8.1
+
+MLD : Confiance et qualité
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+preuve_litige                                                 litige
+id                                                      id
+fichier_url                                             motif
+legende                                                 description
+#litige_id                                              statut
+                                                        decision
+                                                        #commande_id     commande
+                                                        #utilisateur_id  id
+
+                                                               avis      utilisateur
+                                                        id               id
+                                                        note
+                                                        commentaire
+                                                        date_avis
+                                                        #utilisateur_id
+                                                        #commande_id
+
+                                                           liste_noire
+                                                        id
+                                                        motif
+                                                        date_ajout
+                                                        recours
+                                                        #utilisateur_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                       69 / 81
+MERISE · 5.9.1
+
+MLD : Communication et contenu
+
+Clé primaire soulignée, clé étrangère précédée de #. La flèche va vers la table référencée.
+
+                                                              notification   modele_message
+                                                        id                   id
+                                                        canal                code
+                                                        titre                canal
+                                                        contenu              texte
+                                                        lue
+                                                        envoyee_le               utilisateur
+                                                        #utilisateur_id          id
+                                                        #modele_message_id
+  message_ticket
+id                                                              banniere
+contenu                                                     id
+date_msg                                                    image_url
+#ticket_support_id                                          lien
+#utilisateur_id                                             active
+                                                            #utilisateur_id
+
+                                                          page_information
+                                                          id
+                                                          slug
+                                                          titre
+                                                          contenu
+                                                          #utilisateur_id
+
+                                                            ticket_support
+                                                            id
+                                                            sujet
+                                                            statut
+                                                            ouvert_le
+                                                            #utilisateur_id
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                        70 / 81
+MLD : schéma relationnel textuel
+
+Clé primaire soulignée, clé étrangère précédée de #.
+
+Identité et accès
+
+UTILISATEUR (id, telephone, nom, prenom, email, statut, cree_le)
+ROLE (id, code, libelle)
+CODE_OTP (id, code_hache, expire_le, essais, #utilisateur_id)
+APPAREIL (id, plateforme, jeton_push, vu_le, #utilisateur_id)
+SESSION (id, jeton_renouv_hache, expire_le, revoquee, #appareil_id)
+CONSENTEMENT (id, type, accorde, date_accord, #utilisateur_id)
+JOURNAL_AUDIT (id, action, cible, date_action, #utilisateur_id)
+UTILISATEUR_ROLE (#utilisateur_id, #role_id)
+
+Boutiques
+
+BOUTIQUE (id, nom, slug, description, logo_url, adresse_retrait, position, statut, #utilisateur_id)
+EMPLOYE_BOUTIQUE (id, droits, actif, #utilisateur_id, #boutique_id)
+HORAIRE_BOUTIQUE (id, jour, ouverture, fermeture, #boutique_id)
+PARAMETRE_BOUTIQUE (id, moyens_paiement, payeur_frais, seuil_livraison_offerte, #boutique_id)
+POINT_RELAIS (id, nom, capacite, horaires, #boutique_id)
+
+Catalogue
+
+CATEGORIE (id, nom, slug, #parent_id)
+ARTICLE (id, titre, description, prix, etat, taille_colis, stock, #boutique_id, #categorie_id)
+PHOTO_ARTICLE (id, url, ordre, #article_id)
+VARIANTE_ARTICLE (id, libelle, prix, stock, #article_id)
+ETIQUETTE (id, libelle)
+MOUVEMENT_STOCK (id, type, quantite, date_mvt, #article_id)
+PROMOTION (id, prix_promo, debut, fin, #article_id)
+FAVORI (id, ajoute_le, #utilisateur_id, #article_id)
+ARTICLE_ETIQUETTE (#article_id, #etiquette_id)
+
+Commandes
+
+PANIER (id, jeton_invite, maj_le, #utilisateur_id)
+LIGNE_PANIER (id, quantite, #panier_id, #article_id)
+COMMANDE (id, numero, total, frais_livraison, mode_paiement, statut, cree_le, #utilisateur_id, #boutique_id)
+LIGNE_COMMANDE (id, quantite, prix_unitaire, #commande_id, #article_id, #variante_article_id)
+HISTORIQUE_COMMANDE (id, statut, date_statut, #commande_id)
+
+Adresses et zones
+
+ADRESSE (id, quartier, ville, repere, precisions, position, code_lieu, #utilisateur_id, #repere_lieu_id, #zone_id)
+REPERE_LIEU (id, nom, type, position, #zone_id)
+ZONE (id, nom, contour)
+TARIF_LIVRAISON (id, montant, urgence, #zone_depart_id, #zone_arrivee_id)
+
+Livraison
+
+LIVRAISON (id, numero_suivi, code_remise_hache, statut, creneau, urgence, #commande_id, #adresse_id,
+#livreur_id)
+HISTORIQUE_LIVRAISON (id, statut, date_statut, position, #livraison_id)
+OFFRE_COURSE (id, gain, envoyee_le, expire_le, reponse, #livraison_id, #livreur_id)
+LIVREUR (id, vehicule, plaque, note_moyenne, statut_validation, #utilisateur_id)
+DOCUMENT_LIVREUR (id, type, fichier_url, statut, #livreur_id)
+DISPONIBILITE_LIVREUR (id, etat, depuis, #livreur_id)
+POSITION_GPS (id, position, vitesse, releve_le, #livreur_id)
+PREUVE_LIVRAISON (id, type, photo_url, prise_le, position, #livraison_id)
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                              71 / 81
+INCIDENT (id, motif, description, photo_url, date_incident, #livraison_id)
+
+Finances
+
+PAIEMENT (id, montant, operateur, reference, statut, #commande_id)
+SEQUESTRE (id, montant, statut, libere_le, #paiement_id)
+PORTEFEUILLE (id, solde, #utilisateur_id)
+OPERATION_PORTEFEUILLE (id, type, montant, date_op, #portefeuille_id)
+CAISSE_LIVREUR (id, solde_especes, plafond, #livreur_id)
+REVERSEMENT (id, montant, reference_tx, statut, date_rev, #caisse_livreur_id)
+COMMISSION (id, taux, montant, #commande_id)
+OFFRE_ABONNEMENT (id, code, profil, prix_mensuel, taux_commission, limite_articles)
+ABONNEMENT (id, statut, debut, echeance, #offre_abonnement_id, #utilisateur_id)
+FACTURE_ABONNEMENT (id, numero, montant, emise_le, #abonnement_id)
+ECRITURE_COMPTABLE (id, libelle, montant, sens, date_ecr, #paiement_id)
+REMBOURSEMENT (id, montant, motif, statut, #paiement_id)
+
+Confiance et qualité
+
+AVIS (id, note, commentaire, date_avis, #utilisateur_id, #commande_id)
+LITIGE (id, motif, description, statut, decision, #commande_id, #utilisateur_id)
+PREUVE_LITIGE (id, fichier_url, legende, #litige_id)
+LISTE_NOIRE (id, motif, date_ajout, recours, #utilisateur_id)
+
+Communication et contenu
+
+NOTIFICATION (id, canal, titre, contenu, lue, envoyee_le, #utilisateur_id, #modele_message_id)
+MODELE_MESSAGE (id, code, canal, texte)
+TICKET_SUPPORT (id, sujet, statut, ouvert_le, #utilisateur_id)
+MESSAGE_TICKET (id, contenu, date_msg, #ticket_support_id, #utilisateur_id)
+BANNIERE (id, image_url, lien, active, #utilisateur_id)
+PAGE_INFORMATION (id, slug, titre, contenu, #utilisateur_id)
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                          72 / 81
+MERISE · 6.1
+
+MLT : transaction « créer une commande »
+
+Enchaînement logique côté API, dans une transaction unique.
+
+  Recevoir la requête + clé d'idempotence
+         Contrôler le jeton et les droits
+          Lire PANIER et LIGNE_PANIER
+
+   Verrouiller et vérifier le stock (ARTICLE)
+     Calculer les frais (TARIF_LIVRAISON)
+
+  Insérer COMMANDE et LIGNE_COMMANDE
+       Insérer HISTORIQUE_COMMANDE
+
+    Vider le panier, valider la transaction
+Mettre en file la notification au commerçant
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge       73 / 81
+MERISE · 6.2
+
+MLT : transaction « valider une remise »
+
+          Recevoir code, photo, position
+       Contrôler que le livreur est assigné
+
+              Comparer le code haché
+     Vérifier la distance (ST_DWithin, 150 m)
+
+             Insérer PREUVE_LIVRAISON
+     Mettre à jour LIVRAISON et COMMANDE
+
+          Libérer SEQUESTRE après délai
+Insérer COMMISSION et ECRITURE_COMPTABLE
+
+        Créditer PORTEFEUILLE et notifier
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge  74 / 81
+MPD : script PostgreSQL + PostGIS                       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                                                        nom VARCHAR(255),
+
+CREATE EXTENSION IF NOT EXISTS postgis;                 slug VARCHAR(255) NOT NULL UNIQUE,
+
+CREATE EXTENSION IF NOT EXISTS pgcrypto;                parent_id UUID
+
+CREATE TABLE utilisateur (                              );
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          CREATE TABLE article (
+
+telephone VARCHAR(20) NOT NULL UNIQUE,                  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+nom VARCHAR(255),                                       titre VARCHAR(255),
+
+prenom VARCHAR(255),                                    description TEXT,
+
+email VARCHAR(255),                                     prix INTEGER CHECK (prix >= 0),
+
+statut VARCHAR(255),                                    etat VARCHAR(255),
+
+cree_le TIMESTAMPTZ                                     taille_colis VARCHAR(255),
+
+);                                                      stock INTEGER,
+
+CREATE TABLE role (                                     boutique_id UUID NOT NULL,
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          categorie_id UUID NOT NULL
+
+code VARCHAR(255) NOT NULL UNIQUE,                      );
+
+libelle VARCHAR(255)                                    CREATE TABLE photo_article (
+
+);                                                      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+CREATE TABLE code_otp (                                 url VARCHAR(255),
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          ordre INTEGER,
+
+code_hache VARCHAR(255),                                article_id UUID NOT NULL
+
+expire_le TIMESTAMPTZ,                                  );
+
+essais INTEGER,                                         CREATE TABLE variante_article (
+
+utilisateur_id UUID NOT NULL                            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+);                                                      libelle VARCHAR(255),
+
+CREATE TABLE appareil (                                 prix INTEGER CHECK (prix >= 0),
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          stock INTEGER,
+
+plateforme VARCHAR(255),                                article_id UUID NOT NULL
+
+jeton_push VARCHAR(255),                                );
+
+vu_le TIMESTAMPTZ,                                      CREATE TABLE etiquette (
+
+utilisateur_id UUID NOT NULL                            id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+);                                                      libelle VARCHAR(255)
+
+CREATE TABLE session (                                  );
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          CREATE TABLE mouvement_stock (
+
+jeton_renouv_hache VARCHAR(255),                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+expire_le TIMESTAMPTZ,                                  type VARCHAR(255),
+
+revoquee BOOLEAN,                                       quantite INTEGER,
+
+appareil_id UUID NOT NULL                               date_mvt TIMESTAMPTZ,
+
+);                                                      article_id UUID NOT NULL
+
+CREATE TABLE consentement (                             );
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          CREATE TABLE promotion (
+
+type VARCHAR(255),                                      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+accorde BOOLEAN,                                        prix_promo INTEGER CHECK (prix_promo >= 0),
+
+date_accord TIMESTAMPTZ,                                debut TIMESTAMPTZ,
+
+utilisateur_id UUID NOT NULL                            fin TIMESTAMPTZ,
+
+);                                                      article_id UUID NOT NULL
+
+CREATE TABLE journal_audit (                            );
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          CREATE TABLE favori (
+
+action VARCHAR(255),                                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+cible VARCHAR(255),                                     ajoute_le TIMESTAMPTZ,
+
+date_action TIMESTAMPTZ,                                utilisateur_id UUID NOT NULL,
+
+utilisateur_id UUID NOT NULL                            article_id UUID NOT NULL
+
+);                                                      );
+
+CREATE TABLE boutique (                                 CREATE TABLE panier (
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+nom VARCHAR(255),                                       jeton_invite VARCHAR(255),
+
+slug VARCHAR(255) NOT NULL UNIQUE,                      maj_le TIMESTAMPTZ,
+
+description TEXT,                                       utilisateur_id UUID
+
+logo_url VARCHAR(255),                                  );
+
+adresse_retrait VARCHAR(255),                           CREATE TABLE ligne_panier (
+
+position GEOGRAPHY(POINT,4326),                         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+statut VARCHAR(255),                                    quantite INTEGER,
+
+utilisateur_id UUID NOT NULL                            panier_id UUID NOT NULL,
+
+);                                                      article_id UUID NOT NULL
+
+CREATE TABLE employe_boutique (                         );
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          CREATE TABLE commande (
+
+droits VARCHAR(255),                                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+actif BOOLEAN,                                          numero VARCHAR(255) NOT NULL UNIQUE,
+
+utilisateur_id UUID NOT NULL,                           total INTEGER CHECK (total >= 0),
+
+boutique_id UUID NOT NULL                               frais_livraison INTEGER CHECK (frais_livraison >= 0),
+
+);                                                      mode_paiement VARCHAR(255),
+
+CREATE TABLE horaire_boutique (                         statut VARCHAR(255),
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          cree_le TIMESTAMPTZ,
+
+jour INTEGER,                                           utilisateur_id UUID NOT NULL,
+
+ouverture TIME,                                         boutique_id UUID NOT NULL
+
+fermeture TIME,                                         );
+
+boutique_id UUID NOT NULL                               CREATE TABLE ligne_commande (
+
+);                                                      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+CREATE TABLE parametre_boutique (                       quantite INTEGER,
+
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),          prix_unitaire INTEGER CHECK (prix_unitaire >= 0),
+
+moyens_paiement VARCHAR(255),                           commande_id UUID NOT NULL,
+
+payeur_frais VARCHAR(255),                              article_id UUID NOT NULL,
+
+seuil_livraison_offerte INTEGER CHECK (seuil_livraison_offerte >= 0), variante_article_id UUID
+                                                        );
+boutique_id UUID NOT NULL UNIQUE
+                                                        CREATE TABLE historique_commande (
+);
+                                                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+CREATE TABLE point_relais (
+                                                        statut VARCHAR(255),
+id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                                                        date_statut TIMESTAMPTZ,
+nom VARCHAR(255),
+                                                        commande_id UUID NOT NULL
+capacite INTEGER,
+                                                        );
+horaires VARCHAR(255),
+                                                        CREATE TABLE adresse (
+boutique_id UUID
+                                                        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+);
+                                                        quartier VARCHAR(255),
+CREATE TABLE categorie (
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                         75 / 81
+         ville VARCHAR(255),                                motif VARCHAR(255),
+         repere VARCHAR(255),                               description TEXT,
+         precisions VARCHAR(255),                           photo_url VARCHAR(255),
+         position GEOGRAPHY(POINT,4326),                    date_incident TIMESTAMPTZ,
+         code_lieu VARCHAR(255),                            livraison_id UUID NOT NULL
+         utilisateur_id UUID,                            );
+         repere_lieu_id UUID,                            CREATE TABLE paiement (
+         zone_id UUID NOT NULL                              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     );                                                     montant INTEGER CHECK (montant >= 0),
+     CREATE TABLE repere_lieu (                             operateur VARCHAR(255),
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     reference VARCHAR(255) NOT NULL UNIQUE,
+         nom VARCHAR(255),                                  statut VARCHAR(255),
+         type VARCHAR(255),                                 commande_id UUID NOT NULL
+         position GEOGRAPHY(POINT,4326),                 );
+         zone_id UUID NOT NULL                           CREATE TABLE sequestre (
+     );                                                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     CREATE TABLE zone (                                    montant INTEGER CHECK (montant >= 0),
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     statut VARCHAR(255),
+         nom VARCHAR(255),                                  libere_le TIMESTAMPTZ,
+         contour GEOGRAPHY(POLYGON,4326)                    paiement_id UUID NOT NULL UNIQUE
+     );                                                  );
+     CREATE TABLE tarif_livraison (                      CREATE TABLE portefeuille (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         montant INTEGER CHECK (montant >= 0),              solde INTEGER CHECK (solde >= 0),
+         urgence VARCHAR(255),                              utilisateur_id UUID NOT NULL UNIQUE
+         zone_depart_id UUID NOT NULL,                   );
+         zone_arrivee_id UUID NOT NULL                   CREATE TABLE operation_portefeuille (
+     );                                                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     CREATE TABLE livraison (                               type VARCHAR(255),
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     montant INTEGER CHECK (montant >= 0),
+         numero_suivi VARCHAR(255) NOT NULL UNIQUE,         date_op TIMESTAMPTZ,
+         code_remise_hache VARCHAR(255),                    portefeuille_id UUID NOT NULL
+         statut VARCHAR(255),                            );
+         creneau VARCHAR(255),                           CREATE TABLE caisse_livreur (
+         urgence VARCHAR(255),                              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         commande_id UUID UNIQUE,                           solde_especes INTEGER CHECK (solde_especes >= 0),
+         adresse_id UUID NOT NULL,                          plafond INTEGER CHECK (plafond >= 0),
+         livreur_id UUID                                    livreur_id UUID NOT NULL UNIQUE
+     );                                                  );
+     CREATE TABLE historique_livraison (                 CREATE TABLE reversement (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         statut VARCHAR(255),                               montant INTEGER CHECK (montant >= 0),
+         date_statut TIMESTAMPTZ,                           reference_tx VARCHAR(255),
+         position GEOGRAPHY(POINT,4326),                    statut VARCHAR(255),
+         livraison_id UUID NOT NULL                         date_rev TIMESTAMPTZ,
+     );                                                     caisse_livreur_id UUID NOT NULL
+     CREATE TABLE offre_course (                         );
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),  CREATE TABLE commission (
+         gain INTEGER CHECK (gain >= 0),                    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         envoyee_le TIMESTAMPTZ,                            taux NUMERIC(6,2),
+         expire_le TIMESTAMPTZ,                             montant INTEGER CHECK (montant >= 0),
+         reponse VARCHAR(255),                              commande_id UUID NOT NULL
+         livraison_id UUID NOT NULL,                     );
+         livreur_id UUID NOT NULL                        CREATE TABLE offre_abonnement (
+     );                                                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     CREATE TABLE livreur (                                 code VARCHAR(255) NOT NULL UNIQUE,
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     profil VARCHAR(255),
+         vehicule VARCHAR(255),                             prix_mensuel INTEGER CHECK (prix_mensuel >= 0),
+         plaque VARCHAR(255),                               taux_commission NUMERIC(6,2),
+         note_moyenne NUMERIC(6,2),                         limite_articles INTEGER
+         statut_validation VARCHAR(255),                 );
+         utilisateur_id UUID NOT NULL UNIQUE             CREATE TABLE abonnement (
+     );                                                     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+     CREATE TABLE document_livreur (                        statut VARCHAR(255),
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     debut TIMESTAMPTZ,
+         type VARCHAR(255),                                 echeance TIMESTAMPTZ,
+         fichier_url VARCHAR(255),                          offre_abonnement_id UUID NOT NULL,
+         statut VARCHAR(255),                               utilisateur_id UUID NOT NULL
+         livreur_id UUID NOT NULL                        );
+     );                                                  CREATE TABLE facture_abonnement (
+     CREATE TABLE disponibilite_livreur (                   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     numero VARCHAR(255) NOT NULL UNIQUE,
+         etat VARCHAR(255),                                 montant INTEGER CHECK (montant >= 0),
+         depuis TIMESTAMPTZ,                                emise_le TIMESTAMPTZ,
+         livreur_id UUID NOT NULL                           abonnement_id UUID NOT NULL
+     );                                                  );
+     CREATE TABLE position_gps (                         CREATE TABLE ecriture_comptable (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         position GEOGRAPHY(POINT,4326),                    libelle VARCHAR(255),
+         vitesse NUMERIC(6,2),                              montant INTEGER CHECK (montant >= 0),
+         releve_le TIMESTAMPTZ,                             sens VARCHAR(255),
+         livreur_id UUID NOT NULL                           date_ecr TIMESTAMPTZ,
+     );                                                     paiement_id UUID
+     CREATE TABLE preuve_livraison (                     );
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),  CREATE TABLE remboursement (
+         type VARCHAR(255),                                 id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         photo_url VARCHAR(255),                            montant INTEGER CHECK (montant >= 0),
+         prise_le TIMESTAMPTZ,                              motif VARCHAR(255),
+         position GEOGRAPHY(POINT,4326),                    statut VARCHAR(255),
+         livraison_id UUID NOT NULL                         paiement_id UUID NOT NULL
+     );                                                  );
+     CREATE TABLE incident (                             CREATE TABLE avis (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                         76 / 81
+         note INTEGER CHECK (note BETWEEN 1 AND 5),                   REFERENCES utilisateur(id);
+         commentaire TEXT,                                         ALTER TABLE employe_boutique ADD FOREIGN KEY (utilisateur_id)
+         date_avis TIMESTAMPTZ,
+         utilisateur_id UUID NOT NULL,                                REFERENCES utilisateur(id);
+         commande_id UUID NOT NULL                                 ALTER TABLE employe_boutique ADD FOREIGN KEY (boutique_id)
+     );
+     CREATE TABLE litige (                                            REFERENCES boutique(id);
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),            ALTER TABLE horaire_boutique ADD FOREIGN KEY (boutique_id)
+         motif VARCHAR(255),
+         description TEXT,                                            REFERENCES boutique(id);
+         statut VARCHAR(255),                                      ALTER TABLE parametre_boutique ADD FOREIGN KEY (boutique_id)
+         decision TEXT,
+         commande_id UUID NOT NULL,                                   REFERENCES boutique(id);
+         utilisateur_id UUID NOT NULL                              ALTER TABLE point_relais ADD FOREIGN KEY (boutique_id)
+     );
+     CREATE TABLE preuve_litige (                                     REFERENCES boutique(id);
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),            ALTER TABLE categorie ADD FOREIGN KEY (parent_id)
+         fichier_url VARCHAR(255),
+         legende VARCHAR(255),                                        REFERENCES categorie(id);
+         litige_id UUID NOT NULL                                   ALTER TABLE article ADD FOREIGN KEY (boutique_id)
+     );
+     CREATE TABLE liste_noire (                                       REFERENCES boutique(id);
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),            ALTER TABLE article ADD FOREIGN KEY (categorie_id)
+         motif VARCHAR(255),
+         date_ajout TIMESTAMPTZ,                                      REFERENCES categorie(id);
+         recours VARCHAR(255),                                     ALTER TABLE photo_article ADD FOREIGN KEY (article_id)
+         utilisateur_id UUID NOT NULL
+     );                                                               REFERENCES article(id);
+     CREATE TABLE notification (                                   ALTER TABLE variante_article ADD FOREIGN KEY (article_id)
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         canal VARCHAR(255),                                          REFERENCES article(id);
+         titre VARCHAR(255),                                       ALTER TABLE mouvement_stock ADD FOREIGN KEY (article_id)
+         contenu TEXT,
+         lue BOOLEAN,                                                 REFERENCES article(id);
+         envoyee_le TIMESTAMPTZ,                                   ALTER TABLE promotion ADD FOREIGN KEY (article_id)
+         utilisateur_id UUID NOT NULL,
+         modele_message_id UUID                                       REFERENCES article(id);
+     );                                                            ALTER TABLE favori ADD FOREIGN KEY (utilisateur_id)
+     CREATE TABLE modele_message (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),               REFERENCES utilisateur(id);
+         code VARCHAR(255) NOT NULL UNIQUE,                        ALTER TABLE favori ADD FOREIGN KEY (article_id)
+         canal VARCHAR(255),
+         texte TEXT                                                   REFERENCES article(id);
+     );                                                            ALTER TABLE panier ADD FOREIGN KEY (utilisateur_id)
+     CREATE TABLE ticket_support (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),               REFERENCES utilisateur(id);
+         sujet VARCHAR(255),                                       ALTER TABLE ligne_panier ADD FOREIGN KEY (panier_id)
+         statut VARCHAR(255),
+         ouvert_le TIMESTAMPTZ,                                       REFERENCES panier(id);
+         utilisateur_id UUID NOT NULL                              ALTER TABLE ligne_panier ADD FOREIGN KEY (article_id)
+     );
+     CREATE TABLE message_ticket (                                    REFERENCES article(id);
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),            ALTER TABLE commande ADD FOREIGN KEY (utilisateur_id)
+         contenu TEXT,
+         date_msg TIMESTAMPTZ,                                        REFERENCES utilisateur(id);
+         ticket_support_id UUID NOT NULL,                          ALTER TABLE commande ADD FOREIGN KEY (boutique_id)
+         utilisateur_id UUID NOT NULL
+     );                                                               REFERENCES boutique(id);
+     CREATE TABLE banniere (                                       ALTER TABLE ligne_commande ADD FOREIGN KEY (commande_id)
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+         image_url VARCHAR(255),                                      REFERENCES commande(id);
+         lien VARCHAR(255),                                        ALTER TABLE ligne_commande ADD FOREIGN KEY (article_id)
+         active BOOLEAN,
+         utilisateur_id UUID NOT NULL                                 REFERENCES article(id);
+     );                                                            ALTER TABLE ligne_commande ADD FOREIGN KEY (variante_article_id)
+     CREATE TABLE page_information (
+         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),               REFERENCES variante_article(id);
+         slug VARCHAR(255) NOT NULL UNIQUE,                        ALTER TABLE historique_commande ADD FOREIGN KEY (commande_id)
+         titre VARCHAR(255),
+         contenu TEXT,                                                REFERENCES commande(id);
+         utilisateur_id UUID NOT NULL                              ALTER TABLE adresse ADD FOREIGN KEY (utilisateur_id)
+     );
+     CREATE TABLE utilisateur_role (                                  REFERENCES utilisateur(id);
+         utilisateur_id UUID NOT NULL REFERENCES utilisateur(id),  ALTER TABLE adresse ADD FOREIGN KEY (repere_lieu_id)
+         role_id UUID NOT NULL REFERENCES role(id),
+         PRIMARY KEY (utilisateur_id, role_id)                        REFERENCES repere_lieu(id);
+     );                                                            ALTER TABLE adresse ADD FOREIGN KEY (zone_id)
+     CREATE TABLE article_etiquette (
+         article_id UUID NOT NULL REFERENCES article(id),             REFERENCES zone(id);
+         etiquette_id UUID NOT NULL REFERENCES etiquette(id),      ALTER TABLE repere_lieu ADD FOREIGN KEY (zone_id)
+         PRIMARY KEY (article_id, etiquette_id)
+     );                                                               REFERENCES zone(id);
+     ALTER TABLE code_otp ADD FOREIGN KEY (utilisateur_id)         ALTER TABLE tarif_livraison ADD FOREIGN KEY (zone_depart_id)
+         REFERENCES utilisateur(id);
+     ALTER TABLE appareil ADD FOREIGN KEY (utilisateur_id)            REFERENCES zone(id);
+         REFERENCES utilisateur(id);                               ALTER TABLE tarif_livraison ADD FOREIGN KEY (zone_arrivee_id)
+     ALTER TABLE session ADD FOREIGN KEY (appareil_id)
+         REFERENCES appareil(id);                                     REFERENCES zone(id);
+     ALTER TABLE consentement ADD FOREIGN KEY (utilisateur_id)     ALTER TABLE livraison ADD FOREIGN KEY (commande_id)
+         REFERENCES utilisateur(id);
+     ALTER TABLE journal_audit ADD FOREIGN KEY (utilisateur_id)       REFERENCES commande(id);
+         REFERENCES utilisateur(id);                               ALTER TABLE livraison ADD FOREIGN KEY (adresse_id)
+     ALTER TABLE boutique ADD FOREIGN KEY (utilisateur_id)
+                                                                      REFERENCES adresse(id);
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge             ALTER TABLE livraison ADD FOREIGN KEY (livreur_id)
+
+                                                                      REFERENCES livreur(id);
+                                                                   ALTER TABLE historique_livraison ADD FOREIGN KEY (livraison_id)
+
+                                                                      REFERENCES livraison(id);
+                                                                   ALTER TABLE offre_course ADD FOREIGN KEY (livraison_id)
+
+                                                                      REFERENCES livraison(id);
+                                                                   ALTER TABLE offre_course ADD FOREIGN KEY (livreur_id)
+
+                                                                      REFERENCES livreur(id);
+                                                                   ALTER TABLE livreur ADD FOREIGN KEY (utilisateur_id)
+
+                                                                      REFERENCES utilisateur(id);
+                                                                   ALTER TABLE document_livreur ADD FOREIGN KEY (livreur_id)
+
+                                                                      REFERENCES livreur(id);
+                                                                   ALTER TABLE disponibilite_livreur ADD FOREIGN KEY (livreur_id)
+
+                                                                      REFERENCES livreur(id);
+                                                                   ALTER TABLE position_gps ADD FOREIGN KEY (livreur_id)
+
+                                                                      REFERENCES livreur(id);
+                                                                   ALTER TABLE preuve_livraison ADD FOREIGN KEY (livraison_id)
+
+                                                                      REFERENCES livraison(id);
+                                                                   ALTER TABLE incident ADD FOREIGN KEY (livraison_id)
+
+                                                                      REFERENCES livraison(id);
+                                                                   ALTER TABLE paiement ADD FOREIGN KEY (commande_id)
+
+                                                                      REFERENCES commande(id);
+                                                                   ALTER TABLE sequestre ADD FOREIGN KEY (paiement_id)
+
+                                                                      REFERENCES paiement(id);
+                                                                   ALTER TABLE portefeuille ADD FOREIGN KEY (utilisateur_id)
+
+                                                                      REFERENCES utilisateur(id);
+                                                                   ALTER TABLE operation_portefeuille ADD FOREIGN KEY (portefeuille_id)
+
+                                                                      REFERENCES portefeuille(id);
+                                                                   ALTER TABLE caisse_livreur ADD FOREIGN KEY (livreur_id)
+
+                                                                      REFERENCES livreur(id);
+
+                                                                                                                                                          77 / 81
+     ALTER TABLE reversement ADD FOREIGN KEY (caisse_livreur_id)     CREATE INDEX ON avis (utilisateur_id);
+         REFERENCES caisse_livreur(id);                              CREATE INDEX ON avis (commande_id);
+                                                                     CREATE INDEX ON litige (commande_id);
+     ALTER TABLE commission ADD FOREIGN KEY (commande_id)            CREATE INDEX ON litige (utilisateur_id);
+         REFERENCES commande(id);                                    CREATE INDEX ON preuve_litige (litige_id);
+                                                                     CREATE INDEX ON liste_noire (utilisateur_id);
+     ALTER TABLE abonnement ADD FOREIGN KEY (offre_abonnement_id)    CREATE INDEX ON notification (utilisateur_id);
+         REFERENCES offre_abonnement(id);                            CREATE INDEX ON notification (modele_message_id);
+                                                                     CREATE INDEX ON ticket_support (utilisateur_id);
+     ALTER TABLE abonnement ADD FOREIGN KEY (utilisateur_id)         CREATE INDEX ON message_ticket (ticket_support_id);
+         REFERENCES utilisateur(id);                                 CREATE INDEX ON message_ticket (utilisateur_id);
+                                                                     CREATE INDEX ON banniere (utilisateur_id);
+     ALTER TABLE facture_abonnement ADD FOREIGN KEY (abonnement_id)  CREATE INDEX ON page_information (utilisateur_id);
+         REFERENCES abonnement(id);                                  CREATE INDEX ON adresse USING GIST (position);
+                                                                     CREATE INDEX ON position_gps USING GIST (position);
+     ALTER TABLE ecriture_comptable ADD FOREIGN KEY (paiement_id)
+         REFERENCES paiement(id);                                                                                         78 / 81
+
+     ALTER TABLE remboursement ADD FOREIGN KEY (paiement_id)
+         REFERENCES paiement(id);
+
+     ALTER TABLE avis ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE avis ADD FOREIGN KEY (commande_id)
+         REFERENCES commande(id);
+
+     ALTER TABLE litige ADD FOREIGN KEY (commande_id)
+         REFERENCES commande(id);
+
+     ALTER TABLE litige ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE preuve_litige ADD FOREIGN KEY (litige_id)
+         REFERENCES litige(id);
+
+     ALTER TABLE liste_noire ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE notification ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE notification ADD FOREIGN KEY (modele_message_id)
+         REFERENCES modele_message(id);
+
+     ALTER TABLE ticket_support ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE message_ticket ADD FOREIGN KEY (ticket_support_id)
+         REFERENCES ticket_support(id);
+
+     ALTER TABLE message_ticket ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE banniere ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     ALTER TABLE page_information ADD FOREIGN KEY (utilisateur_id)
+         REFERENCES utilisateur(id);
+
+     CREATE INDEX ON code_otp (utilisateur_id);
+     CREATE INDEX ON appareil (utilisateur_id);
+     CREATE INDEX ON session (appareil_id);
+     CREATE INDEX ON consentement (utilisateur_id);
+     CREATE INDEX ON journal_audit (utilisateur_id);
+     CREATE INDEX ON boutique (utilisateur_id);
+     CREATE INDEX ON employe_boutique (utilisateur_id);
+     CREATE INDEX ON employe_boutique (boutique_id);
+     CREATE INDEX ON horaire_boutique (boutique_id);
+     CREATE INDEX ON point_relais (boutique_id);
+     CREATE INDEX ON categorie (parent_id);
+     CREATE INDEX ON article (boutique_id);
+     CREATE INDEX ON article (categorie_id);
+     CREATE INDEX ON photo_article (article_id);
+     CREATE INDEX ON variante_article (article_id);
+     CREATE INDEX ON mouvement_stock (article_id);
+     CREATE INDEX ON promotion (article_id);
+     CREATE INDEX ON favori (utilisateur_id);
+     CREATE INDEX ON favori (article_id);
+     CREATE INDEX ON panier (utilisateur_id);
+     CREATE INDEX ON ligne_panier (panier_id);
+     CREATE INDEX ON ligne_panier (article_id);
+     CREATE INDEX ON commande (utilisateur_id);
+     CREATE INDEX ON commande (boutique_id);
+     CREATE INDEX ON ligne_commande (commande_id);
+     CREATE INDEX ON ligne_commande (article_id);
+     CREATE INDEX ON ligne_commande (variante_article_id);
+     CREATE INDEX ON historique_commande (commande_id);
+     CREATE INDEX ON adresse (utilisateur_id);
+     CREATE INDEX ON adresse (repere_lieu_id);
+     CREATE INDEX ON adresse (zone_id);
+     CREATE INDEX ON repere_lieu (zone_id);
+     CREATE INDEX ON tarif_livraison (zone_depart_id);
+     CREATE INDEX ON tarif_livraison (zone_arrivee_id);
+     CREATE INDEX ON livraison (adresse_id);
+     CREATE INDEX ON livraison (livreur_id);
+     CREATE INDEX ON historique_livraison (livraison_id);
+     CREATE INDEX ON offre_course (livraison_id);
+     CREATE INDEX ON offre_course (livreur_id);
+     CREATE INDEX ON document_livreur (livreur_id);
+     CREATE INDEX ON disponibilite_livreur (livreur_id);
+     CREATE INDEX ON position_gps (livreur_id);
+     CREATE INDEX ON preuve_livraison (livraison_id);
+     CREATE INDEX ON incident (livraison_id);
+     CREATE INDEX ON paiement (commande_id);
+     CREATE INDEX ON operation_portefeuille (portefeuille_id);
+     CREATE INDEX ON reversement (caisse_livreur_id);
+     CREATE INDEX ON commission (commande_id);
+     CREATE INDEX ON abonnement (offre_abonnement_id);
+     CREATE INDEX ON abonnement (utilisateur_id);
+     CREATE INDEX ON facture_abonnement (abonnement_id);
+     CREATE INDEX ON ecriture_comptable (paiement_id);
+     CREATE INDEX ON remboursement (paiement_id);
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge
+Dictionnaire de données
+
+Chaque entité possède en plus un identifiant « id » de type UUID.
+
+Identité et accès    Propriété : type
+                     telephone : Téléphone · nom : Texte (255) · prenom : Texte (255) · email : Texte (255) · statut : Texte
+Entité               (255) · cree_le : Date et heure
+utilisateur          code : Texte (255) · libelle : Texte (255)
+                     code_hache : Texte (255) · expire_le : Date et heure · essais : Entier
+role                 plateforme : Texte (255) · jeton_push : Texte (255) · vu_le : Date et heure
+code_otp             jeton_renouv_hache : Texte (255) · expire_le : Date et heure · revoquee : Booléen
+appareil             type : Texte (255) · accorde : Booléen · date_accord : Date et heure
+session              action : Texte (255) · cible : Texte (255) · date_action : Date et heure
+consentement
+journal_audit
+
+Boutiques            Propriété : type
+                     nom : Texte (255) · slug : Texte (255) · description : Texte long · logo_url : Texte (255) · adresse_retrait :
+Entité               Texte (255) · position : Géographique · statut : Texte (255)
+boutique             droits : Texte (255) · actif : Booléen
+                     jour : Entier · ouverture : Heure · fermeture : Heure
+employe_boutique     moyens_paiement : Texte (255) · payeur_frais : Texte (255) · seuil_livraison_offerte : Entier (FCFA)
+horaire_boutique     nom : Texte (255) · capacite : Entier · horaires : Texte (255)
+parametre_boutique
+point_relais
+
+Catalogue            Propriété : type
+                     nom : Texte (255) · slug : Texte (255)
+Entité               titre : Texte (255) · description : Texte long · prix : Entier (FCFA) · etat : Texte (255) · taille_colis : Texte
+categorie            (255) · stock : Entier
+article              url : Texte (255) · ordre : Entier
+                     libelle : Texte (255) · prix : Entier (FCFA) · stock : Entier
+photo_article        libelle : Texte (255)
+variante_article     type : Texte (255) · quantite : Entier · date_mvt : Date et heure
+etiquette            prix_promo : Entier (FCFA) · debut : Date et heure · fin : Date et heure
+mouvement_stock      ajoute_le : Date et heure
+promotion
+favori
+
+Commandes            Propriété : type
+                     jeton_invite : Texte (255) · maj_le : Date et heure
+Entité               quantite : Entier
+panier               numero : Texte (255) · total : Entier (FCFA) · frais_livraison : Entier (FCFA) · mode_paiement : Texte
+ligne_panier         (255) · statut : Texte (255) · cree_le : Date et heure
+commande             quantite : Entier · prix_unitaire : Entier (FCFA)
+                     statut : Texte (255) · date_statut : Date et heure
+ligne_commande
+historique_commande
+
+Adresses et zones
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                        79 / 81
+Entité                  Propriété : type
+adresse                 quartier : Texte (255) · ville : Texte (255) · repere : Texte (255) · precisions : Texte (255) · position :
+                        Géographique · code_lieu : Texte (255)
+repere_lieu             nom : Texte (255) · type : Texte (255) · position : Géographique
+zone                    nom : Texte (255) · contour : Géographique
+tarif_livraison         montant : Entier (FCFA) · urgence : Texte (255)
+
+Livraison               Propriété : type
+                        numero_suivi : Texte (255) · code_remise_hache : Texte (255) · statut : Texte (255) · creneau : Texte
+Entité                  (255) · urgence : Texte (255)
+livraison               statut : Texte (255) · date_statut : Date et heure · position : Géographique
+                        gain : Entier (FCFA) · envoyee_le : Date et heure · expire_le : Date et heure · reponse : Texte (255)
+historique_livraison    vehicule : Texte (255) · plaque : Texte (255) · note_moyenne : Décimal · statut_validation : Texte (255)
+offre_course            type : Texte (255) · fichier_url : Texte (255) · statut : Texte (255)
+livreur                 etat : Texte (255) · depuis : Date et heure
+document_livreur        position : Géographique · vitesse : Décimal · releve_le : Date et heure
+disponibilite_livreur   type : Texte (255) · photo_url : Texte (255) · prise_le : Date et heure · position : Géographique
+position_gps            motif : Texte (255) · description : Texte long · photo_url : Texte (255) · date_incident : Date et heure
+preuve_livraison
+incident
+
+Finances                Propriété : type
+                        montant : Entier (FCFA) · operateur : Texte (255) · reference : Texte (255) · statut : Texte (255)
+Entité                  montant : Entier (FCFA) · statut : Texte (255) · libere_le : Date et heure
+paiement                solde : Entier (FCFA)
+sequestre               type : Texte (255) · montant : Entier (FCFA) · date_op : Date et heure
+portefeuille            solde_especes : Entier (FCFA) · plafond : Entier (FCFA)
+operation_portefeuille  montant : Entier (FCFA) · reference_tx : Texte (255) · statut : Texte (255) · date_rev : Date et heure
+caisse_livreur          taux : Décimal · montant : Entier (FCFA)
+reversement             code : Texte (255) · profil : Texte (255) · prix_mensuel : Entier (FCFA) · taux_commission : Décimal ·
+commission              limite_articles : Entier
+offre_abonnement        statut : Texte (255) · debut : Date et heure · echeance : Date et heure
+                        numero : Texte (255) · montant : Entier (FCFA) · emise_le : Date et heure
+abonnement              libelle : Texte (255) · montant : Entier (FCFA) · sens : Texte (255) · date_ecr : Date et heure
+facture_abonnement      montant : Entier (FCFA) · motif : Texte (255) · statut : Texte (255)
+ecriture_comptable
+remboursement
+
+Confiance et qualité    Propriété : type
+                        note : Entier · commentaire : Texte long · date_avis : Date et heure
+Entité                  motif : Texte (255) · description : Texte long · statut : Texte (255) · decision : Texte long
+avis                    fichier_url : Texte (255) · legende : Texte (255)
+litige                  motif : Texte (255) · date_ajout : Date et heure · recours : Texte (255)
+preuve_litige
+liste_noire
+
+Communication et contenu
+
+Entité                  Propriété : type
+
+notification            canal : Texte (255) · titre : Texte (255) · contenu : Texte long · lue : Booléen · envoyee_le : Date et
+                        heure
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                                                               80 / 81
+Entité            Propriété : type
+modele_message    code : Texte (255) · canal : Texte (255) · texte : Texte long
+ticket_support    sujet : Texte (255) · statut : Texte (255) · ouvert_le : Date et heure
+message_ticket    contenu : Texte long · date_msg : Date et heure
+banniere          image_url : Texte (255) · lien : Texte (255) · active : Booléen
+page_information  slug : Texte (255) · titre : Texte (255) · contenu : Texte long
+
+Pléchap · Conception UML et Merise · CHAOLD Komi Serge                                    81 / 81
+

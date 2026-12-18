@@ -1,0 +1,2710 @@
+P Pléchap
+
+ CAHIER DES CHARGES
+
+Pléchap
+
+Marketplace de boutiques en ligne,
+site vitrine et livraison de confiance au Togo
+
+      Développé avec Flutter · Android · iPhone · Web
+
+RÉALISÉ PAR                CADRE                           VERSION
+
+CHAOLD Komi Serge          Projet de soutenance de fin de  1.1
+Développeur web et mobile  formation                       Décembre 2026
+                           Académie Numérique Digitale
+                           ADN Golfe 1
+PLÉCHAP · Cahier des charges                                           Version 1.1 · Décembre 2026
+
+         INFORMATIONS
+
+         Fiche du document
+
+Rubrique           Contenu
+Projet             Pléchap : plateforme réunissant un site vitrine public, des boutiques en ligne de commerçants et
+                   un service de livraison avec suivi en temps réel
+Version            1.1, refonte complète en Flutter du projet Trackard (cahier des charges version 3.0, novembre
+                   2026)
+Réalisateur        CHAOLD Komi Serge, développeur web et mobile
+Cadre              Projet de soutenance de fin de formation, Académie Numérique Digitale ADN Golfe 1
+Destinataires      Jury de soutenance, formateurs, commerçants et livreurs pilotes, partenaires techniques et
+                   financiers
+Zone de lancement  Lomé et environs (Grand Lomé), puis extension à d'autres villes du Togo
+Devise et langue   Franc CFA (FCFA) ; français, avec extension possible à l'éwé et au kabiyè
+Plateformes        Applications mobiles Android et iPhone et application web, toutes développées avec Flutter
+Date               Décembre 2026
+
+Historique des versions
+
+Version  Date                 Description
+
+2.0      Octobre 2026         Trackard : livraison de colis avec suivi (Flutter)
+
+3.0      Novembre 2026        Trackard : marketplace complète (React Native, Next.js)
+
+1.0      Décembre 2026        Pléchap : refonte Flutter, nouveau nom, architecture, charte graphique, planning,
+                              risques et recette
+1.1      Décembre 2026
+                              Charte orange, noir et blanc ; abonnements mensuels pour commerçants et livreurs
+                              (module Abonnements, chapitre 17)
+
+Comment lire ce document
+· Chapitres 1 à 6 : le pourquoi (vision, problèmes, objectifs, périmètre, acteurs, parcours).
+· Chapitres 7 et 8 : le quoi (exigences fonctionnelles et non fonctionnelles).
+· Chapitres 9 à 16 : le comment (Flutter, architecture, données, écrans, charte, statuts, sécurité, qualité).
+· Chapitres 17 à 21 : l'argent et le calendrier (abonnements, planning, risques, recette, évolutions).
+
+     CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                          2 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+Légende des priorités
+
+Prio     Signification
+
+      M  Indispensable : MVP de soutenance
+
+      S  Important
+
+      C  Souhaitable
+
+      W  Hors de cette version
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  3 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+                  SOMMAIRE
+
+       Sommaire
+
+Fiche du document . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+
+1. Présentation et vision . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+    1.1 Pléchap en bref . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+    1.2 Contexte . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+    1.3 Problématique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+    1.4 Vision et trois piliers . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+    1.5 Proposition de valeur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+    1.6 Pourquoi cette refonte en Flutter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+2. Analyse des problèmes et solutions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+    2.1 Commerçants . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+    2.2 Livreurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+    2.3 Clients et visiteurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+3. Objectifs et indicateurs de réussite . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+    3.1 Objectif général . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+    3.2 Objectifs spécifiques . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+4. Périmètre et priorisation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+    4.1 Méthode MoSCoW . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+    4.2 Livraison par jalons . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+    4.3 Contraintes et hypothèses . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14
+
+5. Acteurs et personas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+
+    5.1 Cas d'utilisation par acteur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+
+6. Parcours utilisateurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+
+    6.1 Ouverture d'une boutique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+    6.2 Achat et livraison . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+    6.3 Une journée de livreur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+    6.4 Commande manuelle reçue sur WhatsApp . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  4 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+7. Exigences fonctionnelles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+
+    7.1 Synthèse par module . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+
+8. Exigences non fonctionnelles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 32
+
+9. Choix technologiques : pourquoi Flutter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+
+    9.1 Arguments en faveur de Flutter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+    9.2 Limites assumées et parades . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 34
+    9.3 Pile technologique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 35
+    9.4 Organisation du dépôt (monorepo) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+    9.5 Architecture applicative : Clean Architecture par fonctionnalité . . . . . . . . . . . . . . . . . . . . . . . . . . . . 36
+
+10. Architecture technique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+
+    10.1 Vue d'ensemble . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 37
+    10.2 Choix du serveur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38
+    10.3 Conventions de l'API . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38
+    10.4 Suivi GPS en temps réel . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38
+    10.5 Attribution automatique des livreurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 38
+    10.6 Paiement et séquestre . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 39
+
+11. Modèle de données . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 40
+
+    11.1 Relations principales . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 40
+    11.2 Conventions . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 41
+
+12. Écrans et navigation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 42
+
+    12.1 App Pléchap · Client . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 42
+    12.2 App Pléchap · Espace commerçant . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 42
+    12.3 App Pléchap Livreur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 42
+    12.4 Pléchap Web · Administration . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 43
+    12.5 Pléchap Web · Vitrine publique . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 43
+    12.6 Navigation par application . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 43
+
+13. Charte graphique et expérience utilisateur . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 44
+
+    13.1 Palette de couleurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 44
+    13.2 Typographie . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 44
+    13.3 Composants du design system . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 45
+    13.4 Principes d'expérience . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 45
+
+14. Cycle de vie : statuts de la commande et de la livraison . . . . . . . . . . . . . . . . . . . . . . . 46
+
+    14.1 Statuts de la commande . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 46
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  5 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+    14.2 Statuts de la livraison . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 47
+
+15. Sécurité, vie privée et conformité . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+
+    15.1 Menaces et mesures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+    15.2 Vie privée et données personnelles . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+    15.3 Publication sur les boutiques d'applications . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 48
+
+16. Qualité, tests et déploiement . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+
+    16.1 Stratégie de tests . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+    16.2 Intégration et livraison continues . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+    16.3 Définition de « terminé » . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 49
+
+17. Modèle économique et abonnements . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 50
+
+    17.1 Principes directeurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 50
+    17.2 Offres pour les commerçants . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 50
+    17.3 Offres pour les livreurs . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 51
+    17.4 Simulation : combien coûte chaque offre . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 51
+    17.5 Règles de gestion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 52
+    17.6 Revenus indicatifs pendant le pilote . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 52
+
+18. Planification et organisation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 53
+
+    18.1 Calendrier prévisionnel sur 16 semaines . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 53
+    18.2 Ressources et coûts à prévoir . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 54
+
+19. Risques et parades . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 55
+
+20. Livrables et critères de recette . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 56
+
+    19.1 Livrables du projet . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 56
+    19.2 Scénarios de recette . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 56
+
+21. Évolutions futures . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 57
+
+Annexe A · Glossaire . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 58
+
+Annexe B · Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 58
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  6 / 59
+PLÉCHAP · Cahier des charges                                                         Version 1.1 · Décembre 2026
+
+01                    CHAPITRE
+
+                      Présentation et vision
+
+  1.1 Pléchap en bref
+
+Pléchap est une plateforme de commerce local pour le Togo. Elle réunit, dans un seul outil
+simple et économe en données mobiles, un site vitrine public, des boutiques en ligne pour les
+commerçants et un service de livraison avec suivi en temps réel, sécurisé par séquestre et
+preuves de remise.
+
+3                                 19                    182                             60
+
+piliers                       modules fonctionnels  exigences fonctionnelles         entités de données
+
+    3                          86                                     1                  4
+
+applications Flutter          écrans conçus                       base de code Dart  jalons de livraison
+
+  1.2 Contexte
+
+Le commerce en ligne et la vente par WhatsApp, Facebook, Instagram et TikTok progressent rapidement à
+Lomé et dans les grandes villes du Togo. Des milliers de petits commerçants vendent des vêtements, des
+cosmétiques, de la nourriture, des produits électroniques ou des fournitures, mais n'ont ni boutique en ligne
+structurée, ni catalogue consultable, ni moyen fiable de livrer et d'être payés.
+
+La livraison, assurée par des motards indépendants (zémidjans, coursiers), reste informelle : adresses
+introuvables, retards inexpliqués, argent encaissé mais non reversé, colis non réceptionnés et litiges sans
+preuve.
+
+  1.3 Problématique
+
+   Question centrale
+   Comment offrir aux commerçants, aux livreurs et aux clients un outil unique, simple et économe en données
+   mobiles, qui permette de vendre en ligne, de livrer avec un suivi en direct, de payer sans risque (mobile
+   money, paiement à la livraison) et de s'adapter aux réalités locales : adresses sans numéro de rue, réseau
+   instable, smartphones d'entrée de gamme, usage massif de WhatsApp ?
+
+  1.4 Vision et trois piliers
+
+Pléchap devient la place de marché de confiance de la vente locale. Elle repose sur trois piliers qui
+s'enchaînent : la vitrine attire les clients, la marketplace transforme la visite en commande, la livraison de
+confiance sécurise la remise et nourrit la réputation de chacun.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                          7 / 59
+PLÉCHAP · Cahier des charges                                                                                             Version 1.1 · Décembre 2026
+
+          1 · SITE VITRINE                                             2 · MARKETPLACE                                   3 · LIVRAISON DE CONFIANCE
+
+Faire connaître et attirer                                                  Vendre                            déclenche  Livrer et sécuriser
+                                                                     Espace commerçant
+                                                             attire   Catalogue et stock                                 Attribution · Suivi GPS
+                                                                     Panier et commande                                   Séquestre et caisse
+     Produits · Boutiques                                                                                                   Preuves et litiges
+     Livreurs disponibles
+
+          Suivi par code
+
+                                                                                         confiance et avis
+
+                                                                     Figure 1 · Les trois piliers de Pléchap
+
+Pilier                     Rôle                                      Contenu
+1. Site vitrine            Faire connaître et attirer
+                                                                     Site public : produits des commerçants, boutiques, livreurs
+2. Marketplace             Vendre                                    disponibles, suivi par code, inscription des commerçants et des
+3. Livraison de confiance  Livrer et sécuriser                       livreurs
+
+                                                                     Espace commerçant (boutique, articles, stock, commandes) et
+                                                                     parcours d'achat du client (panier, paiement)
+
+                                                                     Attribution du livreur, suivi GPS en temps réel, séquestre, caisse,
+                                                                     preuves, litiges
+
+1.5 Proposition de valeur
+
+Acteur                Ce que Pléchap lui apporte
+
+Commerçant            Une boutique en ligne prête en quelques minutes, un catalogue visible par tous, des commandes
+                      centralisées, des livreurs vérifiés, des paiements sécurisés.
+
+Livreur               Des courses régulières, des gains lisibles et retirables par mobile money, une application légère, de la
+                      sécurité et une réputation.
+
+Client                Des produits locaux faciles à trouver, un paiement sans risque, un suivi en direct, un recours en cas
+                      de problème.
+
+Visiteur              Un site rapide qui montre les produits, les boutiques et les livreurs disponibles sans créer de compte.
+
+Signature proposée
+« Pléchap : la vente locale, livrée en confiance. » (proposition de slogan, à valider avec le jury et les
+commerçants pilotes).
+
+  1.6 Pourquoi cette refonte en Flutter
+
+Le projet Trackard, documenté en version 3.0 (novembre 2026), prévoyait React Native et Next.js. Pléchap
+reprend l'ensemble de ce périmètre fonctionnel, l'enrichit et le réécrit autour d'un seul framework, Flutter, qui
+produit les applications Android, iPhone et web depuis une base de code Dart unique. Le chapitre 9 détaille ce
+choix, ses avantages et ses limites.
+
+Domaine                    Trackard v3.0                             Pléchap v1.1 (ce document)
+Applications mobiles       React Native
+                                                                     Flutter : deux applications (Pléchap, Pléchap Livreur) pour Android
+Web                        React avec Next.js                        et iPhone
+
+                                                                     Flutter Web (vitrine, espace commerçant, administration) et pages
+                                                                     publiques légères générées par le serveur
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                                                  8 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+Domaine               Trackard v3.0            Pléchap v1.1 (ce document)
+Code partagé          Web et mobile séparés
+                                               Monorepo Dart : paquets partagés (domaine, données, design
+Hors connexion        Mentionné par            system)
+                      fonctionnalité
+Modules fonctionnels                           Architecture dédiée : base locale Drift, file d'attente d'actions,
+Documentation         16                       synchronisation
+
+                      Exigences et diagrammes  19 (ajout du Support et des Fonctions transverses Flutter)
+
+                                               Exigences, architecture Flutter, charte graphique, sécurité, tests,
+                                               planning, risques et critères de recette
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  9 / 59
+PLÉCHAP · Cahier des charges                                                              Version 1.1 · Décembre 2026
+
+02             CHAPITRE
+
+               Analyse des problèmes et
+               solutions
+
+Cette analyse part du terrain : chaque problème observé chez un acteur correspond à une
+réponse précise dans Pléchap, traçable jusqu'aux exigences du chapitre 7.
+
+2.1 Commerçants
+
+Problème réel                            Conséquence                    Solution Pléchap
+
+Vente uniquement par messages privés,    Clients qui ne trouvent pas les Boutique en ligne avec articles, photos, prix et
+sans catalogue                           produits, réponses répétitives stock ; lien partageable sur WhatsApp
+
+Aucune visibilité en dehors de ses       Ventes limitées                Produits et boutiques affichés sur la vitrine et
+contacts                                                                dans l'application
+
+Appels constants « il est où mon         Perte de temps                 Lien de suivi envoyé automatiquement
+colis ? »
+
+Livreur injoignable ou qui garde l'argent Perte financière              Caisse livreur suivie, séquestre, reversement
+                                                                        tracé
+
+Commandes dispersées (WhatsApp,          Erreurs, oublis, ruptures non  Tableau de bord unique : commandes, stock,
+cahiers)                                 vues                           livraisons, finances
+
+Clients qui refusent ou ne répondent     Frais perdus                   Confirmation préalable, score de fiabilité,
+pas                                                                     acompte pour les clients à risque
+
+ 2.2 Livreurs                            Conséquence                    Solution Pléchap
+                                         Temps et carburant perdus
+Problème réel                            Démotivation                   Repères, code de lieu, position partagée, note
+Adresse imprécise (« derrière le         Moins de livraisons par jour   vocale, appel masqué
+marché, la maison bleue »)               Danger
+Revenus irréguliers et peu lisibles      Application abandonnée         Gains en temps réel, historique, retrait par
+                                         Perte de revenus               mobile money
+Courses dispersées
+                                                                        Regroupement de colis proches, ordre de
+Risques de sécurité                                                     passage suggéré
+
+Forfait data limité, téléphone d'entrée                                 Bouton SOS, partage du trajet, limitation des
+de gamme                                                                courses de nuit
+Accusations injustes
+                                                                        Mode économie, application légère,
+                                                                        fonctionnement hors connexion
+
+                                                                        Photos au retrait et à la remise, historique
+                                                                        horodaté
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                     10 / 59
+PLÉCHAP · Cahier des charges                                                                         Version 1.1 · Décembre 2026
+
+2.3 Clients et visiteurs                                          Solution Pléchap
+                                                                  Boutiques vérifiées, avis, badge « boutique
+Problème réel                             Conséquence             fiable »
+                                                                  Séquestre libéré uniquement après remise
+Difficile de trouver un vendeur de        Achat abandonné         confirmée
+confiance                                                         Carte en direct, heure estimée, alerte « le
+                                                                  livreur arrive »
+Peur de payer d'avance et de ne rien      Achat abandonné         Identité du livreur (photo, nom, plaque) et code
+recevoir                                                          de remise
+                                                                  Site léger, suivi par SMS et page web
+Aucune visibilité sur l'arrivée du colis  Stress                  ultra-légère sans compte
+                                                                  Signalement avec photo, médiation,
+Peur de donner l'argent au mauvais        Arnaque possible        remboursement encadré
+livreur                                   Exclusion
+                                          Frustration
+Pas de smartphone récent ou peu de
+données
+
+Aucun recours en cas de problème
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  11 / 59
+PLÉCHAP · Cahier des charges                                                         Version 1.1 · Décembre 2026
+
+03  CHAPITRE
+
+    Objectifs et indicateurs de
+    réussite
+
+3.1 Objectif général
+
+Objectif général
+Faire de la vente locale un service transparent, sécurisé et rentable pour toutes les parties, de la vitrine
+produit jusqu'à la remise du colis.
+
+  3.2 Objectifs spécifiques
+
+Les cibles sont proposées pour une phase pilote de trois mois à Lomé et seront confirmées avec les premiers
+commerçants.
+
+Objectif                      Indicateur                                             Cible
+Rendre les commerçants        Boutiques actives et articles publiés                  30 boutiques et 500 articles
+visibles
+Simplifier l'ouverture d'une  Temps pour créer la boutique et publier le premier     Moins de 15 minutes
+boutique                      article
+Accélérer la publication      Temps pour publier un article avec photo               Moins de 2 minutes
+Convertir les visiteurs       Visiteurs qui passent commande                         2 % ou plus
+Réduire les appels de suivi   Appels de suivi par livraison                          Réduction d'au moins 70 %
+Réussir la livraison          Livraisons réussies au premier passage                 90 % ou plus
+Sécuriser les encaissements   Écart de caisse non expliqué                           Moins de 1 % du montant
+                                                                                     encaissé
+Accélérer l'attribution       Délai entre commande confirmée et acceptation par un   Moins de 5 minutes en
+                              livreur                                                journée
+Satisfaire les clients        Note moyenne                                           4,3 sur 5 ou plus
+Fonctionner partout           Page de suivi et pages de partage sur 3G               Moins de 4 s (suivi) et moins
+                                                                                     de 3 s (partage)
+Rester fluide sur téléphone   Démarrage à froid de l'application sur Android avec 2  Moins de 3 s
+modeste                       Go de mémoire
+Rester stable                 Sessions sans plantage (Crashlytics)                   99 % ou plus
+Rentabiliser le service       Boutiques actives sur une offre payante à la fin du    30 % ou plus
+                              pilote
+Fidéliser les livreurs        Livreurs actifs avec un abonnement payant              60 % ou plus
+Garder les abonnés            Résiliations mensuelles                                Moins de 10 %
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                              12 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+Précision liée à Flutter
+Une application Flutter web charge son moteur de rendu avant d'afficher la première page : une cible de
+moins de 3 secondes sur 3G n'est donc pas réaliste pour la vitrine Flutter. Les pages qui doivent être
+instantanées (suivi, aperçu de partage) sont servies en HTML léger par le serveur. La vitrine Flutter vise moins
+de 6 secondes au premier chargement, puis moins de 2 secondes grâce au cache.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  13 / 59
+PLÉCHAP · Cahier des charges                                                       Version 1.1 · Décembre 2026
+
+       04                CHAPITRE
+
+                         Périmètre et priorisation
+
+  4.1 Méthode MoSCoW
+
+La priorité de chaque exigence suit la méthode MoSCoW : M = indispensable (MVP de soutenance), S =
+important, C = souhaitable, W = hors de cette version.
+
+Priorité  Fonctionnalités
+     M
+          Site vitrine (accueil, catalogue, boutiques, livreurs disponibles, suivi par code) ; comptes et rôles ; espace
+     S    commerçant (boutique, articles, stock) ; panier et commande ; création et attribution de livraison ; application
+     C    livreur avec GPS ; suivi en direct ; statuts ; code de remise ; notifications push et SMS ; tableau de bord de base ;
+     W    fonctions transverses Flutter (hors connexion, permissions, liens profonds).
+
+          Paiement mobile money et séquestre ; abonnements mensuels commerçants et livreurs ; paiement à la livraison
+          avec caisse livreur ; preuves photo ; réattribution automatique ; reprogrammation ; évaluations et avis ;
+          rapports financiers ; vérification des boutiques ; support client.
+
+          Réseau de livreurs partenaires avec attribution avancée ; multi-colis ; notes vocales ; chat et appel masqué ;
+          score de fiabilité client ; bouton SOS ; codes promo et codes de lancement ; favoris ; import Excel des articles ;
+          prélèvement de l'abonnement sur les gains ; configuration à distance.
+
+          Livraison inter-villes ; drones ; assurance automatisée ; comptabilité des salaires ; paiement par carte bancaire ;
+          multi-devises.
+
+4.2 Livraison par jalons
+
+Jalon                    Contenu                                                   Résultat visible
+
+A. Vitrine et boutiques  Site public, comptes, ouverture de boutique, publication  Un site en ligne avec de vrais
+                         d'articles, annuaire des livreurs                         produits, boutiques et livreurs
+
+B. Marketplace           Panier, commande, confirmation par le commerçant,         Un client peut commander auprès
+                         gestion du stock                                          d'une boutique
+
+C. Livraison et          Attribution, application livreur, suivi en direct,        Une commande est livrée et suivie
+applications             applications Flutter Android et iPhone                    en direct
+
+D. Argent et pilotage    Mobile money, séquestre, caisse, reversements, litiges,   Le cycle complet est sécurisé et
+                         rapports, administration                                  piloté
+
+  4.3 Contraintes et hypothèses
+
+Contraintes
+· Projet réalisé par un seul développeur dans le délai de la formation : la priorisation MoSCoW est la règle de
+
+    décision.
+· Budget limité : privilégier les services gratuits ou à l'usage (Firebase, OpenStreetMap, hébergement sur
+
+    serveur virtuel).
+· Réseau mobile instable et forfaits de données limités : l'application doit rester utile hors connexion et légère.
+· Test sur iPhone : la compilation iOS exige un ordinateur Apple et un compte développeur Apple ; à défaut, la
+
+    démonstration iOS passe par un simulateur.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                   14 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+Hypothèses
+· Un agrégateur de paiement compatible T-Money et Flooz est accessible en environnement de test (sandbox)
+
+    pendant le projet.
+· Cinq commerçants et dix livreurs acceptent de participer au pilote.
+· Le jury évalue le cycle complet commande, livraison, remise, même si le paiement réel est simulé.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  15 / 59
+PLÉCHAP · Cahier des charges                                                              Version 1.1 · Décembre 2026
+
+        05              CHAPITRE
+
+                        Acteurs et personas
+
+Les personas sont des exemples fictifs destinés à guider la conception et les tests d'ergonomie.
+
+Acteur                  Profil type                                     Besoin principal
+Visiteur
+                        Personne qui découvre le site sans compte       Voir les produits, les boutiques et les livreurs
+Client                                                                  disponibles, suivre un colis
+
+Client sans smartphone  Afi, 24 ans, étudiante, paie par mobile money   Trouver un produit, commander sans se faire
+                                                                        arnaquer, savoir quand le colis arrive
+Commerçant
+                        Mme Amétépé, 55 ans, reçoit un colis envoyé     Être prévenue par SMS ou appel et
+Employé de boutique     par sa fille                                    réceptionner simplement
+
+Livreur                 Kossi, 32 ans, vend des vêtements sur WhatsApp  Avoir une boutique en ligne, vendre plus,
+                        et Facebook, 15 à 30 commandes par semaine      livrer vite et ne pas perdre d'argent
+Gestionnaire de point
+relais                  Collaborateur d'un commerçant                   Préparer les commandes avec des droits
+Administrateur                                                          limités
+
+                        Yao, 27 ans, coursier à moto, Android d'entrée  Plus de courses, gains clairs, sécurité
+                        de gamme, data limitée
+
+                        Boutique ou kiosque de quartier (évolution)     Stocker et remettre les colis non livrés
+
+                        Gestionnaire de Pléchap                         Valider boutiques et livreurs, régler les
+                                                                        litiges, suivre les finances
+
+   5.1 Cas d'utilisation par acteur
+
+Acteur    Site vitrine / Achat                     Espace commerçant                 Livraison et administration
+                                                                                     --
+Visiteur  Consulter produits et boutiques ; voir --
+          les livreurs disponibles ; suivre un                                       --
+          colis par code ; s'inscrire
+                                                                                     --
+Client    Remplir un panier ; commander et         --
+                                                                                     Se mettre en ligne ; accepter
+          payer ; suivre sa livraison en direct ;                                    une course ; retirer et livrer
+                                                                                     avec preuves ; gérer sa caisse
+          noter, signaler un problème                                                et ses gains
+                                                                                     Valider boutiques et livreurs ;
+Commerçant --                                      Créer sa boutique ; publier et    arbitrer les litiges ;
+                                                   gérer ses articles ; gérer        paramétrer zones, tarifs et
+                                                   commandes et stock ; choisir ou   commissions
+                                                   affecter un livreur ; suivre ses
+                                                   finances
+
+Livreur   --                                       --
+
+Administrateu --                                   --
+
+r
+
+   CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                16 / 59
+PLÉCHAP · Cahier des charges                                                                       Version 1.1 · Décembre 2026
+
+   06                 CHAPITRE
+
+                      Parcours utilisateurs
+
+6.1 Ouverture d'une boutique
+
+Étape Acteur                  Action                                                               Écran Flutter
+                                                                                                   Connexion par OTP
+1  Commerçant                 S'inscrit avec son numéro de téléphone (code OTP par SMS) et         Création de la boutique
+                              choisit le rôle commerçant                                           Validation des boutiques
+                                                                                                   Édition d'un article
+2  Commerçant                 Crée sa boutique : nom, logo, bannière, description, catégorie,      Partage
+                              adresse de retrait, horaires, moyens de paiement
+
+3  Administrateur Vérifie la boutique (identité, activité) : elle passe de « en
+
+                              attente » à « active »
+
+4  Commerçant                 Publie ses premiers articles (photos, prix, stock, variantes) ; ils
+                              apparaissent aussitôt sur la vitrine
+
+5  Commerçant                 Partage le lien et le QR code de sa boutique sur WhatsApp,
+                              Facebook et Instagram
+
+6.2 Achat et livraison
+
+Étape Acteur                          Action
+
+1  Client / visiteur                  Trouve un article sur la vitrine ou dans l'application et l'ajoute au panier
+
+2  Client                             Valide la commande : adresse (repère, position partagée ou code de lieu), créneau,
+                                      mode de paiement
+
+3  Commerçant                         Confirme la commande et prépare le colis
+
+4  Système                            Conserve le paiement mobile money en séquestre ; en paiement à la livraison, le
+                                      livreur encaissera le montant
+
+5  Système / livreur                  Propose la course aux livreurs proches ; l'un d'eux accepte
+
+6  Livreur                            Retire le colis (photo, scan du QR code) ; le client le suit en direct
+
+7  Client / livreur                   À la remise, le client donne son code ; le livreur valide avec photo ; le paiement est
+                                      libéré
+
+8  Tous                               Le livreur voit ses gains, le commerçant ses fonds à reverser, le client note la boutique
+                                      et le livreur
+
+Diagramme de séquence : de la commande à la remise
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                       17 / 59
+PLÉCHAP · Cahier des charges                                                                                                        Version 1.1 · Décembre 2026
+
+       Client   App Pléchap                          API Pléchap        Commerçant                                  Mobile money    Livreur
+
+         1. Valide panier et adresse
+                                                   2. Crée la commande
+
+                                                                        3. Notifie la commande
+                                                                        4. Confirme et prépare
+
+                                                                                             5. Initie le paiement
+                                                                                        6. Webhook : paiement reçu
+
+                              Fonds bloqués en séquestre
+
+                                                                                                     7. Propose la course (60 s)
+
+                                                                                                     8. Accepte la course
+
+                9. Lien de suivi + identité livreur
+
+                                                                                                     10. Retrait : photo + scan QR
+
+                                                                                                     11. Positions GPS en continu
+
+                12. Position et ETA en direct
+
+                                                                        13. Donne le code de remise
+
+                                                                                                     14. Valide la remise + photo
+
+                                                     Séquestre libéré
+                                                             15. Fonds crédités - commission
+                                                                                                              16. Gains crédités
+
+Figure 2 · Séquence complète d'une commande payée par mobile money (traits verts pointillés : réponses et notifications)
+
+6.3 Une journée de livreur
+
+Moment          Situation                                               Réponse de l'application
+
+Départ          Yao ouvre l'application et passe « en                   Vérification des autorisations, état de la batterie, solde de
+                ligne »                                                 caisse sous le plafond
+
+Offre           Une course est proposée à 1,2 km                        Notification sonore, gain et distance affichés, compte à
+                                                                        rebours de 60 secondes
+Retrait         Il arrive chez la commerçante
+                                                                        Scan du QR code du colis, photo de l'état du colis, passage
+Zone sans réseau Le réseau coupe en chemin                              automatique en « en route »
+
+Remise          Le client est devant le portail                         Les changements de statut sont stockés localement puis
+                                                                        rejoués dans l'ordre au retour du réseau
+Fin de journée  Yao a encaissé des espèces
+                                                                        Saisie du code à 4 chiffres, photo, vérification de la distance
+                                                                        (moins de 150 m)
+
+                                                                        Solde de caisse, reversement par mobile money avec preuve,
+                                                                        gains du jour
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                                             18 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+  6.4 Commande manuelle reçue sur WhatsApp
+
+Beaucoup de ventes naissent encore dans une conversation. Le commerçant ouvre « Commande manuelle »,
+saisit le nom du client, son numéro, l'article et l'adresse (ou colle le lien de localisation WhatsApp), puis
+choisit le moyen de paiement, y compris « déjà payé hors plateforme ». Pléchap crée la commande et la
+livraison, envoie le lien de suivi au client par SMS et lance l'attribution du livreur. Ce parcours est la porte
+d'entrée des commerçants qui n'ont pas encore publié leur catalogue.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  19 / 59
+PLÉCHAP · Cahier des charges                                                             Version 1.1 · Décembre 2026
+
+      07      CHAPITRE
+
+              Exigences fonctionnelles
+
+Les exigences sont regroupées en 19 modules, soit 182 exigences. Chaque référence suit le
+modèle RF-MODULE-NN et porte une priorité MoSCoW (chapitre 4).
+
+7.1 Synthèse par module
+
+Code  Module                                                           Total    M        S        C
+                                                                            13       11        1        1
+VIT   Site vitrine public                                                   11        7       4        0
+                                                                            9        4         2        3
+CPT   Comptes, rôles et vérification                                        10        5        3        2
+                                                                            11       8         2        1
+BOU   Espace commerçant et boutique en ligne                                9         5        3        1
+                                                                            9        4        4         1
+ART   Catalogue et articles                                                 12       6         5        1
+                                                                            9         7        2       0
+CMD   Panier et commande                                                    11       0        10        1
+                                                                            14       0        11        3
+ADR   Adresses et localisation adaptées au contexte local                   9         1        5        3
+                                                                            9         3       4         2
+LIV   Livraison et attribution                                              8        0         7        1
+                                                                             5       0        4         1
+LVR   Application livreur                                                    5        1        3        1
+                                                                            9         5        3        1
+SUI   Suivi en temps réel                                                   6        0         5        1
+                                                                            13       10        2        1
+PAI   Paiements, caisse et reversements                                    182       77       80       25
+
+ABO   Abonnements mensuels
+
+CNF   Preuves et confiance
+
+COM   Communication et notifications
+
+INC   Incidents, retours et litiges
+
+EVA   Évaluations et réputation
+
+RAP   Tableaux de bord et rapports
+
+ADM   Administration et paramétrage
+
+SUP   Support et aide
+
+MOB   Fonctions transverses Flutter (mobile et web)
+
+      Total
+
+Lecture du tableau
+Les exigences M forment le MVP de soutenance : vitrine, boutique, commande, livraison suivie en direct et
+fonctions transverses Flutter. Les exigences S (paiement, séquestre, preuves, litiges) complètent le cycle de
+confiance ; les exigences C sont des évolutions de confort.
+
+     CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                             20 / 59
+PLÉCHAP · Cahier des charges                                                            Version 1.1 · Décembre 2026
+
+Module 1 · Site vitrine public (VIT)
+
+Réf.       Exigence                                                                                                Prio
+
+RF-VIT-01  Page d'accueil : bannière, catégories, produits à la une, nouvelles boutiques, livreurs                 M
+
+           disponibles, champ de suivi par code.
+
+RF-VIT-02  Catalogue public paginé (défilement progressif) des articles de toutes les boutiques actives :          M
+
+           photo, prix en FCFA, boutique, quartier.
+
+RF-VIT-03  Recherche par mot-clé et filtres (catégorie, fourchette de prix, boutique, quartier, disponibilité) ; M
+           tri par nouveauté, prix ou popularité.
+
+RF-VIT-04  Fiche article : galerie de photos, description, variantes, stock, boutique, avis, articles similaires,  M
+
+           boutons « Ajouter au panier » et « Commander par WhatsApp ».
+
+RF-VIT-05  Annuaire des boutiques et fiche boutique (logo, bannière, horaires, adresse, note, badge,               M
+
+           articles) avec une adresse propre du type /boutique/nom-de-la-boutique.
+
+RF-VIT-06  Livreurs disponibles : liste des livreurs en ligne (prénom, photo, véhicule, quartier de travail,       M
+
+           note, nombre de courses), mise à jour en quasi temps réel.
+
+RF-VIT-07  Le téléphone et la position exacte d'un livreur ne sont jamais publics ; son affichage sur le site      M
+
+           est soumis à son consentement.
+
+RF-VIT-08  Suivi par code : saisie du numéro de suivi puis accès à la page de suivi sans compte.                   M
+
+RF-VIT-09  Pages d'information : à propos, fonctionnement, grille des tarifs de livraison, FAQ, contact,           M
+
+           conditions d'utilisation, confidentialité.
+
+RF-VIT-10  Pages « Devenir commerçant » et « Devenir livreur » avec formulaire d'inscription.                      M
+
+RF-VIT-11  Pages de partage légères générées par le serveur (balises Open Graph, données structurées               S
+
+           produit, plan du site) : aperçu WhatsApp/Facebook et référencement naturel.
+
+RF-VIT-12  Performance web : images WebP redimensionnées, chargement différé, composants Flutter                   M
+
+           différés (deferred), mode économie de données.
+
+RF-VIT-13  Installation du site comme application web progressive (PWA).                                           C
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                             21 / 59
+PLÉCHAP · Cahier des charges                                                                Version 1.1 · Décembre 2026
+
+Module 2 · Comptes, rôles et vérification (CPT)
+
+Réf.       Exigence                                                                                             Prio
+
+RF-CPT-01  Inscription et connexion par numéro de téléphone avec code OTP reçu par SMS ; e-mail                 M
+
+           facultatif.
+
+RF-CPT-02  Rôles : client, commerçant, employé de boutique, livreur, gestionnaire de point relais,              M
+
+           administrateur ; un même utilisateur peut être client et commerçant (bascule de rôle dans
+
+           l'application).
+
+RF-CPT-03  Commande en tant qu'invité : vérification du téléphone par OTP, compte créé et rattaché au           M
+
+           numéro.
+
+RF-CPT-04  Dossier livreur : pièce d'identité, photo du visage, permis ou justificatif de moto, plaque,         M
+
+           téléphone ; activation après validation par l'administrateur.
+
+RF-CPT-05  Dossier commerçant : identité et justificatif d'activité facultatif ; la boutique est publiée après  S
+
+           validation.
+
+RF-CPT-06  Employés de boutique avec droits limités (publier des articles, préparer les commandes, sans         S
+
+           accès aux finances).
+
+RF-CPT-07  Profil, liste des appareils connectés, déconnexion à distance, suppression du compte.                M
+
+RF-CPT-08  Recueil et historique des consentements : géolocalisation, pièces d'identité, photos, affichage      M
+
+           public du livreur.
+
+RF-CPT-09  Sessions sécurisées : jeton d'accès de courte durée, jeton de renouvellement rotatif, stockage       M
+
+           chiffré sur l'appareil (Keychain / Keystore).
+
+RF-CPT-10  Code PIN et biométrie (empreinte, visage) pour déverrouiller l'application et valider les            S
+
+           opérations sensibles (retrait d'argent, reversement).
+
+RF-CPT-11  Changement de numéro de téléphone avec nouvelle vérification OTP ; récupération de compte.           S
+
+Module 3 · Espace commerçant et boutique en ligne (BOU)
+
+Réf.       Exigence                                                                                             Prio
+
+RF-BOU-01  Création de la boutique : nom, identifiant d'adresse unique, logo, bannière, description,            M
+
+           catégorie, téléphone, WhatsApp, adresse de retrait avec position, horaires.
+
+RF-BOU-02  États de la boutique : en attente, active, suspendue, fermée temporairement (mode vacances).         M
+
+RF-BOU-03  Tableau de bord : commandes du jour, chiffre d'affaires, articles en rupture, fonds en attente de    M
+
+           reversement, avis récents.
+
+RF-BOU-04  Paramètres : moyens de paiement acceptés, frais de livraison payés par le commerçant, le client      S
+
+           ou partagés, seuil de livraison offerte, politique de retour, zones desservies.
+
+RF-BOU-05  Partage : lien et QR code de la boutique et de chaque article, message WhatsApp préformaté           M
+
+           (partage natif Flutter).
+
+RF-BOU-06  Personnalisation : thème de couleurs, message d'accueil, liens vers les réseaux sociaux.             C
+
+RF-BOU-07  Plusieurs boutiques pour un même commerçant.                                                         C
+
+RF-BOU-08  Statistiques : visites, articles les plus vus, taux de conversion.                                   C
+
+RF-BOU-09  Invitation de livreurs privés du commerçant par lien ou numéro de téléphone.                         S
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                          22 / 59
+PLÉCHAP · Cahier des charges                                                                      Version 1.1 · Décembre 2026
+
+Module 4 · Catalogue et articles (ART)
+
+Réf.       Exigence                                                                                                  Prio
+
+RF-ART-01  Création d'un article : titre, description, catégorie, prix, photos (jusqu'à 8), taille du colis (petit,  M
+
+           moyen, volumineux, fragile), état (neuf ou occasion).
+
+RF-ART-02  Variantes (taille, couleur, pointure) avec prix, stock et photo propres.                                  S
+
+RF-ART-03  Stock par article ou variante : alerte de seuil bas, décrémentation à la confirmation, remise en          M
+
+           stock à l'annulation, état « épuisé » à zéro.
+
+RF-ART-04  États d'un article : brouillon, publié, masqué, épuisé, archivé.                                          M
+
+RF-ART-05  Publication rapide depuis le mobile : photo prise à la caméra, compressée sur l'appareil avant            M
+
+           envoi, brouillon conservé hors connexion.
+
+RF-ART-06  Catégories et sous-catégories gérées par l'administrateur ; étiquettes libres.                            M
+
+RF-ART-07  Signalement d'un article, retrait par l'administrateur, liste des produits interdits.                     S
+
+RF-ART-08  Prix promotionnel avec dates de début et de fin ; codes promo.                                            C
+
+RF-ART-09  Duplication d'un article, modification en lot des prix et du stock, import Excel ou CSV.                  C
+
+RF-ART-10  Historique des mouvements de stock (entrées, ventes, corrections).                                        S
+
+Module 5 · Panier et commande (CMD)
+
+Réf.       Exigence                                                                                                  Prio
+
+RF-CMD-01  Panier persistant (compte ou invité) avec vérification du stock à chaque modification.                    M
+
+RF-CMD-02  Un panier contenant des articles de plusieurs boutiques est scindé en une commande par                    M
+
+           boutique, chacune avec sa livraison et ses frais.
+
+RF-CMD-03  Tunnel de commande en quatre étapes : adresse, créneau, paiement, confirmation.                           M
+
+RF-CMD-04  Calcul instantané des frais de livraison selon la grille de zones avant validation.                       M
+
+RF-CMD-05  Trois options de paiement : mobile money payé d'avance, paiement à la livraison, déjà payé hors M
+           plateforme (commandes saisies à la main).
+
+RF-CMD-06  Confirmation de la commande par le commerçant dans un délai fixé ; sans réponse, annulation               M
+
+           automatique et remboursement.
+
+RF-CMD-07  Modification ou annulation tant que le colis n'est pas récupéré, avec frais éventuels selon le            M
+
+           statut.
+
+RF-CMD-08  Commande manuelle par le commerçant pour une vente reçue sur WhatsApp : saisie rapide,                    M
+
+           création en série, duplication.
+
+RF-CMD-09  Bouton « Commander par WhatsApp » qui envoie à la boutique le récapitulatif du panier.                    S
+
+RF-CMD-10  Historique des commandes, suivi de leur statut, rachat en un clic, reçu au format PDF.                    S
+
+RF-CMD-11  Favoris et liste d'envies ; application d'un code promo au panier.                                        C
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                               23 / 59
+PLÉCHAP · Cahier des charges                                                               Version 1.1 · Décembre 2026
+
+Module 6 · Adresses et localisation adaptées au contexte local (ADR)
+
+Réf.       Exigence                                                                                           Prio
+
+RF-ADR-01  Adresse en trois niveaux : ville et quartier (liste prédéfinie pour Lomé et environs), repère      M
+
+           principal (« face à la pharmacie X »), précisions (couleur du portail, étage).
+
+RF-ADR-02  Pointage sur la carte avec repères de lieux connus (marchés, écoles, stations, églises).           M
+
+RF-ADR-03  Position exacte par lien de localisation WhatsApp collé dans Pléchap, bouton « partager ma         M
+
+           position » ou page web de confirmation d'adresse.
+
+RF-ADR-04  Détection d'adresse incomplète : confirmation de position exigée avant l'attribution.              M
+
+RF-ADR-05  Zone et distance calculées automatiquement pour la tarification.                                   M
+
+RF-ADR-06  Code de lieu court et lisible (type Plus Code), réutilisable.                                      S
+
+RF-ADR-07  Carnet d'adresses du client (domicile, bureau, autre) : une position validée sert pour toutes les  S
+
+           livraisons suivantes.
+
+RF-ADR-08  Suggestions de repères à la saisie (autocomplétion locale, utilisable hors connexion pour les      S
+
+           quartiers).
+
+RF-ADR-09  Note vocale d'indications et photo de la façade, facultatives.                                     C
+
+Module 7 · Livraison et attribution (LIV)
+
+Réf.       Exigence                                                                                           Prio
+
+RF-LIV-01  Une livraison est créée automatiquement à la confirmation d'une commande ; elle peut aussi         M
+
+           être créée à la main (livraison simple sans article de boutique).
+
+RF-LIV-02  Étiquette de colis imprimable ou affichable avec QR code, numéro de suivi, nom du client et        M
+
+           zone.
+
+RF-LIV-03  Choix du créneau (matin, après-midi, soir, heure précise) et de l'urgence (standard, express).     S
+
+RF-LIV-04  Trois modes d'attribution : manuelle (le commerçant choisit), livreurs privés du commerçant,       M
+
+           automatique via le réseau partenaire.
+
+RF-LIV-05  Attribution automatique : la course est proposée aux livreurs disponibles les plus proches,        S
+
+           classés par distance, note, taux d'acceptation et charge ; premier à accepter, délai de 60
+
+           secondes, puis livreur suivant et élargissement du rayon.
+
+RF-LIV-06  Réattribution automatique si le livreur annule, ne se déplace pas ou devient injoignable.          S
+
+RF-LIV-07  Disponibilité du livreur : en ligne, hors ligne, en pause ; zones de travail préférées.            M
+
+RF-LIV-08  Regroupement de courses proches avec ordre de passage optimisé.                                    C
+
+RF-LIV-09  Carte en direct de tous les livreurs actifs d'un commerçant.                                       S
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                        24 / 59
+PLÉCHAP · Cahier des charges                                                                 Version 1.1 · Décembre 2026
+
+Module 8 · Application livreur (LVR)
+
+Réf.       Exigence                                                                                            Prio
+
+RF-LVR-01  Accueil avec bouton « en ligne » et liste des missions proposées (distance, gain, zone) ; offre     M
+
+           sonore et vibrante avec compte à rebours.
+
+RF-LVR-02  Détail de mission : adresses de retrait et de livraison, repères, note vocale, photo de façade,     M
+
+           montant à encaisser, consignes.
+
+RF-LVR-03  Navigation intégrée ou ouverture de l'application de cartes préférée du livreur.                    M
+
+RF-LVR-04  Boutons de changement de statut larges, utilisables d'une main (retrait, en route, arrivé, livré).  M
+
+RF-LVR-05  Localisation en arrière-plan avec notification permanente pendant une mission, sur Android          M
+
+           (service de premier plan) comme sur iPhone.
+
+RF-LVR-06  Mode économie : fréquence GPS adaptative, cartes allégées, compression des données, alerte de M
+           batterie faible.
+
+RF-LVR-07  Fonctionnement hors connexion : actions enregistrées localement puis synchronisées au retour        S
+
+           du réseau.
+
+RF-LVR-08  Portefeuille : gains du jour, de la semaine et du mois, commissions, primes, historique ;           S
+
+           demande de retrait vers le mobile money.
+
+RF-LVR-09  Caisse : espèces détenues et montant à reverser au commerçant ou à Pléchap.                         S
+
+RF-LVR-10  Signalement d'incident avec photo (client absent, adresse introuvable, colis endommagé, refus,      S
+
+           accident).
+
+RF-LVR-11  Bouton SOS (alerte et position envoyées à l'administrateur et à un contact d'urgence) et partage    C
+
+           de trajet avec un proche.
+
+RF-LVR-12  Parcours d'accueil : tutoriel court et vérification guidée des autorisations (localisation,         S
+
+           notifications, économie de batterie).
+
+Module 9 · Suivi en temps réel (SUI)
+
+Réf.       Exigence                                                                                            Prio
+
+RF-SUI-01  Carte avec position du livreur, point de départ, destination et tracé du trajet.                    M
+
+RF-SUI-02  Mise à jour de la position toutes les 5 à 10 secondes (adaptative), sans rechargement de l'écran.   M
+
+RF-SUI-03  Heure estimée d'arrivée (ETA) et distance restante recalculées en continu.                          M
+
+RF-SUI-04  Chronologie des statuts avec date et heure de chaque étape.                                         M
+
+RF-SUI-05  Indication claire quand la position est ancienne (« dernière position il y a 2 minutes »).          M
+
+RF-SUI-06  Page de suivi ultra-légère (moins de 150 Ko) servie par le serveur, avec version texte seule        M
+
+           (statut, ETA) si la carte ne charge pas.
+
+RF-SUI-07  Identité du livreur : prénom, photo, type de moto, plaque, note moyenne.                            M
+
+RF-SUI-08  Suivi par SMS pour les clients sans smartphone : un message à chaque étape avec un lien court.      S
+
+RF-SUI-09  Carte du commerçant avec tous les colis en cours et leur état.                                      S
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                         25 / 59
+PLÉCHAP · Cahier des charges                                                          Version 1.1 · Décembre 2026
+
+Module 10 · Paiements, caisse et reversements (PAI)
+
+Réf.       Exigence                                                                                          Prio
+
+RF-PAI-01  Paiement mobile money (T-Money de Togocom, Flooz de Moov Africa) via un agrégateur de             S
+
+           paiement ou les API des opérateurs ; confirmation par rappel automatique (webhook).
+
+RF-PAI-02  Séquestre : l'argent payé d'avance est bloqué par Pléchap et libéré au commerçant après la        S
+
+           remise confirmée ou après un délai de contestation.
+
+RF-PAI-03  Frais de livraison payables par le commerçant, par le client ou partagés.                         S
+
+RF-PAI-04  Paiement à la livraison : le livreur indique le montant et le moyen encaissés ; un écart avec le  S
+
+           montant attendu déclenche une alerte.
+
+RF-PAI-05  Caisse du livreur : solde des espèces et plafond autorisé, au-delà duquel le reversement est      S
+
+           obligatoire avant toute nouvelle course.
+
+RF-PAI-06  Reversement des espèces par dépôt mobile money vers Pléchap ou le commerçant, avec preuve         S
+
+           de transaction.
+
+RF-PAI-07  Reversement des fonds aux commerçants selon la périodicité choisie (instantané, quotidien,        S
+
+           hebdomadaire), après déduction de la commission.
+
+RF-PAI-08  Remboursement du client en cas d'échec imputable au commerçant ou au livreur.                     S
+
+RF-PAI-09  Relevé financier téléchargeable (PDF et CSV) et rapprochement quotidien des encaissements.        S
+
+RF-PAI-10  Journal comptable inaltérable de toutes les opérations (qui, quoi, quand, combien) ; traitement   S
+
+           idempotent des webhooks.
+
+RF-PAI-11  Acompte exigé pour les clients à risque ; avoir de remboursement utilisable sur une prochaine     C
+
+           commande.
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                       26 / 59
+PLÉCHAP · Cahier des charges                                                        Version 1.1 · Décembre 2026
+
+Module 11 · Abonnements mensuels (ABO)
+
+Réf.       Exigence                                                                                          Prio
+
+RF-ABO-01  Offres d'abonnement mensuelles distinctes pour les commerçants (Découverte, Essentiel, Pro) et S
+           pour les livreurs (Standard, Pass, Pro) ; prix, avantages et commission de chaque offre
+           paramétrables par l'administrateur.
+
+RF-ABO-02  Offre gratuite permanente pour les commerçants et accès sans abonnement pour les livreurs,        S
+
+           avec une commission plus élevée.
+
+RF-ABO-03  Essai gratuit de 30 jours à la première inscription.                                              S
+
+RF-ABO-04  Souscription et renouvellement par mobile money (T-Money, Flooz) depuis l'application, avec       S
+
+           rappels avant l'échéance (5 jours et 1 jour).
+
+RF-ABO-05  Abonnement sans engagement : changement d'offre ou résiliation à tout moment ; une hausse         S
+
+           de niveau est immédiate, une baisse ou une résiliation prend effet à la fin de la période payée.
+
+RF-ABO-06  Délai de grâce de 7 jours après une échéance impayée, puis retour à l'offre gratuite              S
+
+           (commerçant) ou suspension des nouvelles offres de course (livreur) ; aucune donnée n'est
+
+           supprimée.
+
+RF-ABO-07  Un livreur dont l'abonnement est impayé termine ses missions en cours et peut retirer ses gains. S
+
+RF-ABO-08  Application automatique de la commission liée à l'offre à la clôture de chaque commande ou        S
+
+           livraison.
+
+RF-ABO-09  Limites par offre (nombre d'articles, d'employés, de boutiques, statistiques) contrôlées côté     S
+
+           serveur ; au-delà du plafond, les articles excédentaires sont masqués, jamais supprimés.
+
+RF-ABO-10  Factures et reçus d'abonnement au format PDF, historique des paiements.                           S
+
+RF-ABO-11  Simulateur d'économie dans l'application : coût mensuel estimé selon l'offre, d'après l'activité  C
+
+           réelle de l'utilisateur.
+
+RF-ABO-12  Tableau de bord administrateur : abonnés par offre, revenu mensuel récurrent, résiliations,       S
+
+           impayés.
+
+RF-ABO-13  Prélèvement de l'abonnement sur le solde de la boutique ou sur les gains du livreur, avec accord C
+           explicite.
+
+RF-ABO-14  Codes de lancement (mois offert, parrainage) pour le pilote.                                      C
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                       27 / 59
+PLÉCHAP · Cahier des charges                                                                  Version 1.1 · Décembre 2026
+
+Module 12 · Preuves et confiance (CNF)
+
+Réf.       Exigence                                                                                           Prio
+
+RF-CNF-01  Code de remise à 4 chiffres envoyé au client et saisi par le livreur ; sans téléphone, validation  M
+
+           par appel de confirmation ou signature à l'écran.
+
+RF-CNF-02  Photo au retrait (état du colis) et à la remise (colis remis ou porte du client).                  S
+
+RF-CNF-03  Géofence de remise : validation acceptée seulement à moins de 150 mètres de l'adresse, sauf        S
+
+           dérogation justifiée.
+
+RF-CNF-04  Vérification des boutiques et badge « boutique vérifiée » après contrôle par l'administrateur.     S
+
+RF-CNF-05  Score de fiabilité du livreur (ponctualité, taux de réussite, notes, litiges).                     S
+
+RF-CNF-06  Liste noire administrative (clients frauduleux, livreurs suspendus) avec motif et possibilité de   S
+
+           recours.
+
+RF-CNF-07  Score de fiabilité du client visible du commerçant ; acompte exigé au-delà d'un seuil d'échecs.    C
+
+RF-CNF-08  Détection de position suspecte (positions incohérentes, vitesses impossibles, fausse position)     C
+
+           avec alerte et suspension de la mission.
+
+RF-CNF-09  Vérification régulière du livreur par selfie.                                                      C
+
+Module 13 · Communication et notifications (COM)
+
+Réf.       Exigence                                                                                           Prio
+
+RF-COM-01  Notifications multicanal : push (Firebase), SMS, WhatsApp (option du commerçant), avec bascule     M
+
+           automatique vers le SMS si la notification ne peut être livrée.
+
+RF-COM-02  Messages types pour chaque étape, personnalisables avec le nom de la boutique.                     M
+
+RF-COM-03  Alertes au commerçant : nouvelle commande, stock bas, livraison effectuée, paiement reçu.          M
+
+RF-COM-04  Alerte de proximité envoyée au client (« le livreur est à 5 minutes »).                            S
+
+RF-COM-05  Préférences de notification paramétrables par utilisateur ; canaux Android et catégories iOS       S
+
+           distincts.
+
+RF-COM-06  Appel masqué : client et livreur s'appellent sans voir leurs numéros réels.                        C
+
+RF-COM-07  Chat court avec messages rapides (« Je suis devant », « Pouvez-vous partager votre position ? »). C
+
+RF-COM-08  Interface en français, messages simples et pictogrammes ; extension possible à l'éwé et au         S
+
+           kabiyè.
+
+RF-COM-09  Centre de notifications dans l'application (historique, lu / non lu).                              S
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                        28 / 59
+PLÉCHAP · Cahier des charges                                                                   Version 1.1 · Décembre 2026
+
+Module 14 · Incidents, retours et litiges (INC)
+
+Réf.       Exigence                                                                                             Prio
+
+RF-INC-01  Motifs d'échec normalisés : client injoignable, adresse introuvable, client absent, refus du colis,  S
+
+           colis endommagé, paiement refusé, incident de sécurité.
+
+RF-INC-02  Procédure d'échec : tentative d'appel, attente rémunérée limitée à 10 minutes, constat avec          S
+
+           photo, clôture en échec.
+
+RF-INC-03  Reprogrammation en un clic par le client ou le commerçant ; nouvelle tentative facturée selon la S
+           grille.
+
+RF-INC-04  Retour au commerçant avec preuve de remise ; remise du stock à jour.                                 S
+
+RF-INC-05  Retour ou échange demandé par le client : livraison retour liée à la commande d'origine.             S
+
+RF-INC-06  Ouverture d'un litige par le client, le commerçant ou le livreur avec description, photos et         S
+
+           historique automatique ; arbitrage par l'administrateur (remboursement, indemnisation,
+
+           sanction).
+
+RF-INC-07  Suivi des litiges avec délais de traitement et notification des décisions.                           S
+
+RF-INC-08  Livraison à un tiers autorisé (voisin, gardien) ou dépôt en point relais.                            C
+
+Module 15 · Évaluations et réputation (EVA)
+
+Réf.       Exigence                                                                                             Prio
+
+RF-EVA-01  Note de 1 à 5 étoiles et commentaire sur la livraison (ponctualité, état du colis, courtoisie).      S
+
+RF-EVA-02  Avis sur l'article et sur la boutique, réservé aux clients ayant reçu la commande (achat vérifié).   S
+
+RF-EVA-03  Moyenne glissante et badges (« livreur 5 étoiles », « boutique fiable »).                            S
+
+RF-EVA-04  Examen par l'administrateur des avis abusifs ou signalés.                                            S
+
+RF-EVA-05  Le livreur note le client et le commerçant ; le commerçant répond aux avis.                          C
+
+Module 16 · Tableaux de bord et rapports (RAP)
+
+Réf.       Exigence                                                                                             Prio
+
+RF-RAP-01  Commerçant : commandes par statut, chiffre d'affaires, ventes par article, fonds en attente, taux    M
+
+           de réussite, délai moyen, zones actives, performance par livreur.
+
+RF-RAP-02  Livreur : courses et gains du jour, taux d'acceptation, note, objectifs et primes.                   S
+
+RF-RAP-03  Administrateur : commandes, livraisons, volume financier, commissions, litiges ouverts,              S
+
+           boutiques et livreurs actifs, carte de chaleur des demandes.
+
+RF-RAP-04  Alertes de pilotage : retard anormal, écart de caisse, livreur inactif avec colis, pic de demandes   C
+
+           sans livreur.
+
+RF-RAP-05  Exports PDF, Excel et CSV avec filtres de période.                                                   S
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                          29 / 59
+PLÉCHAP · Cahier des charges                                                                  Version 1.1 · Décembre 2026
+
+Module 17 · Administration et paramétrage (ADM)
+
+Réf.       Exigence                                                                                        Prio
+
+RF-ADM-01  Gestion des utilisateurs, validation des boutiques et des dossiers livreurs, suspension et      M
+
+           réactivation.
+
+RF-ADM-02  Gestion des catégories de produits, de la liste des produits interdits et de la modération des  M
+
+           articles.
+
+RF-ADM-03  Paramétrage des zones, tarifs, commissions, primes, plafonds de caisse et offres d'abonnement.  M
+
+RF-ADM-04  Gestion du contenu du site vitrine : bannières, produits à la une, pages d'information.         M
+
+RF-ADM-05  Gestion des litiges, remboursements et sanctions.                                               S
+
+RF-ADM-06  Modèles de messages et paramètres de notification.                                              S
+
+RF-ADM-07  Journal d'audit de toutes les actions sensibles (qui a modifié quoi et quand).                  S
+
+RF-ADM-08  Gestion des points relais : création, capacité, horaires, commissions.                          C
+
+RF-ADM-09  Contrôle des versions : version minimale d'application exigée, mode maintenance, interrupteurs  M
+
+           de fonctionnalités.
+
+Module 18 · Support et aide (SUP)
+
+Réf.       Exigence                                                                                        Prio
+
+RF-SUP-01  Centre d'aide intégré : questions fréquentes par profil (client, commerçant, livreur).          S
+
+RF-SUP-02  Création d'un ticket de support avec description et pièces jointes ; suivi de son état.         S
+
+RF-SUP-03  Contact rapide du support par appel ou WhatsApp depuis l'application.                           S
+
+RF-SUP-04  File de tickets côté administration : affectation, réponse, clôture, délais.                    S
+
+RF-SUP-05  Signalement d'abus (boutique, article, utilisateur) depuis chaque écran concerné.               S
+
+RF-SUP-06  Tutoriels courts (images ou vidéos légères) pour les commerçants et les livreurs.               C
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                     30 / 59
+PLÉCHAP · Cahier des charges                                                                   Version 1.1 · Décembre 2026
+
+Module 19 · Fonctions transverses Flutter (mobile et web) (MOB)
+
+Réf.       Exigence                                                                                             Prio
+
+RF-MOB-01  Base de code Dart partagée pour Android, iPhone et web, organisée en paquets réutilisables           M
+
+           (monorepo).
+
+RF-MOB-02  Fonctionnement hors connexion : base locale, file d'attente d'actions persistée, synchronisation     M
+
+           avec reprise automatique.
+
+RF-MOB-03  Mode économie de données : images à qualité réduite, animations et cartes allégées, préférence M
+           mémorisée.
+
+RF-MOB-04  Contrôle de version au démarrage : invite de mise à jour, mise à jour obligatoire si la version est  M
+
+           trop ancienne.
+
+RF-MOB-05  Liens profonds (App Links Android, Universal Links iOS) : un lien de boutique, d'article ou de       M
+
+           suivi ouvre l'application si elle est installée, sinon le site.
+
+RF-MOB-06  Gestion guidée des permissions (localisation, caméra, notifications) avec écran d'explication        M
+
+           avant la demande système.
+
+RF-MOB-07  Capture et compression des images sur l'appareil, sans bloquer l'interface (isolate).                M
+
+RF-MOB-08  Internationalisation par fichiers ARB : français par défaut, structure prête pour l'éwé et le kabiyè. M
+
+RF-MOB-09  Rapports de plantage et mesure d'audience respectueuse de la vie privée (avec consentement).         M
+
+RF-MOB-10  Compatibilité : Android 6.0 (API 23) et plus, iOS 13 et plus, navigateurs récents.                   M
+
+RF-MOB-11  Accessibilité : thème clair et sombre, texte agrandi, contrastes AA, libellés pour lecteur d'écran   S
+
+           (TalkBack, VoiceOver).
+
+RF-MOB-12  Démarrage rapide : écran de lancement natif, chargement différé des modules lourds (cartes,          S
+
+           graphiques).
+
+RF-MOB-13  Configuration à distance (Remote Config) pour activer ou désactiver une fonctionnalité sans          C
+
+           republier.
+
+      CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                          31 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+08                     CHAPITRE
+
+                       Exigences non fonctionnelles
+
+Les exigences non fonctionnelles traduisent les réalités du terrain (téléphones modestes, 3G,
+coupures) en critères mesurables, vérifiés lors de la recette (chapitre 20).
+
+Réf.    Catégorie               Exigence mesurable
+ENF-01
+ENF-02  Performance mobile      Démarrage à froid inférieur à 3 s sur Android avec 2 Go de mémoire ; défilement à 60
+                                images par seconde sur les listes de catalogue.
+ENF-03
+ENF-04  Poids des applications  Téléchargement inférieur à 25 Mo pour Pléchap Livreur et à 35 Mo pour Pléchap,
+ENF-05                          grâce aux paquets par architecture (AAB), à la minification et à la compression des
+ENF-06                          assets.
+ENF-07
+ENF-08  Performance web         Pages serveur (suivi, partage) : moins de 4 s en 3G et moins de 150 Ko. Vitrine Flutter :
+ENF-09                          moins de 6 s au premier chargement, moins de 2 s ensuite.
+ENF-10
+ENF-11  Latence de l'API        95 % des requêtes en moins de 500 ms, hors services externes (paiement, SMS).
+ENF-12
+ENF-13  Temps réel              Position du livreur visible chez le client moins de 3 s après son envoi, en conditions
+ENF-14                          réseau normales.
+ENF-15
+ENF-16  Disponibilité           99 % par mois pendant le pilote, hors maintenance annoncée.
+ENF-17
+        Capacité                500 utilisateurs simultanés et 100 livreurs transmettant leur position ; montée en
+ENF-18                          charge par ajout de serveurs.
+
+        Données mobiles         Suivi d'une livraison complète inférieur à 1 Mo côté client ; livreur en mode économie
+                                inférieur à 15 Mo par heure (cibles à mesurer en pilote).
+
+        Batterie                Localisation en mission inférieure à 8 % de batterie par heure sur l'appareil de
+                                référence (cible à valider en pilote).
+
+        Hors connexion          Toutes les actions critiques du livreur (statuts, photos, signalements) possibles sans
+                                réseau et rejouées dans l'ordre à la reconnexion, sans doublon.
+
+        Sécurité                Chiffrement TLS 1.2 minimum, contrôle d'accès par rôle, mesures conformes au Top
+                                10 OWASP et au guide OWASP MASVS (niveau 1).
+
+        Compatibilité           Android 6.0 (API 23) et plus, iOS 13 et plus, derniers navigateurs Chrome, Edge, Firefox
+                                et Safari.
+
+        Ergonomie et            Zones tactiles d'au moins 48 dp (56 dp côté livreur), contraste WCAG 2.1 niveau AA,
+        accessibilité           texte agrandi jusqu'à 200 %, thème clair et sombre.
+
+        Maintenabilité          Analyse statique sans avertissement, couverture de tests d'au moins 70 % sur la
+                                couche domaine, API décrite en OpenAPI.
+
+        Observabilité           Sessions sans plantage supérieures à 99 % ; journaux corrélés par identifiant de
+                                requête ; alertes sur erreurs et lenteurs.
+
+        Sauvegarde et reprise   Sauvegardes quotidiennes conservées 14 jours, test de restauration mensuel ; perte
+                                de données maximale 24 h, reprise en moins de 4 h.
+
+        Conformité              Respect de la législation togolaise sur la protection des données personnelles (loi n°
+                                2019-014, à confirmer avec une source juridique) : consentement, finalité, droit de
+                                suppression.
+
+        Sobriété numérique      Images WebP redimensionnées, pagination systématique, aucun téléchargement
+                                inutile, mode économie de données.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                  32 / 59
+PLÉCHAP · Cahier des charges                                                                                              Version 1.1 · Décembre 2026
+
+Réf.    Catégorie             Exigence mesurable
+ENF-19  Localisation          Montants en FCFA sans décimales (ex. 12 500 FCFA), fuseau Africa/Lome, dates au
+                              format jj/mm/aaaa, textes externalisés pour la traduction.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  33 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+09                   CHAPITRE
+
+                     Choix technologiques : pourquoi
+                     Flutter
+
+9.1 Arguments en faveur de Flutter
+
+Critère                         Apport pour Pléchap
+
+Une base de code, trois cibles  Android, iPhone et web à partir du même code Dart : un seul développeur peut livrer trois
+                                interfaces cohérentes dans le délai de la formation.
+
+Rendu maîtrisé sur appareils    Flutter dessine lui-même ses composants (moteur Impeller) : l'interface est identique sur
+modestes                        un Tecno ancien et sur un Samsung récent, sans dépendre des composants du fabricant.
+
+Performance                     Compilation native ARM en production, animations fluides à 60 images par seconde,
+                                adaptées aux listes de catalogue et aux cartes.
+
+Productivité                    Rechargement à chaud (hot reload), widgets réutilisables, tests intégrés : itérations rapides
+                                avec les commerçants pilotes.
+
+Écosystème                      Paquets mûrs pour les cartes, le GPS, les notifications, la caméra, le QR code et le stockage
+                                sécurisé.
+
+Cohérence de marque             Un design system unique (couleurs, typographies, composants) partagé par toutes les
+                                applications.
+
+9.2 Limites assumées et parades
+
+Limite de Flutter                           Parade dans Pléchap
+
+Référencement naturel et poids du           Pages publiques légères générées par le serveur (suivi, partage, données
+premier chargement sur le web               structurées) ; Flutter Web réservé à la vitrine interactive, aux espaces
+                                            commerçant et administrateur.
+
+Taille de l'application supérieure à celle  Paquets par architecture (AAB), minification, compression des images,
+d'une application native minimale           suppression des paquets inutiles ; objectifs chiffrés ENF-02.
+
+Localisation en arrière-plan                Service de premier plan Android, modes d'arrière-plan iOS, plugin éprouvé et
+dépendante de la plateforme                 tests sur plusieurs marques d'appareils.
+
+Compilation iOS réservée aux                Intégration continue sur un service disposant de machines macOS ;
+ordinateurs Apple                           démonstration sur simulateur à défaut d'iPhone.
+
+Paquets tiers pouvant devenir               Couche d'abstraction pour les services critiques (cartes, notifications, stockage)
+obsolètes                                   et versions figées.
+
+Décision d'architecture : le web
+Pléchap n'utilise pas Flutter Web pour tout. Les pages qui doivent s'afficher instantanément ou être indexées
+(suivi d'un colis, aperçu d'une boutique ou d'un article dans WhatsApp) sont servies par le serveur en HTML
+léger. Flutter Web porte l'expérience riche : vitrine interactive, espace commerçant sur ordinateur et
+administration. Cette répartition respecte les exigences RF-VIT-11, RF-SUI-06 et ENF-03.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                      34 / 59
+PLÉCHAP · Cahier des charges                                                     Version 1.1 · Décembre 2026
+
+9.3 Pile technologique
+
+Domaine              Choix                                        Justification
+
+Interface            Flutter 3 (stable) et Material 3             Composants modernes, thème unique clair et sombre,
+                                                                  rendu identique sur tous les appareils
+
+État et injection    flutter_riverpod, riverpod_generator         État réactif testable, injection de dépendances, peu de
+                                                                  code répétitif
+
+Navigation           go_router                                    Routes déclaratives, liens profonds, garde par rôle, URL
+                                                                  propres sur le web
+
+Réseau               dio (+ retrofit)                             Intercepteurs (jeton, nouvelle tentative, journalisation),
+                                                                  annulation, téléversement d'images
+
+Modèles              freezed, json_serializable                   Objets immuables, sérialisation JSON générée, moins
+                                                                  d'erreurs
+
+Base locale          drift (SQLite), shared_preferences           Cache, brouillons et file d'attente hors connexion ;
+                                                                  préférences simples
+
+Secrets              flutter_secure_storage, local_auth           Jetons chiffrés (Keychain, Keystore) ; empreinte ou
+                                                                  visage pour les opérations sensibles
+
+Cartes               flutter_map (OpenStreetMap), geolocator      Cartes sans licence payante, couche d'abstraction pour
+                                                                  changer de fournisseur
+
+Localisation en      flutter_foreground_task ou                   Service de premier plan Android et modes
+arrière-plan         flutter_background_service                   d'arrière-plan iOS pendant une mission
+
+Notifications        firebase_messaging,                          Push multiplateforme, canaux Android, affichage local
+                     flutter_local_notifications
+
+Temps réel           pusher_channels_flutter (protocole           Positions et statuts en direct, reconnexion
+                     compatible Laravel Reverb) ou                automatique, repli sur interrogation périodique
+                     web_socket_channel
+
+Images et QR         image_picker, flutter_image_compress,        Prise de photo, compression avant envoi, cache, scan et
+                     cached_network_image, mobile_scanner,        génération de QR codes
+                     qr_flutter
+
+Système              permission_handler, connectivity_plus,       Permissions, état du réseau, tâches différées, partage
+                     workmanager, share_plus, url_launcher,       WhatsApp, appels, liens profonds
+                     app_links
+
+Graphiques et        fl_chart, pdf, printing                      Tableaux de bord, reçus et relevés PDF
+documents
+
+Internationalisatio  flutter_localizations, intl (fichiers ARB)   Français par défaut, éwé et kabiyè en évolution,
+n                                                                 formats FCFA et dates
+
+Qualité              flutter_test, mocktail, integration_test,    Tests unitaires, widgets, bout en bout, règles de style
+                     very_good_analysis                           strictes
+
+Supervision          firebase_crashlytics ou sentry_flutter,      Plantages, performances, mesure d'usage avec
+                     firebase_analytics                           consentement
+
+Outillage            melos, fvm, GitHub Actions, fastlane         Monorepo, version de Flutter figée, intégration et
+                                                                  livraison continues
+
+Les versions exactes des paquets sont figées dans les fichiers pubspec au démarrage du projet ; ce tableau fixe les familles de
+solutions retenues.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                      35 / 59
+PLÉCHAP · Cahier des charges                                                                       Version 1.1 · Décembre 2026
+
+  9.4 Organisation du dépôt (monorepo)
+
+Le code est regroupé dans un seul dépôt géré avec Melos. Les applications ne contiennent que l'assemblage ;
+la logique vit dans des paquets réutilisables, ce qui évite de recopier le code entre l'application client,
+l'application livreur et le web.
+
+plechap/                      Client + commerçant (Android, iOS)
+ apps/                        Livreur (Android, iOS)
+  plechap_app/                Vitrine, espace commerçant, administration
+  plechap_courier/
+  plechap_web/                thème, erreurs, réseau Dio, sécurité, utilitaires
+ packages/                    composants Material 3, couleurs, typographies
+  core/                       entités, cas d'utilisation, interfaces de dépôt
+  design_system/              DTO, dépôts, sources distante et locale (Drift)
+  domain/                     vitrine, articles, recherche
+  data/                       boutique, commandes du commerçant
+  features_catalog/           panier, commande, paiement
+  features_shop/              missions, suivi, preuves
+  features_order/             portefeuille, caisse, reversements
+  features_delivery/          fichiers ARB (fr, ewe, kbp)
+  features_wallet/            API Laravel, docker-compose
+  l10n/
+ backend/                     intégration et livraison continues
+ melos.yaml
+ .github/workflows/
+
+  9.5 Architecture applicative : Clean Architecture par fonctionnalité
+
+Chaque fonctionnalité suit trois couches. Le domaine ne dépend d'aucun framework : il contient les règles
+métier (par exemple « un livreur ne peut valider une remise qu'à moins de 150 mètres ») et se teste sans
+appareil. La présentation et les données dépendent du domaine, jamais l'inverse.
+
+COEUR (core) : thème · gestion des erreurs · réseau Dio · sécurité · journalisation · utilitaires
+
+    PRÉSENTATION              dépend de         DOMAINE           implémente                                    DONNÉES
+  Écrans et widgets                              Entités                                               Dépôts · DTO · mappers
+  Notifiers Riverpod                                                                               API distante (Dio, WebSocket)
+Navigation go_router                       Cas d'utilisation
+                                         Interfaces de dépôt                                               Base locale (Drift)
+
+                                            Figure 3 · Couches de l'application Flutter et sens des dépendances
+
+· Gestion d'état : Riverpod ; un Notifier par écran ou par flux, états de chargement, d'erreur et de succès
+    explicites.
+
+· Hors connexion d'abord : toute lecture passe par le cache local ; toute écriture est placée dans une file
+    d'attente persistée (Drift) avec identifiant d'idempotence, rejouée dans l'ordre avec reprises exponentielles.
+
+· Gestion des erreurs : types d'erreurs métier distincts des erreurs réseau, messages simples en français,
+    jamais de détail technique affiché à l'utilisateur.
+
+· Environnements : trois variantes (dev, staging, prod) via les flavors Flutter et les définitions de compilation,
+    avec adresses d'API et clés distinctes.
+
+· Fonctionnalités à distance : contrôle de version minimale et interrupteurs de fonctionnalités pilotés par l'API.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                   36 / 59
+PLÉCHAP · Cahier des charges                                                                    Version 1.1 · Décembre 2026
+
+10                     CHAPITRE
+
+                       Architecture technique
+
+  10.1 Vue d'ensemble
+
+Les trois clients Flutter dialoguent avec une seule API. Les positions GPS et les statuts circulent en temps réel
+par WebSocket ; les opérations longues (SMS, paiements, rapports) passent par une file de tâches pour ne
+jamais bloquer l'utilisateur.
+
+CLIENTS FLUTTER · une base de code Dart                                                         SERVICES EXTERNES
+
+     App Pléchap               App Pléchap Livreur                 Pléchap Web (Flutter)             Firebase
+Client + Commerçant           GPS · Missions · Caisse              Vitrine · Commerçant         Cloud Messaging
+
+     Android · iOS                  Android · iOS                      Administration
+
+                                  API REST + WebSocket · Laravel                                Passerelle SMS
+            Authentification · Autorisations · Validation · Limitation de débit                    OTP · suivi
+
+Comptes     Catalogue         Commandes          Livraison &  Paiements &        Notifications     Agrégateur
+ & OTP       & stock                             attribution   séquestre          & rapports     mobile money
+
+                                                                                                Cartes et routes
+                                                                                                OpenStreetMap
+
+PostgreSQL                       Redis           Stockage objets           File de tâches        Sentry /
+ + PostGIS           cache · files · temps réel  images · preuves  SMS · paiements · rapports   Crashlytics
+
+               Pages publiques légères générées par le serveur (< 150 Ko)
+            Suivi par code · Aperçu WhatsApp (Open Graph) · Référencement
+
+                                                Figure 4 · Architecture globale de Pléchap
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                   37 / 59
+PLÉCHAP · Cahier des charges                                                        Version 1.1 · Décembre 2026
+
+10.2 Choix du serveur
+
+Composant        Choix                                                 Rôle
+
+API              Laravel (PHP) en REST JSON, versionnée                Règles métier, authentification, autorisations,
+
+                 /api/v1, documentée en OpenAPI                        validation, limitation de débit
+
+Base de données  PostgreSQL avec l'extension PostGIS                   Données relationnelles, calculs de distance et de
+                                                                       zone, requêtes de proximité pour l'attribution
+
+Cache et files   Redis                                                 Cache, sessions, files de tâches, dernières positions
+                                                                       des livreurs
+
+Temps réel       Laravel Reverb (WebSocket)                            Diffusion des positions et des statuts aux clients
+                                                                       concernés
+
+Stockage de      Stockage objet compatible S3                          Photos d'articles, preuves de remise, pièces
+fichiers                                                               d'identité (accès restreint)
+
+Notifications    Firebase Cloud Messaging et passerelle SMS            Push, SMS d'OTP et de suivi, bascule automatique
+                                                                       vers le SMS
+
+Paiement         Agrégateur mobile money derrière une                  Collecte T-Money et Flooz, webhooks signés,
+                 interface interchangeable                             reversements
+
+Hébergement du   Serveur Linux virtuel, Docker Compose, Nginx, Déploiement reproductible, sauvegardes,
+pilote
+                 TLS Let's Encrypt                                     supervision
+
+Le serveur est décrit ici pour garantir la cohérence du cahier ; l'interface REST reste indépendante de ce choix, ce qui permettrait de
+remplacer le serveur sans toucher aux applications Flutter.
+
+  10.3 Conventions de l'API
+
+· Format JSON, noms de champs en anglais, messages d'erreur localisés côté client.
+· Pagination par curseur pour les listes longues (catalogue, commandes, notifications).
+· En-tête d'idempotence sur toutes les créations (commande, paiement, remise) pour rejouer sans doublon
+
+    une action mise en file hors connexion.
+· Jeton d'accès de 15 minutes et jeton de renouvellement rotatif ; révocation par appareil.
+· Montants en entiers (FCFA sans décimales) ; dates en UTC au format ISO 8601, affichées à l'heure de Lomé.
+· Limitation de débit par utilisateur et par adresse ; réponses compressées ; ETag pour économiser les
+
+    données.
+
+  10.4 Suivi GPS en temps réel
+
+· L'application livreur envoie un lot de positions toutes les 5 à 10 secondes (adaptatif selon la vitesse et la
+    batterie) ; en l'absence de réseau, les points sont conservés localement puis envoyés en lot.
+
+· Le serveur garde la dernière position dans Redis, l'historique dans PostgreSQL, et diffuse uniquement aux
+    personnes autorisées (client de la livraison, commerçant, administrateur).
+
+· Le client Flutter affiche la position, estime l'arrivée et indique l'ancienneté d'une position trop ancienne. Si la
+    connexion WebSocket échoue, il interroge l'API toutes les 15 secondes.
+
+· La page de suivi légère, sans compte, utilise une version simplifiée du même flux.
+
+  10.5 Attribution automatique des livreurs
+
+Lorsqu'une livraison attend un livreur, le serveur sélectionne les livreurs en ligne dans un rayon initial
+paramétrable (2 km), les classe selon un score, puis propose la course au premier pendant 60 secondes avant
+de passer au suivant. Sans réponse, le rayon est élargi.
+
+     CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                   38 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+   Score de classement (pondérations initiales à calibrer en pilote)
+   score = 45 % proximité + 25 % note moyenne + 20 % taux d'acceptation + 10 % faible charge en cours. Les
+   livreurs suspendus, hors zone ou dont la caisse dépasse le plafond sont exclus.
+
+  10.6 Paiement et séquestre
+
+· Le client paie via l'agrégateur ; la confirmation n'est prise en compte qu'à la réception d'un webhook signé et
+    vérifié (traitement idempotent).
+
+· Les fonds sont enregistrés en séquestre dans le journal comptable ; ils ne sont libérés au commerçant
+    qu'après la remise confirmée ou l'expiration du délai de contestation.
+
+· Le paiement à la livraison crée une dette de caisse chez le livreur ; au-delà du plafond, il doit reverser avant
+    toute nouvelle course.
+
+· Chaque mouvement est une écriture inaltérable (qui, quoi, quand, combien) ; un rapprochement quotidien
+    compare le journal aux relevés de l'agrégateur.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  39 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+11 CHAPITRE
+            Modèle de données
+
+Le modèle comporte 60 entités réparties en 9 domaines. Il couvre le catalogue, le panier, les
+commandes et les boutiques en plus de la livraison et des paiements du projet initial.
+
+Domaine               Nb Entités
+Identité et accès       7 Utilisateur, Rôle, CodeOTP, Appareil, Session, Consentement, JournalAudit
+Boutiques               5 Boutique, EmployéBoutique, HoraireBoutique, ParamètreBoutique, PointRelais
+Catalogue               8 Catégorie, Article, PhotoArticle, VarianteArticle, Étiquette, MouvementStock, Promotion,
+                                Favori
+Commandes               5 Panier, LignePanier, Commande, LigneCommande, HistoriqueCommande
+Adresses et zones       4 Adresse, RepèreLieu, Zone, TarifLivraison
+Livraison               9 Livraison, HistoriqueLivraison, OffreCourse, Livreur, DocumentLivreur,
+                                DisponibilitéLivreur, PositionGPS, PreuveLivraison, Incident
+Finances               12 Paiement, Séquestre, Portefeuille, OpérationPortefeuille, CaisseLivreur, Reversement,
+                                Commission, OffreAbonnement, Abonnement, FactureAbonnement, ÉcritureComptable,
+Confiance et qualité            Remboursement
+Communication et        4 Avis, Litige, PreuveLitige, ListeNoire
+contenu                 6 Notification, ModèleMessage, TicketSupport, MessageTicket, Bannière, PageInformation
+Total
+                       60
+
+  11.1 Relations principales
+
+· Un Utilisateur peut avoir plusieurs Rôles ; un commerçant possède une ou plusieurs Boutiques ; une
+    boutique a des Employés et des Articles.
+
+· Un Article possède des photos, des variantes et des mouvements de stock.
+· Un Panier contient des lignes ; à la validation il est scindé en une Commande par boutique.
+· Une Commande de boutique donne lieu à une seule Livraison ; une livraison simple, créée à la main, n'a pas
+
+    de commande associée.
+· Une Livraison reçoit des Offres de course, un Livreur, des Positions GPS, des Preuves, des Incidents et un
+
+    historique de statuts.
+· Un Paiement alimente un Séquestre ; la remise le libère vers le Portefeuille de la boutique et du livreur,
+
+    après Commission.
+· Chaque opération financière produit une Écriture comptable inaltérable ; un Litige référence la commande,
+
+    la livraison et ses preuves.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  40 / 59
+PLÉCHAP · Cahier des charges                                                          Version 1.1 · Décembre 2026
+
+11.2 Conventions
+
+Règle         Détail
+
+Identifiants  UUID générés côté serveur ; identifiant local temporaire côté application pour les créations hors
+              connexion, remplacé à la synchronisation
+
+Montants      Entiers en FCFA (pas de décimales), devise stockée avec chaque montant
+
+Dates         UTC en base, conversion à l'affichage ; chaque transition de statut enregistre l'auteur, la date, l'heure
+              et la position
+
+Suppression   Suppression logique pour les données métier ; effacement réel des données personnelles sur
+              demande, hors écritures comptables anonymisées
+
+Position      Type géographique PostGIS indexé ; positions de livreurs purgées après une durée définie
+
+Audit         Journal immuable des actions sensibles (validation, remboursement, changement de commission)
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                 41 / 59
+PLÉCHAP · Cahier des charges                                                    Version 1.1 · Décembre 2026
+
+       12         CHAPITRE
+
+                  Écrans et navigation
+
+Le projet compte 86 écrans répartis dans cinq interfaces. La navigation est gérée par go_router :
+barre d'onglets inférieure sur mobile, menu latéral sur ordinateur, bascule de rôle pour un
+utilisateur à la fois client et commerçant.
+
+12.1 App Pléchap · Client
+
+Groupe            Écrans
+
+Découverte        Accueil · Catégories · Résultats de recherche · Fiche article · Fiche boutique · Annuaire des
+                  boutiques · Livreurs disponibles
+
+Achat             Panier · Adresse (choix, ajout, carte) · Créneau et urgence · Paiement · Confirmation de commande ·
+                  Mes commandes · Détail d'une commande · Suivi en direct · Notation et avis · Signalement et litige
+
+Compte            Connexion par OTP · Création du profil · Profil · Carnet d'adresses · Favoris · Notifications · Aide et
+                  support · Paramètres (langue, thème, économie de données, confidentialité)
+
+12.2 App Pléchap · Espace commerçant
+
+Groupe            Écrans
+
+Boutique          Tableau de bord · Création et édition de la boutique · Partage (lien, QR code) · Employés · Avis et
+                  réponses · Statistiques
+
+Catalogue         Liste des articles · Édition d'un article (photos, variantes) · Stock et alertes · Import Excel ou CSV
+
+Ventes            Liste des commandes · Détail d'une commande · Commande manuelle · Choix du livreur · Carte des
+                  colis en cours · Finances et reversements · Mon abonnement
+
+12.3 App Pléchap Livreur
+
+Groupe            Écrans
+
+Démarrage         Connexion · Dossier et documents · Tutoriel et autorisations
+
+Mission           Accueil (en ligne / hors ligne) · Offre de mission · Détail de mission · Navigation · Retrait (photo, QR)
+                  · Livraison (code, photo) · Signalement d'incident · SOS
+
+Argent et profil  Portefeuille et gains · Caisse et reversement · Mon abonnement · Historique des courses · Profil et
+                  véhicule · Paramètres (économie, thème)
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                 42 / 59
+PLÉCHAP · Cahier des charges                                                            Version 1.1 · Décembre 2026
+
+12.4 Pléchap Web · Administration
+
+Groupe                 Écrans
+
+Pilotage               Connexion · Tableau de bord · Carte en direct · Commandes et livraisons · Finances et
+                       rapprochement · Journal d'audit
+
+Validation et          Utilisateurs · Validation des boutiques · Validation des livreurs · Catégories · Modération des
+modération             articles · Litiges · Tickets de support
+
+Paramétrage            Zones et tarifs · Commissions et primes · Offres et abonnements · Contenu de la vitrine · Versions et
+                       interrupteurs
+
+12.5 Pléchap Web · Vitrine publique
+
+Groupe                 Écrans
+
+Pages                  Accueil · Catalogue · Fiche article · Annuaire des boutiques · Fiche boutique · Livreurs disponibles ·
+                       Suivi par code · Pages d'information · Devenir commerçant ou livreur
+
+12.6 Navigation par application
+
+Application                    Navigation principale
+
+Pléchap · Client               Onglets : Accueil, Recherche, Panier, Commandes, Compte
+
+Pléchap · Commerçant           Onglets : Tableau de bord, Commandes, Articles, Finances, Plus (boutique, employés,
+                               avis, abonnement)
+
+Pléchap Livreur                Onglets : Missions, Gains, Caisse, Profil ; bouton « en ligne » toujours visible
+
+Pléchap Web · Administration   Menu latéral : Pilotage, Validation et modération, Paramétrage
+
+Pléchap Web · Vitrine          En-tête : Catalogue, Boutiques, Livreurs, Suivi, Devenir partenaire
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                        43 / 59
+PLÉCHAP · Cahier des charges                                                                              Version 1.1 · Décembre 2026
+
+13                     CHAPITRE
+
+                       Charte graphique et expérience
+                       utilisateur
+
+L'identité visuelle de Pléchap repose sur trois couleurs : l'orange, qui évoque l'énergie et la
+rapidité de la livraison, le noir, qui apporte le sérieux et la confiance, et le blanc, qui garantit la
+lisibilité. Le vert, l'ambre et le rouge sont réservés aux états de l'interface. Ce document
+applique lui-même la charte.
+
+13.1 Palette de couleurs
+
+Orange Pléchap         Orange clair    Noir                         Blanc                  Vert           Rouge
+#E8590C                #FF8A3D         #111111                      #FFFFFF                #1E9E5A        #D62839
+
+Couleur principale     Accents, suivi  Titres, texte, thème sombre  Fonds, cartes          Succès, livré  Erreur, annulation
+
+                                       Figure 5 · Palette Pléchap : orange, noir et blanc
+
+Rôle dans l'interface  Couleur                                      Usage
+Primaire               Orange Pléchap #E8590C
+                                                                    Boutons principaux, barre d'application, éléments actifs ;
+Accent                 Orange clair #FF8A3D                         graine du thème Material 3 (ColorScheme.fromSeed). Sur
+Noir                   Noir #111111                                 fond orange : texte blanc en gras de 14 sp et plus, ou texte
+Blanc                  Blanc #FFFFFF et crème #FFF4EC               noir
+Texte secondaire       Gris #6B6B6B
+États                  Vert #1E9E5A · Ambre #F5B700 ·               Indicateur de sélection, suivi en cours, illustrations, détails
+                       Rouge #D62839                                graphiques
+
+                                                                    Titres, texte principal, barres sombres ; base du thème
+                                                                    sombre
+
+                                                                    Fonds d'écran, cartes, surfaces ; la crème signale les zones
+                                                                    secondaires
+
+                                                                    Légendes, horodatages, textes d'aide
+
+                                                                    Succès (livré, payé) · attente et alerte · erreur et annulation ;
+                                                                    jamais utilisés comme couleurs de marque
+
+  13.2 Typographie
+
+Deux familles libres de droit (licence SIL OFL) sont embarquées dans l'application plutôt que téléchargées,
+pour fonctionner hors connexion et ne consommer aucune donnée : Poppins pour les titres et les boutons,
+Fira Sans pour les textes courants, choisie pour sa lisibilité sur petits écrans.
+
+ Pléchap, la vente locale
+
+    Poppins Bold et Medium · titres, boutons, chiffres clés
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                   44 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+Fira Sans Regular : votre colis est en route, le livreur arrive dans 5 minutes. Montant à payer :
+12 500 FCFA.
+Fira Sans SemiBold · libellés et mises en valeur
+
+Style Flutter           Police        Taille  Graisse             Emploi
+displaySmall            Poppins       32 sp   Bold                Chiffres clés, écran d'accueil
+headlineMedium          Poppins       24 sp   Bold                Titres d'écran
+titleLarge              Poppins       18 sp   Medium              Titres de sections et de cartes
+bodyLarge               Fira Sans     16 sp   Regular             Texte courant
+bodyMedium              Fira Sans     14 sp   Regular             Descriptions, listes
+labelLarge              Poppins       14 sp   Medium              Boutons
+labelSmall              Fira Sans     12 sp   Medium              Étiquettes, légendes, horodatages
+
+13.3 Composants du design system
+
+Composant                     Règles
+
+Boutons                       Hauteur minimale 48 dp (56 dp côté livreur), coins arrondis de 12 dp, un seul bouton principal
+                              par écran, libellé verbal (« Confirmer la livraison »)
+
+Cartes                        Surface claire, coins de 16 dp, ombre légère, photo en tête pour les articles et les boutiques
+
+Pastilles de statut           Couleur et pictogramme toujours associés au texte (jamais la couleur seule) pour
+                              l'accessibilité
+
+Formulaires                   Libellé visible, clavier adapté (numérique pour le téléphone et les montants), messages
+                              d'erreur précis et bienveillants
+
+États vides et erreurs        Illustration légère, explication simple et action proposée (« Publier mon premier article »)
+
+Chargement                    Squelettes d'écran plutôt que roues de chargement, images floues puis nettes (placeholder)
+
+Cartes de suivi               Marqueur du livreur animé, tracé du trajet, bandeau d'heure d'arrivée en bas, repli en texte
+                              seul
+
+  13.4 Principes d'expérience
+
+· Utilisable d'une main, dehors : actions principales en bas de l'écran, fort contraste, grandes cibles tactiles.
+· Français simple et pictogrammes : phrases courtes, vocabulaire du quotidien, structure prête pour l'éwé et le
+
+    kabiyè.
+· Toujours informer de l'état du réseau : bandeau « hors connexion », actions en attente visibles, jamais de
+
+    perte silencieuse.
+· Économie de données par défaut sur les connexions faibles : images réduites, cartes allégées, option
+
+    manuelle.
+· Confiance visible : badges de boutique vérifiée, identité du livreur, code de remise, chronologie horodatée.
+· Accessibilité : texte agrandi, lecteurs d'écran, thèmes clair et sombre, animations réduites sur demande.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                       45 / 59
+PLÉCHAP · Cahier des charges                                                                          Version 1.1 · Décembre 2026
+
+14                          CHAPITRE
+
+                            Cycle de vie : statuts de la
+                            commande et de la livraison
+
+Une commande (achat dans une boutique) et une livraison (acheminement du colis) ont chacune leur cycle de
+vie. Une commande de boutique donne lieu à une seule livraison ; une livraison simple, créée à la main, n'a
+pas de commande associée.
+
+  14.1 Statuts de la commande
+
+        Panier                 En attente                    En attente de     Confirmée              En préparation
+                              de paiement                    confirmation
+
+           Annulée            Clôturée                       Livrée            En livraison           Prête pour
+                                                                                                       le retrait
+refus, délai dépassé,                                                                reprogrammation
+paiement refusé
+
+                                                             En litige         Échec de               Retournée
+                                                                               livraison
+Légende :
+trait plein = parcours normal · pointillé = cas particulier
+
+                              Figure 6 · Statuts de la commande et transitions principales
+
+Statut                        Signification                                    Sortie possible
+Panier                        Articles sélectionnés, non validés               En attente de paiement ou de
+                                                                               confirmation
+En attente de paiement        Mobile money initié, paiement non confirmé       En attente de confirmation ou Annulée
+                                                                               (refus, expiration)
+En attente de confirmation Le commerçant doit accepter dans le délai fixé      Confirmée ou Annulée (refus, délai
+                                                                               dépassé)
+Confirmée, En préparation,    Le commerçant prépare et emballe le colis        En livraison
+Prête
+                              Colis récupéré par le livreur                    Livrée ou Échec de livraison
+En livraison                  Remise impossible (motif et preuve enregistrés)  Prête (reprogrammation) ou Retournée
+                              Remise confirmée par code et photo               Clôturée ou En litige
+Échec de livraison            États finaux                                     --
+
+Livrée
+
+Clôturée, Annulée,
+Retournée
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                      46 / 59
+PLÉCHAP · Cahier des charges                                                      Version 1.1 · Décembre 2026
+
+14.2 Statuts de la livraison
+
+N° Statut                     Déclenché par             Notification              Condition ou preuve
+                                                        Client (lien de suivi)    Adresse et téléphone valides
+1 Créée                       Système (commande
+                              confirmée) ou commerçant  Commerçant                Recherche d'un livreur en
+                                                                                  cours
+2 En attente de livreur Système                         Livreur                   Livreur désigné
+                                                        Commerçant, client        Le livreur confirme la mission
+3 Assignée                    Système ou commerçant     Commerçant                Suivi GPS actif
+                                                        Commerçant, client        Photo et scan du QR code
+4 Acceptée                    Livreur                   Client (carte en direct,  Suivi GPS actif
+                                                        ETA)
+5 En route vers le retrait Livreur                      Client (« je suis         Position à moins de 150 m
+                                                        devant »)
+6 Colis récupéré              Livreur                   Client, commerçant        Code de remise ou signature,
+                                                                                  photo
+7 En cours de livraison Livreur                         Commerçant, livreur       Séquestre libéré, gains
+                                                                                  crédités
+8 Arrivé à destination        Livreur                   Client, commerçant        Motif, photo, attente écoulée
+                                                        Tous                      Nouveau créneau choisi
+9 Livrée                      Livreur et client         Commerçant                Remise au commerçant
+                                                                                  prouvée
+10 Clôturée                   Système                   Tous                      Motif enregistré
+
+11 Échec de livraison         Livreur                   Administrateur            Dossier ouvert
+12 Reprogrammée               Client ou commerçant
+13 Retournée                  Livreur
+
+14 Annulée                    Commerçant, client ou
+15 En litige                  administrateur
+
+                              Tout acteur
+
+Règles de transition
+Les transitions suivent l'ordre logique : aucun saut interdit (par exemple de « Créée » à « Livrée »). Chaque
+transition enregistre l'auteur, la date, l'heure et la position. Le passage de la commande à « En livraison »,
+« Livrée » ou « Retournée » est déduit automatiquement du statut de la livraison.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                  47 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+15                            CHAPITRE
+
+                              Sécurité, vie privée et
+                              conformité
+
+15.1 Menaces et mesures
+
+Menace                        Mesure dans Pléchap
+
+Usurpation de compte          OTP par SMS à usage unique et durée limitée, limitation du nombre d'essais, PIN et
+                              biométrie pour les opérations sensibles, appareils connectés révocables
+
+Vol de jetons sur l'appareil  Stockage dans Keychain et Keystore (flutter_secure_storage), jetons courts,
+                              renouvellement rotatif, déconnexion à distance
+
+Analyse ou modification de    Obfuscation du code Dart (--obfuscate et --split-debug-info), validation de toutes les
+l'application                 règles côté serveur, détection de position simulée
+
+Interception des échanges     TLS 1.2 minimum, épinglage de certificat sur les applications mobiles pour les appels
+                              sensibles (évalué en pilote)
+
+Accès à des données d'autrui  Contrôle d'accès par rôle et par propriété sur chaque ressource, tests d'autorisation
+                              automatisés
+
+Fraude à la remise ou aux     Code de remise, géofence de 150 m, photos horodatées, détection de vitesses
+positions                     impossibles, journal d'audit
+
+Fraude au paiement            Webhooks signés et idempotents, séquestre, plafond de caisse, rapprochement
+                              quotidien
+
+Abus des services             Limitation de débit, détection de comptes multiples, liste noire avec droit de recours
+
+Fuite de pièces d'identité    Stockage privé, liens signés de courte durée, accès réservé aux administrateurs habilités,
+                              chiffrement au repos
+
+  15.2 Vie privée et données personnelles
+
+· Minimisation : seules les données utiles sont collectées ; la position du livreur n'est partagée qu'avec les
+    personnes concernées par une livraison en cours.
+
+· Consentement explicite : localisation, pièces d'identité, photos et affichage public du livreur sont recueillis,
+    datés et révocables (RF-CPT-08).
+
+· Transparence : politique de confidentialité en français simple, accessible avant l'inscription et dans
+    l'application.
+
+· Droits des personnes : consultation, rectification et suppression du compte (RF-CPT-07) ; les écritures
+    comptables sont conservées sous forme anonymisée.
+
+· Conservation limitée : durée définie pour les positions GPS, les photos de preuve et les journaux.
+· Conformité : le projet s'aligne sur la loi togolaise relative à la protection des données personnelles ; ses
+
+    exigences exactes sont à confirmer avec un conseil juridique avant tout lancement commercial.
+
+  15.3 Publication sur les boutiques d'applications
+
+La localisation en arrière-plan est une autorisation sensible. Pour obtenir la validation de Google Play et de
+l'App Store, Pléchap Livreur fournit un écran d'explication avant la demande système, limite la collecte aux
+missions en cours, affiche une notification permanente et publie une politique de confidentialité claire.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                  48 / 59
+PLÉCHAP · Cahier des charges                                                            Version 1.1 · Décembre 2026
+
+     16               CHAPITRE
+
+                      Qualité, tests et déploiement
+
+16.1 Stratégie de tests
+
+Niveau        Outils                      Cible
+
+Unitaires     flutter_test, mocktail      Cas d'utilisation, règles de gestion (géofence, caisse, attribution),
+                                          dépôts ; couverture d'au moins 70 % du domaine
+
+Widgets       flutter_test, tests golden  Écrans clés dans leurs états (chargement, vide, erreur, hors
+                                          connexion), thèmes clair et sombre, texte agrandi
+
+Intégration   integration_test            Parcours critiques : inscription OTP, publication d'un article,
+                                          commande, mission livreur, remise
+
+API           Pest ou PHPUnit             Autorisations, transitions de statuts, webhooks de paiement,
+                                          idempotence
+
+Charge        k6                          500 utilisateurs simultanés, 100 livreurs envoyant leur position
+
+Terrain       Appareils d'entrée de gamme, 3G Pilote avec commerçants et livreurs, mesure de la batterie et des
+
+              réelle                      données consommées
+
+16.2 Intégration et livraison continues
+
+   Commit           Analyse                    Tests                          Build     Distribution      Production
+Pull request      format · lint       unitaires · widgets              APK · AAB · Web  bêta testeurs  stores · serveur
+
+                                                      Figure 7 · Chaîne d'intégration et de livraison continues
+
+· Chaque pull request déclenche le formatage, l'analyse statique, les tests et un build de contrôle.
+· Les versions bêta sont distribuées aux testeurs (Firebase App Distribution pour Android, TestFlight pour
+
+    iPhone si un compte développeur est disponible).
+· Versionnement sémantique, messages de commit conventionnels, branche principale protégée.
+· Le serveur est déployé par conteneurs, avec migrations de base de données automatiques et retour arrière
+
+    possible.
+
+  16.3 Définition de « terminé »
+
+· Le code est relu, analysé sans avertissement et couvert par des tests adaptés.
+· L'écran fonctionne en mode hors connexion, avec texte agrandi et sur un appareil d'entrée de gamme.
+· Les textes sont dans les fichiers de traduction ; aucune clé secrète n'est dans le dépôt.
+· La documentation de l'API et le journal des modifications sont à jour.
+
+     CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                      49 / 59
+PLÉCHAP · Cahier des charges                                             Version 1.1 · Décembre 2026
+
+      17                      CHAPITRE
+
+                              Modèle économique et
+                              abonnements
+
+Pléchap se finance par un abonnement mensuel modeste, complété par une commission réduite
+sur les ventes et les livraisons. L'abonnement est pensé pour que chaque utilisateur y gagne :
+plus il vend ou livre, plus l'offre payante lui coûte moins cher que l'offre gratuite.
+
+  17.1 Principes directeurs
+
+· Raisonnable : des prix cohérents avec les revenus des petits commerçants et des livreurs à moto.
+· Sans risque : une offre gratuite permanente et un essai de 30 jours ; aucun engagement, résiliation à tout
+
+    moment.
+· Simple : trois offres par profil, un seul paiement par mois, par mobile money.
+· Équitable : l'abonnement ne modifie jamais le classement d'attribution des courses, qui reste fondé sur la
+
+    proximité, la note et la fiabilité.
+· Transparent : le coût réel de chaque offre est simulé dans l'application selon l'activité de l'utilisateur.
+
+   Tarifs indicatifs
+   Les montants de ce chapitre sont des propositions de départ. Ils seront testés pendant le pilote (premier mois
+   offert, puis tarifs réels pour un échantillon) et ajustés avec les commerçants et les livreurs avant tout
+   lancement commercial. Ils sont paramétrables sans nouvelle version de l'application (RF-ABO-01).
+
+17.2 Offres pour les commerçants
+
+                                 Découverte      Essentiel               Pro
+                                                                         7 500 FCFA
+Prix mensuel                     Gratuit         3 000 FCFA              3 %
+                                                                         Illimité
+Commission sur les ventes        8 %             5 %                     5
+                                                                         3
+Articles publiés                 10              100                     Oui
+
+Employés de boutique             0               2                       Oui
+                                                                         Complètes (articles, conversion,
+Boutiques                        1               1                       livreurs)
+                                                                         Oui
+Boutique et lien de partage, QR  Oui             Oui
+                                                                         Oui (produits à la une en
+code                                                                     rotation)
+                                                                         Ticket prioritaire
+Suivi de livraison pour les clients Oui          Oui
+
+Statistiques                     Résumé du jour  Ventes et stock
+
+Import Excel, codes promo, prix  Non             Non
+
+promotionnels
+
+Mise en avant sur la vitrine     Non             Non
+
+Support                          Centre d'aide   Centre d'aide + ticket
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation         50 / 59
+PLÉCHAP · Cahier des charges                                                                     Version 1.1 · Décembre 2026
+
+17.3 Offres pour les livreurs
+
+                                Standard          Pass                                           Pro
+                                                                                                 3 000 FCFA
+Prix mensuel                    Gratuit           1 500 FCFA                                     5 %
+
+Commission sur les frais de     15 %              8 %                                            Oui
+                                                                                                 Oui, frais de retrait offerts
+livraison
+                                                                                                 Oui
+Accès aux missions et au suivi  Oui               Oui                                            Majorés
+                                                                                                 Ticket prioritaire
+Retrait des gains par mobile    Oui               Oui
+
+money
+
+Courses express                 Non               Oui
+
+Primes et objectifs             Standard          Standard
+
+Support                         Centre d'aide     Ticket
+
+Essai gratuit de 30 jours au niveau Pass pour tout nouveau livreur validé par l'administrateur.
+
+  17.4 Simulation : combien coûte chaque offre
+
+Hypothèses : un commerçant réalise 40 commandes par mois d'un panier moyen de 10 000 FCFA (400 000 FCFA
+de ventes) ; un livreur effectue 120 courses par mois à 1 000 FCFA de frais de livraison en moyenne (120 000
+FCFA de frais). Le coût total est l'abonnement augmenté de la commission.
+
+Profil et offre                 Abonnement        Commission        Coût total                   Économie par mois
+Commerçant · Découverte                  0 FCFA        32 000 FCFA       32 000 FCFA                         --
+Commerçant · Essentiel                                 20 000 FCFA       23 000 FCFA
+Commerçant · Pro                      3 000 FCFA       12 000 FCFA       19 500 FCFA                   9 000 FCFA
+Livreur · Standard                    7 500 FCFA       18 000 FCFA       18 000 FCFA                  12 500 FCFA
+Livreur · Pass                                          9 600 FCFA        11 100 FCFA
+Livreur · Pro                            0 FCFA         6 000 FCFA        9 000 FCFA                         --
+                                      1 500 FCFA                                                       6 900 FCFA
+                                      3 000 FCFA                                                       9 000 FCFA
+
+Seuil de rentabilité pour l'utilisateur
+· Commerçant : l'offre Essentiel devient avantageuse dès 100 000 FCFA de ventes par mois ; l'offre Pro dès
+
+    225 000 FCFA de ventes par mois par rapport à l'Essentiel.
+· Livreur : le Pass devient avantageux dès 21 429 FCFA de frais de livraison par mois, soit environ 21 courses ; le
+
+    Pro dès 50 000 FCFA de frais par mois par rapport au Pass, soit environ 50 courses.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                                51 / 59
+PLÉCHAP · Cahier des charges                                                              Version 1.1 · Décembre 2026
+
+17.5 Règles de gestion
+
+Règle                         Détail
+
+Souscription                  Depuis l'application, par mobile money (T-Money, Flooz) ; un reçu PDF est délivré à chaque
+                              paiement
+
+Essai                         30 jours gratuits à la première inscription, sans moyen de paiement demandé
+
+Rappels                       Notification et SMS 5 jours puis 1 jour avant l'échéance
+
+Changement d'offre            Hausse de niveau immédiate (au prorata du reste du mois) ; baisse ou résiliation effective à la
+                              fin de la période payée
+
+Impayé                        Délai de grâce de 7 jours ; ensuite retour à l'offre gratuite pour le commerçant, suspension
+                              des nouvelles offres de course pour le livreur
+
+Données protégées             Aucune donnée n'est supprimée en cas d'impayé : les articles au-delà du plafond sont
+                              masqués, puis réaffichés à la reprise
+
+Livreur en retard de          Il termine ses missions en cours et peut retirer ses gains ; son abonnement peut être prélevé
+paiement                      sur ses gains avec son accord
+
+Remboursement                 Pas de remboursement d'un mois entamé, sauf erreur de facturation constatée par le support
+
+Commission                    Calculée à la clôture de chaque commande ou livraison selon l'offre active à cette date, et
+                              inscrite au journal comptable
+
+       Essai gratuit  paiement        Abonnement  impayé              Période de grâce    échu Offre gratuite ou
+         (30 jours)                        actif                            (7 jours)                    courses suspendues
+
+                                             paiement reçu : retour à l'abonnement actif
+
+                                      Figure 9 · Cycle de vie d'un abonnement
+
+  17.6 Revenus indicatifs pendant le pilote
+
+Simulation d'ordre de grandeur pour 30 boutiques et 30 livreurs, hors commissions et hors essais gratuits. Elle
+sert à vérifier que le modèle peut contribuer aux coûts du chapitre 18, sans constituer un engagement.
+
+Profil                          Répartition supposée                                      Abonnements mensuels
+Commerçants (30)                15 Découverte · 10 Essentiel · 5 Pro                                      67 500 FCFA
+Livreurs (30)                   10 Standard · 15 Pass · 5 Pro                                             37 500 FCFA
+Total                                                                                                    105 000 FCFA
+
+Ce que le modèle protège
+Les commerçants qui débutent gardent une boutique gratuite complète, et les livreurs sans abonnement
+continuent à recevoir des missions. L'abonnement récompense l'activité régulière sans jamais bloquer l'accès
+au service.
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                       52 / 59
+PLÉCHAP · Cahier des charges                                              Version 1.1 · Décembre 2026
+
+18                 CHAPITRE
+
+                   Planification et organisation
+
+  18.1 Calendrier prévisionnel sur 16 semaines
+
+Le planning est exprimé en semaines à partir du démarrage de la réalisation ; il suit les quatre jalons du
+chapitre 4 et laisse deux semaines pour la recette et la préparation de la soutenance.
+
+                                                          S1 S2 S3 S4 S5 S6 S7 S8 S9 S10 S11 S12 S13 S14 S15 S16
+
+Cadrage, UX et maquettes
+Socle technique : monorepo, CI/CD, API, authentification
+Jalon A · Vitrine, boutiques et catalogue
+Jalon B · Panier et commandes
+Jalon C · Livraison, app livreur, suivi temps réel
+Administration web
+Jalon D · Paiements, séquestre, litiges, rapports
+Tests, recette et corrections
+Documentation et préparation de la soutenance
+
+                              Figure 8 · Diagramme de Gantt prévisionnel
+
+Période            Livrable                                              Preuve de réussite
+Semaines 1 à 4     Maquettes, design system, monorepo, API
+Semaines 5 à 7     d'authentification, intégration continue              Connexion par OTP fonctionnelle sur
+Semaines 8 et 9    Jalon A : vitrine, boutiques, catalogue               Android et sur le web
+Semaines 10 à 12
+Semaines 13 et 14  Jalon B : panier et commandes                         Un commerçant publie un article visible
+Semaines 14 à 16                                                         sur la vitrine
+                   Jalon C : attribution, application livreur, suivi en
+                   direct                                                Un client commande, le commerçant
+                   Jalon D : paiement, séquestre, litiges, rapports      confirme
+                   Recette, corrections, documentation, répétition de
+                   soutenance                                            Une commande est livrée et suivie sur la
+                                                                         carte
+
+                                                                         Cycle complet sécurisé
+
+                                                                         Dossier complet et démonstration stable
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation          53 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+18.2 Ressources et coûts à prévoir
+
+Poste                           Besoin                            Remarque
+                                                                  Requis pour publier ; tarif public à vérifier
+Compte développeur Google       Paiement unique
+Play                                                              Requis pour TestFlight et l'App Store ; tarif public à
+                                                                  vérifier
+Compte développeur Apple        Abonnement annuel                 Ou service d'intégration continue avec machines
+                                                                  macOS
+Ordinateur Apple                Compilation iOS                   Pilote : une machine suffit ; sauvegardes incluses
+
+Serveur virtuel et nom de       Abonnement mensuel                Notification push privilégiée pour limiter les coûts
+domaine                                                           Environnement de test gratuit ; contrat à négocier
+SMS (OTP, suivi)                Facturation à l'usage             Voir le chapitre 17 ; à confronter à ces coûts pour la
+Agrégateur mobile money         Commission par transaction        viabilité
+Revenus des abonnements         Encaissement mensuel par          Surveiller les quotas ; abstraction pour changer de
+                                mobile money                      fournisseur
+Firebase, cartes OpenStreetMap  Gratuit à faible volume           Au moins deux marques courantes à Lomé et un
+                                                                  iPhone
+Appareils de test               Plusieurs Android d'entrée de
+                                gamme
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  54 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+19                         CHAPITRE
+
+                           Risques et parades
+
+Risque                                   Prob.    Impact          Parade
+                                         Moyenne  Élevé
+Localisation en arrière-plan bloquée ou                           Service de premier plan, écran de réglages guidé par
+coupée par certains téléphones           Élevée   Élevé           marque, tests sur appareils locaux, fréquence
+(économie de batterie)                                            adaptative
+
+Charge de travail d'un développeur seul                           Priorisation MoSCoW, jalons livrables, réutilisation
+                                                                  maximale par le monorepo, périmètre S et C sacrifiable
+Intégration mobile money tardive ou      Moyenne Élevé
+contraignante                                                     Interface de paiement abstraite, simulateur, paiement à
+                                         Élevée   Moyen           la livraison disponible d'abord
+Réseau instable
+                                                                  Architecture hors connexion, file d'attente
+Poids et référencement de Flutter Web Moyenne Moyen               idempotente, repli SMS
+
+Faible adoption des commerçants          Moyenne Élevé            Pages publiques légères côté serveur, chargement
+                                                                  différé, cache
+Fraude (fausses positions, faux avis,    Moyenne Moyen
+comptes multiples)                       Moyenne Moyen            Pilote accompagné, import des articles, partage
+                                         Moyenne Moyen            WhatsApp, commande manuelle
+Refus d'une application par les
+boutiques d'applications                                          Géofence, achat vérifié, audit, liste noire avec recours
+
+Absence de matériel Apple                                         Écran d'explication, politique de confidentialité,
+                                                                  justification de la localisation, démonstration vidéo
+Coûts de SMS et de cartes                Moyenne Moyen
+                                                                  Intégration continue sur macOS, simulateur iOS pour la
+Refus de payer un abonnement             Moyenne Élevé            démonstration
+(commerçants, livreurs)
+                                                                  Push d'abord, SMS ciblés, OpenStreetMap, limitation de
+Fuite de données personnelles            Faible   Élevé           débit
+
+                                                                  Offre gratuite, essai de 30 jours, tarifs bas, simulation
+                                                                  d'économie visible dans l'application, test d'intention
+                                                                  de payer pendant le pilote
+
+                                                                  Chiffrement, accès restreint, journal d'audit,
+                                                                  consentement, tests d'autorisation
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  55 / 59
+PLÉCHAP · Cahier des charges                                                                Version 1.1 · Décembre 2026
+
+    20                     CHAPITRE
+
+                           Livrables et critères de recette
+
+19.1 Livrables du projet
+
+Livrable                      Description
+
+Cahier des charges            Le présent document, version de référence pour la soutenance
+
+Maquettes et design system Écrans clés des cinq interfaces, bibliothèque de composants Flutter
+
+Code source                   Dépôt Git unique (monorepo) : applications, paquets, API, scripts de déploiement
+
+Applications installables     Pléchap et Pléchap Livreur (fichiers Android, version iPhone en bêta ou simulateur),
+                              Pléchap Web déployé
+
+Documentation technique       API OpenAPI, guide d'installation, schéma de données, guide de déploiement
+
+Guides utilisateurs           Mini-guides illustrés pour commerçants, livreurs et clients
+
+Rapport de tests et de pilote Résultats des tests et mesures des objectifs du chapitre 3
+
+Support de soutenance         Présentation et démonstration scénarisée
+
+19.2 Scénarios de recette
+
+N°  Scénario                                                          Résultat attendu
+                                                                      Boutique « en attente » puis « active » après
+1 Un commerçant s'inscrit, crée sa boutique et publie un              validation ; article visible sur la vitrine
+       article avec photo en moins de 15 minutes                      Compte créé par OTP, commande en attente de
+                                                                      confirmation
+2 Un visiteur recherche un article, l'ajoute au panier et             Stock décrémenté, livraison créée, attribution lancée
+        commande en invité                                            Photo et scan QR enregistrés, suivi en direct visible
+                                                                      chez le client
+3 Le commerçant confirme la commande                                  Statuts conservés localement, rejoués sans doublon
+                                                                      au retour du réseau
+4 Un livreur reçoit l'offre, l'accepte et retire le colis             Livraison « Livrée », séquestre libéré, gains crédités
+
+5 Le réseau du livreur est coupé pendant la course                    Validation refusée avec message explicatif
+                                                                      Nouvelle course bloquée tant que le reversement
+6 Le client donne son code, le livreur valide avec photo à            n'est pas fait
+        moins de 150 m                                                Dossier visible par l'administrateur avec historique
+                                                                      automatique
+7 Le livreur tente de valider à 400 m de l'adresse                    Message à chaque étape ; page de moins de 150 Ko
+
+8 Une commande payée à la livraison dépasse le plafond de             Objectifs ENF-04 et ENF-07 atteints
+        caisse                                                        Moins de 3 secondes ; aucune erreur d'affichage
+
+9 Le client ouvre un litige avec photo
+
+10 Un client sans smartphone suit sa livraison par SMS et par la
+        page légère
+
+11 Test de charge : 500 utilisateurs et 100 livreurs
+
+12 Démarrage de l'application sur Android avec 2 Go de
+        mémoire
+
+    CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation                                                56 / 59
+PLÉCHAP · Cahier des charges                                        Version 1.1 · Décembre 2026
+
+21           CHAPITRE
+
+             Évolutions futures
+
+Les fonctions suivantes sont volontairement hors de la version 1.1 (priorité W) ou sont des prolongements
+naturels du projet.
+
+Horizon      Évolution                                              Bénéfice
+Court terme  Réseau de points relais et livraison à un tiers        Moins d'échecs de remise, nouveaux revenus
+                                                                    de quartier
+Court terme  Langues locales (éwé, kabiyè) et messages vocaux       Accessibilité aux publics peu lecteurs
+Moyen terme  Programme de fidélité, parrainage, promotions          Fidélisation des clients et des commerçants
+             ciblées
+Moyen terme  Recommandations de produits et prévision de la         Meilleure conversion, meilleure répartition
+             demande                                                des livreurs
+Moyen terme  Extension à d'autres villes du Togo                    Croissance du réseau de livreurs et de
+                                                                    boutiques
+Long terme   Paiement par carte bancaire et multi-devises           Ouverture à la diaspora et aux pays voisins
+Moyen terme  Abonnement annuel avec remise et offres pour           Revenus plus prévisibles, fidélisation des
+             enseignes à plusieurs boutiques                        gros vendeurs
+Long terme   Interface publique (API) pour partenaires logistiques  Écosystème et intégrations externes
+Long terme   Assurance automatisée des colis                        Confiance renforcée sur les colis de valeur
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation    57 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+ANNEXE
+
+Annexe A · Glossaire
+
+Terme               Définition
+AAB / APK           Formats d'installation Android ; l'AAB permet à Google Play de livrer un paquet adapté à chaque
+                    téléphone
+API                 Interface par laquelle les applications échangent des données avec le serveur
+Clean Architecture  Organisation du code en couches (présentation, domaine, données) où les règles métier ne
+                    dépendent d'aucune technologie
+Dart                Langage de programmation de Flutter
+Drift               Bibliothèque Flutter de base de données locale SQLite
+ETA                 Heure estimée d'arrivée du livreur
+FCFA                Franc de la Communauté Financière Africaine
+Flutter             Kit de développement de Google pour créer des applications Android, iOS et web à partir d'un
+                    seul code
+Géofence            Périmètre autour d'une adresse dans lequel une action (remise) est autorisée
+Hors connexion      Fonctionnement sans réseau, avec synchronisation ultérieure
+Idempotence         Propriété d'une opération qui, rejouée plusieurs fois, produit le même résultat qu'une seule fois
+Mobile money        Portefeuille électronique lié au numéro de téléphone (T-Money, Flooz)
+MoSCoW              Méthode de priorisation : Must, Should, Could, Won't
+MVP                 Produit minimal viable : le plus petit ensemble de fonctions utile à démontrer
+OTP                 Code à usage unique reçu par SMS pour prouver la possession d'un numéro
+PWA                 Application web installable sur l'écran d'accueil
+Riverpod            Bibliothèque de gestion d'état et d'injection de dépendances pour Flutter
+Séquestre           Blocage de l'argent du client par Pléchap jusqu'à la remise confirmée
+Webhook             Appel automatique envoyé par un service externe (paiement) pour confirmer un événement
+Zémidjan            Moto-taxi, au Togo et au Bénin
+
+ANNEXE
+
+Annexe B · Conclusion
+
+Pléchap transforme la vente informelle en un parcours complet, du produit publié à la remise confirmée, dans
+un outil pensé pour le réseau, les téléphones et les habitudes de Lomé. Le choix de Flutter permet de livrer,
+avec un seul développeur et une seule base de code, deux applications mobiles et une interface web
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  58 / 59
+PLÉCHAP · Cahier des charges                                      Version 1.1 · Décembre 2026
+
+cohérentes, tout en traitant honnêtement ses limites grâce à des pages serveur légères pour le suivi et le
+partage.
+
+Ce cahier des charges fixe le périmètre (182 exigences en 19 modules), l'architecture, la charte graphique, la
+planification et les critères de recette qui serviront de référence à la réalisation puis à la soutenance.
+
+CHAOLD Komi Serge
+
+Développeur web et mobile · Réalisateur du projet Pléchap
+Académie Numérique Digitale · ADN Golfe 1
+
+CHAOLD Komi Serge · ADN Golfe 1 · Soutenance de fin de formation  59 / 59
+
