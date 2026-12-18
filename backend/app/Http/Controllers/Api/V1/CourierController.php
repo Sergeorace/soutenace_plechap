@@ -11,6 +11,8 @@ use App\Services\Livraison\DeliveryService;
 use App\Services\Paiement\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Application livreur (RF-LVR-01 à 09) : profil, disponibilités, offres de
@@ -18,6 +20,17 @@ use Illuminate\Http\Request;
  */
 class CourierController extends Controller
 {
+    /** Motifs d'incident normalisés (RF-INC-01). */
+    public const INCIDENT_MOTIFS = [
+        'client_indisponible',
+        'adresse_incorrecte',
+        'colis_endommage',
+        'refus_colis',
+        'retardataire',
+        'objet_introuvable',
+        'autre',
+    ];
+
     public function __construct(private readonly DeliveryService $service) {}
 
     /** Profil livreur de l'utilisateur connecté + disponibilité + caisse. */
@@ -199,9 +212,10 @@ class CourierController extends Controller
         $livreur = $this->livreur($request, required: true);
         $liv = $this->findMission($livreur, $livraison);
         $data = $request->validate([
-            'motif' => ['required', 'string', 'max:100'],
+            'motif' => ['required', 'string', Rule::in(self::INCIDENT_MOTIFS)],
             'description' => ['nullable', 'string', 'max:1000'],
             'photo_url' => ['nullable', 'string', 'max:500'],
+            'bloquant' => ['nullable', 'boolean'],
         ]);
 
         $incident = $liv->incidents()->create([
@@ -211,7 +225,22 @@ class CourierController extends Controller
             'declare_par_id' => $request->user()->id,
         ]);
 
-        return response()->json(['incident' => ['id' => $incident->id, 'motif' => $incident->motif]], 201);
+        // Incident bloquant : la course passe en échec (RF-INC-02) si la
+        // transition est autorisée depuis le statut courant.
+        if ($request->boolean('bloquant')) {
+            try {
+                $this->service->transition($liv->fresh(), 'echec_livraison', $request->user(),
+                    "Incident : {$data['motif']}");
+            } catch (HttpException) {
+                // Statut non compatible : l'incident reste tracé sans transition.
+            }
+        }
+
+        return response()->json(['incident' => [
+            'id' => $incident->id,
+            'motif' => $incident->motif,
+            'statut_livraison' => $liv->fresh()->statut,
+        ]], 201);
     }
 
     /** Solde de caisse du livreur (RF-LVR-09). */

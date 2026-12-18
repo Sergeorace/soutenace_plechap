@@ -70,6 +70,13 @@ class OrderRepository {
   Future<void> cancelOrder(String id, {String? motif}) =>
       _api.post('/orders/$id/cancel', data: {'motif': ?motif});
 
+  /// Demande de retour/échange client sur commande livrée (RF-INC-05).
+  Future<Map<String, dynamic>> requestReturn(String id, {required String motif, String? description}) async =>
+      Map<String, dynamic>.from(await _api.post('/orders/$id/return-request', data: {
+        'motif': motif,
+        'description': ?description,
+      }) as Map);
+
   Future<Map<String, dynamic>> whatsappLink(String id) async =>
       Map<String, dynamic>.from(await _api.get('/orders/$id/whatsapp') as Map);
 

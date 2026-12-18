@@ -173,34 +173,73 @@ class CourierMissionScreen extends ConsumerWidget {
     }
   }
 
+  /// Motifs d'incident normalisés (RF-INC-01), codes alignés sur l'API.
+  static const _motifs = [
+    'client_indisponible',
+    'adresse_incorrecte',
+    'colis_endommage',
+    'refus_colis',
+    'retardataire',
+    'objet_introuvable',
+    'autre',
+  ];
+
+  String _motifLabel(AppLocalizations l10n, String code) => switch (code) {
+        'client_indisponible' => l10n.incidentMotifClientIndisponible,
+        'adresse_incorrecte' => l10n.incidentMotifAdresseIncorrecte,
+        'colis_endommage' => l10n.incidentMotifColisEndommage,
+        'refus_colis' => l10n.incidentMotifRefusColis,
+        'retardataire' => l10n.incidentMotifRetardataire,
+        'objet_introuvable' => l10n.incidentMotifObjetIntrouvable,
+        _ => l10n.incidentMotifAutre,
+      };
+
   Future<void> _incident(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final motifCtrl = TextEditingController();
     final descCtrl = TextEditingController();
+    String motif = 'client_indisponible';
+    var bloquant = false;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.reportIncident),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: motifCtrl, decoration: InputDecoration(labelText: l10n.incidentMotif)),
-            TextField(controller: descCtrl, maxLines: 2, decoration: InputDecoration(labelText: l10n.incidentDescription)),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(l10n.reportIncident),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: motif,
+                decoration: InputDecoration(labelText: l10n.incidentMotif),
+                items: [
+                  for (final m in _motifs)
+                    DropdownMenuItem(value: m, child: Text(_motifLabel(l10n, m))),
+                ],
+                onChanged: (v) => setState(() => motif = v ?? motif),
+              ),
+              TextField(controller: descCtrl, maxLines: 2, decoration: InputDecoration(labelText: l10n.incidentDescription)),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.incidentBlocking),
+                value: bloquant,
+                onChanged: (v) => setState(() => bloquant = v),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
           ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
-        ],
       ),
     );
-    if (ok != true || motifCtrl.text.trim().isEmpty) return;
+    if (ok != true) return;
 
     try {
       await ref.read(deliveryRepositoryProvider).missionIncident(
             missionId,
-            motif: motifCtrl.text.trim(),
+            motif: motif,
             description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+            bloquant: bloquant,
           );
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('OK')));

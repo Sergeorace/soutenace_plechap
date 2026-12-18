@@ -304,5 +304,19 @@
     "deliveryRescheduleSlot": "Nouveau créneau",
     "deliveryRescheduled": "Livraison reprogrammée.",
     "deliveryReturn": "Retourner au commerçant",
-    "deliveryReturned": "Colis retourné, stock restauré."
+    "deliveryReturned": "Colis retourné, stock restauré.",
+    "incidentBlocking": "Incident bloquant (échec de la course)",
+    "incidentMotifClientIndisponible": "Client indisponible",
+    "incidentMotifAdresseIncorrecte": "Adresse incorrecte",
+    "incidentMotifColisEndommage": "Colis endommagé",
+    "incidentMotifRefusColis": "Refus du colis",
+    "incidentMotifRetardataire": "Retardataire",
+    "incidentMotifObjetIntrouvable": "Objet introuvable",
+    "incidentMotifAutre": "Autre",
+    "returnRequest": "Retour / échange",
+    "returnRequested": "Demande de retour envoyée.",
+    "returnMotifRetour": "Retour",
+    "returnMotifEchange": "Échange",
+    "returnMotifDefaut": "Défaut produit",
+    "returnMotifAutre": "Autre"
 }

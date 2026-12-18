@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Commande;
+use App\Models\Litige;
 use App\Services\Commande\OrderService;
+use App\Services\Livraison\DeliveryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -88,6 +90,47 @@ class OrderController extends Controller
         $commande = $this->orders->annuler($commande, $request->user(), $data['motif'] ?? null);
 
         return response()->json(['commande' => $this->payload($commande)]);
+    }
+
+    /** POST /orders/{id}/return-request — retour/échange client (RF-INC-05). */
+    public function returnRequest(Request $request, string $id): JsonResponse
+    {
+        $commande = $this->findOwned($request, $id);
+        abort_unless(
+            in_array($commande->statut, ['livree', 'cloturee'], true),
+            422,
+            'Seule une commande livrée peut faire l\'objet d\'un retour.'
+        );
+
+        $data = $request->validate([
+            'motif' => ['required', 'string', Rule::in(['retour', 'echange', 'defaut', 'autre'])],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $livraison = $commande->livraison;
+
+        $litige = Litige::query()->create([
+            'motif' => $data['motif'],
+            'description' => $data['description'] ?? null,
+            'statut' => 'ouvert',
+            'commande_id' => $commande->id,
+            'livraison_id' => $livraison?->id,
+            'utilisateur_id' => $request->user()->id,
+        ]);
+
+        // La livraison passe en litige : plus de clôture automatique (RF-INC-05).
+        if ($livraison && in_array($livraison->statut, ['livree', 'cloturee'], true)) {
+            app(DeliveryService::class)->transition(
+                $livraison, 'en_litige', $request->user(), 'Demande de '.$data['motif'].' client'
+            );
+        }
+
+        return response()->json(['litige' => [
+            'id' => $litige->id,
+            'motif' => $litige->motif,
+            'statut' => $litige->statut,
+            'livraison_statut' => $livraison?->fresh()->statut,
+        ]], 201);
     }
 
     private function findOwned(Request $request, string $id): Commande

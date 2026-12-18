@@ -103,6 +103,12 @@ class _OrderCard extends ConsumerWidget {
                       label: Text(l10n.shareWhatsapp),
                       onPressed: () => _whatsapp(context, ref, l10n),
                     ),
+                    if (livree)
+                      TextButton.icon(
+                        icon: const Icon(Icons.keyboard_return, size: 18),
+                        label: Text(l10n.returnRequest),
+                        onPressed: () => _retour(context, ref, l10n),
+                      ),
                     if (livree && boutiqueId != null)
                       TextButton.icon(
                         icon: const Icon(Icons.star_outline, size: 18),
@@ -146,6 +152,59 @@ class _OrderCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.shareWhatsapp)));
       }
     } catch (_) {/* silencieux */}
+  }
+
+  /// Demande de retour/échange (RF-INC-05) : motif normalisé + description.
+  Future<void> _retour(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    const motifs = ['retour', 'echange', 'defaut', 'autre'];
+    String motif = 'retour';
+    final descCtrl = TextEditingController();
+    String motifLabel(String code) => switch (code) {
+          'retour' => l10n.returnMotifRetour,
+          'echange' => l10n.returnMotifEchange,
+          'defaut' => l10n.returnMotifDefaut,
+          _ => l10n.returnMotifAutre,
+        };
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          title: Text(l10n.returnRequest),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: motif,
+                decoration: InputDecoration(labelText: l10n.incidentMotif),
+                items: [for (final m in motifs) DropdownMenuItem(value: m, child: Text(motifLabel(m)))],
+                onChanged: (v) => setState(() => motif = v ?? motif),
+              ),
+              TextField(controller: descCtrl, maxLines: 2, decoration: InputDecoration(labelText: l10n.incidentDescription)),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ref.read(orderRepositoryProvider).requestReturn(
+            order['id'] as String,
+            motif: motif,
+            description: descCtrl.text.trim().isEmpty ? null : descCtrl.text.trim(),
+          );
+      ref.invalidate(_ordersProvider);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.returnRequested)));
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
   }
 
   Future<void> _annuler(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {

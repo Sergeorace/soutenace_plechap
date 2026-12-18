@@ -851,6 +851,30 @@ paths:
       responses:
         '200':
           description: Commande annulée
+
+  /orders/{id}/return-request:
+    post:
+      tags: [orders]
+      summary: Demande de retour/échange client — crée un litige et passe la livraison en_litige (RF-INC-05)
+      operationId: orderReturnRequest
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motif]
+              properties:
+                motif: {type: string, enum: [retour, echange, defaut, autre]}
+                description: {type: string, maxLength: 1000, nullable: true}
+      responses:
+        '201': {description: "Litige créé, livraison en_litige"}
+        '403': {description: "Commande d'un autre utilisateur"}
+        '422': {description: "Commande non livrée ou motif invalide"}
+
   /orders/{id}/whatsapp:
     get:
       tags: [orders]
@@ -1312,7 +1336,7 @@ paths:
   /courier/missions/{id}/incident:
     post:
       tags: [courier]
-      summary: Déclaration d'incident (RF-LVR-10)
+      summary: Déclaration d'incident — motifs normalisés (RF-LVR-10, RF-INC-01/02)
       operationId: courierIncident
       security: [{bearerAuth: []}]
       parameters:
@@ -1325,11 +1349,15 @@ paths:
               type: object
               required: [motif]
               properties:
-                motif: {type: string, maxLength: 100}
+                motif:
+                  type: string
+                  enum: [client_indisponible, adresse_incorrecte, colis_endommage, refus_colis, retardataire, objet_introuvable, autre]
                 description: {type: string, nullable: true}
                 photo_url: {type: string, nullable: true}
+                bloquant: {type: boolean, default: false, description: "true → la livraison passe en echec_livraison si la transition est autorisée"}
       responses:
-        '201': {description: "Incident enregistré"}
+        '201': {description: "Incident enregistré (+ statut_livraison)"}
+        '422': {description: "Motif hors liste normalisée"}
 
   /courier/offers/{offre}/accept:
     post:

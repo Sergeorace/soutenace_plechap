@@ -121,6 +121,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/orders', [OrderController::class, 'index']);
         Route::get('/orders/{id}', [OrderController::class, 'show']);
         Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
+        Route::post('/orders/{id}/return-request', [OrderController::class, 'returnRequest']);
 
         // --- Carnet d'adresses (RF-ADR-01/04/08) ---
         Route::get('/addresses', [AdresseController::class, 'index']);

@@ -1584,6 +1584,90 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Colis retourné, stock restauré.'**
   String get deliveryReturned;
+
+  /// No description provided for @incidentBlocking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Incident bloquant (échec de la course)'**
+  String get incidentBlocking;
+
+  /// No description provided for @incidentMotifClientIndisponible.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client indisponible'**
+  String get incidentMotifClientIndisponible;
+
+  /// No description provided for @incidentMotifAdresseIncorrecte.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse incorrecte'**
+  String get incidentMotifAdresseIncorrecte;
+
+  /// No description provided for @incidentMotifColisEndommage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis endommagé'**
+  String get incidentMotifColisEndommage;
+
+  /// No description provided for @incidentMotifRefusColis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refus du colis'**
+  String get incidentMotifRefusColis;
+
+  /// No description provided for @incidentMotifRetardataire.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retardataire'**
+  String get incidentMotifRetardataire;
+
+  /// No description provided for @incidentMotifObjetIntrouvable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Objet introuvable'**
+  String get incidentMotifObjetIntrouvable;
+
+  /// No description provided for @incidentMotifAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get incidentMotifAutre;
+
+  /// No description provided for @returnRequest.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour / échange'**
+  String get returnRequest;
+
+  /// No description provided for @returnRequested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Demande de retour envoyée.'**
+  String get returnRequested;
+
+  /// No description provided for @returnMotifRetour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour'**
+  String get returnMotifRetour;
+
+  /// No description provided for @returnMotifEchange.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échange'**
+  String get returnMotifEchange;
+
+  /// No description provided for @returnMotifDefaut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Défaut produit'**
+  String get returnMotifDefaut;
+
+  /// No description provided for @returnMotifAutre.
+  ///
+  /// In fr, this message translates to:
+  /// **'Autre'**
+  String get returnMotifAutre;
 }
 
 class _AppLocalizationsDelegate

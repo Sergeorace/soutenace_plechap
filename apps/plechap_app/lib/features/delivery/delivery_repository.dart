@@ -97,11 +97,19 @@ class DeliveryRepository {
         'longitude': ?longitude,
       });
 
-  Future<void> missionIncident(String id, {required String motif, String? description}) =>
-      _api.post('/courier/missions/$id/incident', data: {
+  Future<Map<String, dynamic>> missionIncident(
+    String id, {
+    required String motif,
+    String? description,
+    String? photoUrl,
+    bool bloquant = false,
+  }) async =>
+      Map<String, dynamic>.from(await _api.post('/courier/missions/$id/incident', data: {
         'motif': motif,
         'description': ?description,
-      });
+        'photo_url': ?photoUrl,
+        'bloquant': bloquant,
+      }) as Map);
 
   Future<Map<String, dynamic>> courierCash() async =>
       Map<String, dynamic>.from(await _api.get('/courier/cash') as Map);

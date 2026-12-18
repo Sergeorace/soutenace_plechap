@@ -796,4 +796,46 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get deliveryReturned => 'Colis retourné, stock restauré.';
+
+  @override
+  String get incidentBlocking => 'Incident bloquant (échec de la course)';
+
+  @override
+  String get incidentMotifClientIndisponible => 'Client indisponible';
+
+  @override
+  String get incidentMotifAdresseIncorrecte => 'Adresse incorrecte';
+
+  @override
+  String get incidentMotifColisEndommage => 'Colis endommagé';
+
+  @override
+  String get incidentMotifRefusColis => 'Refus du colis';
+
+  @override
+  String get incidentMotifRetardataire => 'Retardataire';
+
+  @override
+  String get incidentMotifObjetIntrouvable => 'Objet introuvable';
+
+  @override
+  String get incidentMotifAutre => 'Autre';
+
+  @override
+  String get returnRequest => 'Retour / échange';
+
+  @override
+  String get returnRequested => 'Demande de retour envoyée.';
+
+  @override
+  String get returnMotifRetour => 'Retour';
+
+  @override
+  String get returnMotifEchange => 'Échange';
+
+  @override
+  String get returnMotifDefaut => 'Défaut produit';
+
+  @override
+  String get returnMotifAutre => 'Autre';
 }

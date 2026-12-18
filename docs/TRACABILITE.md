@@ -209,11 +209,11 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-INC-01 | Motifs d'échec normalisés | S | Signalement | `POST /courier/missions/{id}/incident` + statut `echec_livraison` | incident, livraison | API | en cours |
-| RF-INC-02 | Procédure d'échec | S | Mission | transitions `echec_livraison`/`reprogrammee`/`retournee` historisées + incident.photo_url | incident, historique_livraison | API+domaine | en cours |
+| RF-INC-01 | Motifs d'échec normalisés | S | Signalement | `POST /courier/missions/{id}/incident` (enum 7 motifs) | incident, livraison | API+app | fait |
+| RF-INC-02 | Procédure d'échec | S | Mission | incident `bloquant` → `echec_livraison` + photo_url + historique | incident, historique_livraison | API+domaine | fait |
 | RF-INC-03 | Reprogrammation | S | Commandes, Mission | `POST /deliveries/{id}/reschedule` + app | livraison | API+app | fait |
 | RF-INC-04 | Retour commerçant | S | Mission | `POST /deliveries/{id}/return` + app livreur | livraison, mouvement_stock | API+app | fait |
-| RF-INC-05 | Retour/échange client | S | Commandes | `POST /orders/{id}/return-request` | litige? → livraison | API | à faire |
+| RF-INC-05 | Retour/échange client | S | Commandes | `POST /orders/{id}/return-request` + app | litige, livraison | API+app | fait |
 | RF-INC-06 | Litige + preuves + arbitrage | S | Litiges | `POST /disputes`, `POST /admin/disputes/{id}/decide` | litige, preuve_litige | API | en cours |
 | RF-INC-07 | Suivi litiges | S | Litiges (admin) | `GET /disputes`, `GET /admin/disputes` | litige | API | en cours |
 | RF-INC-08 | Tiers autorisé / point relais | C | Livraison | `POST /deliveries/{id}/deliver` (type) | livraison, point_relais | API | à faire |
