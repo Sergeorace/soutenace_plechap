@@ -101,13 +101,13 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-LIV-01 | Livraison auto + manuelle | M | (serveur) + Commande manuelle | création interne, `POST /deliveries` | livraison | API | à faire |
+| RF-LIV-01 | Livraison auto + manuelle | M | (serveur) + Commande manuelle | création interne, `POST /deliveries` | livraison | API | fait |
 | RF-LIV-02 | Étiquette colis QR | M | Détail commande | `GET /deliveries/{id}/label` | livraison | API + widget | à faire |
-| RF-LIV-03 | Créneau + urgence | S | Tunnel commande | `POST /orders` (creneau, urgence) | livraison, tarif_livraison | API | à faire |
-| RF-LIV-04 | 3 modes d'attribution | M | Choix livreur (commerçant) | `POST /deliveries/{id}/assign`, `/deliveries/{id}/auto` | livraison, livreur | API | à faire |
-| RF-LIV-05 | Attribution auto 60 s | S | (serveur) + Missions | job `attribution` + Reverb | offre_course, disponibilite_livreur, position_gps | domaine + intégration | à faire |
+| RF-LIV-03 | Créneau + urgence | S | Tunnel commande | `POST /orders` (creneau, urgence) | livraison, tarif_livraison | API | en cours |
+| RF-LIV-04 | 3 modes d'attribution | M | Choix livreur (commerçant) | `POST /deliveries/{id}/assign`, `/deliveries/{id}/auto` | livraison, livreur | API | fait |
+| RF-LIV-05 | Attribution auto 60 s | S | (serveur) + Missions | job `attribution` + Reverb | offre_course, disponibilite_livreur, position_gps | domaine + intégration | fait |
 | RF-LIV-06 | Réattribution auto | S | (serveur) | job réattribution | offre_course, livraison | domaine | à faire |
-| RF-LIV-07 | Disponibilité livreur | M | Accueil livreur | `POST /couriers/me/availability` | disponibilite_livreur | API | à faire |
+| RF-LIV-07 | Disponibilité livreur | M | Accueil livreur | `POST /couriers/me/availability` | disponibilite_livreur | API | fait |
 | RF-LIV-08 | Regroupement courses | C | (serveur) | job regroupement | livraison | domaine | à faire |
 | RF-LIV-09 | Carte livreurs d'un commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries/map` | livraison, position_gps | API | à faire |
 
@@ -115,16 +115,16 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-LVR-01 | Accueil en ligne + offres | M | Accueil, Offre mission | `GET /courier/missions/offers`, `POST .../accept` | offre_course | API + widget | à faire |
-| RF-LVR-02 | Détail mission | M | Détail mission | `GET /courier/missions/{id}` | livraison, adresse, commande | API | à faire |
+| RF-LVR-01 | Accueil en ligne + offres | M | Accueil, Offre mission | `GET /courier/missions/offers`, `POST .../accept` | offre_course | API + widget | fait |
+| RF-LVR-02 | Détail mission | M | Détail mission | `GET /courier/missions/{id}` | livraison, adresse, commande | API | fait |
 | RF-LVR-03 | Navigation intégrée | M | Détail mission | url_launcher / flutter_map | — | widget | à faire |
-| RF-LVR-04 | Boutons statut larges | M | Mission (actions) | `POST /deliveries/{id}/status` | livraison, historique_livraison | API + domaine | à faire |
-| RF-LVR-05 | GPS arrière-plan | M | Mission (service) | `POST /couriers/me/positions` (batch) | position_gps | intégration | à faire |
+| RF-LVR-04 | Boutons statut larges | M | Mission (actions) | `POST /deliveries/{id}/status` | livraison, historique_livraison | API + domaine | fait |
+| RF-LVR-05 | GPS arrière-plan | M | Mission (service) | `POST /couriers/me/positions` (batch) | position_gps | intégration | en cours |
 | RF-LVR-06 | Mode économie | M | Paramètres | prefs locales + `PATCH /couriers/me` | — | widget | à faire |
 | RF-LVR-07 | Hors connexion livreur | S | File d'attente | rejeu idempotent | (file Drift) | intégration | à faire |
 | RF-LVR-08 | Portefeuille livreur | S | Gains, Retrait | `GET /courier/wallet`, `POST /courier/wallet/withdraw` | portefeuille, operation_portefeuille | API | à faire |
-| RF-LVR-09 | Caisse livreur | S | Caisse | `GET /courier/cash`, `POST /courier/cash/reverse` | caisse_livreur, reversement | API + domaine | à faire |
-| RF-LVR-10 | Signalement incident | S | Signalement | `POST /deliveries/{id}/incidents` | incident | API | à faire |
+| RF-LVR-09 | Caisse livreur | S | Caisse | `GET /courier/cash`, `POST /courier/cash/reverse` | caisse_livreur, reversement | API + domaine | en cours |
+| RF-LVR-10 | Signalement incident | S | Signalement | `POST /deliveries/{id}/incidents` | incident | API | fait |
 | RF-LVR-11 | SOS + partage trajet | C | Mission (SOS) | `POST /couriers/me/sos` | journal_audit, notification | API | à faire |
 | RF-LVR-12 | Parcours d'accueil | S | Tutoriel, Autorisations | onboarding local | — | widget | à faire |
 
@@ -132,15 +132,15 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-SUI-01 | Carte suivi | M | Suivi en direct | Reverb canal `delivery.{id}` | position_gps, livraison | intégration | à faire |
-| RF-SUI-02 | Position 5–10 s | M | Suivi en direct | `POST /couriers/me/positions` + Reverb | position_gps | intégration | à faire |
-| RF-SUI-03 | ETA + distance | M | Suivi en direct | calculé serveur (`GET /deliveries/{id}/eta`) | position_gps, zone | domaine | à faire |
-| RF-SUI-04 | Chronologie statuts | M | Suivi en direct | `GET /deliveries/{id}` (historique) | historique_livraison | API | à faire |
-| RF-SUI-05 | Ancienneté position | M | Suivi en direct | champ `age_seconds` | position_gps | domaine | à faire |
-| RF-SUI-06 | Page légère <150 Ko | M | Suivi par code (HTML) | `GET /suivi/{numero}` | livraison | perf + E2E | à faire |
+| RF-SUI-01 | Carte suivi | M | Suivi en direct | Reverb canal `delivery.{id}` | position_gps, livraison | intégration | en cours |
+| RF-SUI-02 | Position 5–10 s | M | Suivi en direct | `POST /couriers/me/positions` + Reverb | position_gps | intégration | en cours |
+| RF-SUI-03 | ETA + distance | M | Suivi en direct | calculé serveur (`GET /deliveries/{id}/eta`) | position_gps, zone | domaine | fait |
+| RF-SUI-04 | Chronologie statuts | M | Suivi en direct | `GET /deliveries/{id}` (historique) | historique_livraison | API | fait |
+| RF-SUI-05 | Ancienneté position | M | Suivi en direct | champ `age_seconds` | position_gps | domaine | fait |
+| RF-SUI-06 | Page légère <150 Ko | M | Suivi par code (HTML) | `GET /suivi/{numero}` | livraison | perf + E2E | fait |
 | RF-SUI-07 | Identité livreur | M | Suivi en direct | `GET /deliveries/{id}/courier` | livreur, utilisateur | API | à faire |
 | RF-SUI-08 | Suivi par SMS | S | (serveur) | job SMS étapes | notification, modele_message | job | à faire |
-| RF-SUI-09 | Carte colis commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries` | livraison | API | à faire |
+| RF-SUI-09 | Carte colis commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries` | livraison | API | fait |
 
 ## Module PAI — Paiements, caisse, reversements (11)
 
@@ -181,9 +181,9 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-CNF-01 | Code remise 4 chiffres | M | Livraison (code), Détail mission | `POST /deliveries/{id}/deliver` | livraison.code_remise_hache | domaine + API | à faire |
+| RF-CNF-01 | Code remise 4 chiffres | M | Livraison (code), Détail mission | `POST /deliveries/{id}/deliver` | livraison.code_remise_hache | domaine + API | fait |
 | RF-CNF-02 | Photos retrait/remise | S | Retrait, Livraison | `POST /deliveries/{id}/proofs` | preuve_livraison | API | à faire |
-| RF-CNF-03 | Géofence 150 m | S | Livraison | validation distance (PostGIS) | livraison, adresse.position | domaine | à faire |
+| RF-CNF-03 | Géofence 150 m | S | Livraison | validation distance (PostGIS) | livraison, adresse.position | domaine | fait |
 | RF-CNF-04 | Badge boutique vérifiée | S | Fiche boutique | `PATCH /admin/shops/{id}/verify` | boutique.statut | API | à faire |
 | RF-CNF-05 | Score fiabilité livreur | S | Profil livreur, admin | calculé + `GET /couriers/{id}/score` | livreur.note_moyenne, historique | domaine | à faire |
 | RF-CNF-06 | Liste noire + recours | S | Admin, Paramètres | `POST /admin/blacklist`, `POST /blacklist/{id}/appeal` | liste_noire | API | à faire |

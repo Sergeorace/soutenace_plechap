@@ -112,6 +112,25 @@ class DeliveryController extends Controller
         return response()->json(['livraison' => $this->payload($liv->fresh(), detail: true)]);
     }
 
+    /** Livreurs validés, pour l'attribution manuelle (RF-LIV-04). */
+    public function couriers(): JsonResponse
+    {
+        $livreurs = Livreur::query()
+            ->where('statut_validation', 'valide')
+            ->with('utilisateur:id,nom,telephone')
+            ->get()
+            ->map(fn ($l) => [
+                'id' => $l->id,
+                'nom' => $l->utilisateur?->nom,
+                'telephone' => $l->utilisateur?->telephone,
+                'vehicule' => $l->vehicule,
+                'plaque' => $l->plaque,
+                'disponibilite' => $l->disponibilite?->etat ?? 'indisponible',
+            ]);
+
+        return response()->json(['livreurs' => $livreurs]);
+    }
+
     /** Résolution d'une livraison visible pour l'utilisateur (client, boutique, admin). */
     private function findVisible(Request $request, string $id): Livraison
     {

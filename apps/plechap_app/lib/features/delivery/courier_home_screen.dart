@@ -1,0 +1,293 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:plechap_core/plechap_core.dart';
+import 'package:plechap_l10n/plechap_l10n.dart';
+
+import 'courier_mission_screen.dart';
+import 'delivery_labels.dart';
+import 'providers.dart';
+
+final _courierProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
+  (ref) => ref.watch(deliveryRepositoryProvider).courierMissions(),
+);
+
+final _profileProvider = FutureProvider.autoDispose<Map<String, dynamic>>(
+  (ref) => ref.watch(deliveryRepositoryProvider).courierProfile(),
+);
+
+/// Accueil de l'application livreur (RF-LVR-01/02/03) : offres de course,
+/// missions actives, disponibilité, solde de caisse.
+class CourierHomeScreen extends ConsumerWidget {
+  const CourierHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final profile = ref.watch(_profileProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.courierHome)),
+      body: profile.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+        data: (p) {
+          if (p['inscrit'] != true) {
+            return _RegisterForm(onDone: () {
+              ref.invalidate(_profileProvider);
+              ref.invalidate(_courierProvider);
+            });
+          }
+          final livreur = p['livreur'] as Map<String, dynamic>?;
+          if ((livreur?['statut_validation'] as String?) != 'valide') {
+            return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(l10n.courierPending)));
+          }
+          return _missions(context, ref, l10n);
+        },
+      ),
+    );
+  }
+
+  Widget _missions(BuildContext context, WidgetRef ref, AppLocalizations l10n) {
+    final data = ref.watch(_courierProvider);
+    return data.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(e.toString()),
+              const SizedBox(height: 12),
+              FilledButton(onPressed: () => ref.invalidate(_courierProvider), child: Text(l10n.retry)),
+            ],
+          ),
+        ),
+        data: (d) => RefreshIndicator(
+          onRefresh: () async => ref.invalidate(_courierProvider),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              _DisponibiliteBar(disponibilite: d['disponibilite'] as String? ?? 'indisponible'),
+              const SizedBox(height: 12),
+              _CaisseCard(solde: (d['solde_caisse'] as num?) ?? 0),
+              const SizedBox(height: 16),
+              Text(l10n.offers, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              for (final o in (d['offres'] as List? ?? const [])) _OffreCard(offre: Map<String, dynamic>.from(o as Map)),
+              if ((d['offres'] as List? ?? const []).isEmpty)
+                Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l10n.noMissions)),
+              const SizedBox(height: 16),
+              Text(l10n.missions, style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              for (final m in (d['missions'] as List? ?? const [])) _MissionCard(mission: Map<String, dynamic>.from(m as Map)),
+              if ((d['missions'] as List? ?? const []).isEmpty)
+                Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(l10n.noMissions)),
+            ],
+          ),
+        ),
+    );
+  }
+}
+
+/// Formulaire d'inscription livreur (véhicule + plaque) — RF-LVR-01.
+class _RegisterForm extends ConsumerStatefulWidget {
+  const _RegisterForm({required this.onDone});
+
+  final VoidCallback onDone;
+
+  @override
+  ConsumerState<_RegisterForm> createState() => _RegisterFormState();
+}
+
+class _RegisterFormState extends ConsumerState<_RegisterForm> {
+  final _vehicule = TextEditingController();
+  final _plaque = TextEditingController();
+  bool _busy = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(l10n.courierRegister, style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 16),
+            TextField(controller: _vehicule, decoration: InputDecoration(labelText: l10n.vehicle)),
+            const SizedBox(height: 12),
+            TextField(controller: _plaque, decoration: InputDecoration(labelText: l10n.plate)),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _busy ? null : _submit,
+              child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(l10n.confirm),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _submit() async {
+    if (_vehicule.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    try {
+      await ref.read(deliveryRepositoryProvider).courierRegister(
+            _vehicule.text.trim(),
+            plaque: _plaque.text.trim().isEmpty ? null : _plaque.text.trim(),
+          );
+      widget.onDone();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+}
+
+class _DisponibiliteBar extends ConsumerWidget {
+  const _DisponibiliteBar({required this.disponibilite});
+
+  final String disponibilite;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final actif = disponibilite == 'disponible';
+    final label = switch (disponibilite) {
+      'disponible' => l10n.available,
+      'pause' => l10n.onBreak,
+      'en_mission' => l10n.missions,
+      _ => l10n.unavailable,
+    };
+
+    return Card(
+      child: SwitchListTile(
+        secondary: Icon(actif ? Icons.check_circle : Icons.pause_circle, color: actif ? Colors.green : Colors.grey),
+        title: Text('${l10n.availability} : $label'),
+        value: actif,
+        onChanged: (v) async {
+          try {
+            await ref.read(deliveryRepositoryProvider).setAvailability(v ? 'disponible' : 'indisponible');
+            ref.invalidate(_courierProvider);
+          } catch (_) {/* silencieux */}
+        },
+      ),
+    );
+  }
+}
+
+class _CaisseCard extends StatelessWidget {
+  const _CaisseCard({required this.solde});
+
+  final num solde;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.payments_outlined),
+        title: Text(l10n.cashBalance),
+        trailing: Text(Format.money(solde)),
+      ),
+    );
+  }
+}
+
+class _OffreCard extends ConsumerWidget {
+  const _OffreCard({required this.offre});
+
+  final Map<String, dynamic> offre;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final retrait = offre['retrait'] as Map<String, dynamic>?;
+    final destination = offre['destination'] as Map<String, dynamic>?;
+
+    return Card(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.missionGain(Format.money((offre['gain'] as num?) ?? 0)),
+                style: const TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text('${l10n.pickup} : ${retrait?['nom'] ?? retrait?['adresse'] ?? ''}'),
+            Text('${l10n.destination} : ${destination?['quartier'] ?? ''}'),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => _repondre(context, ref, accepter: true),
+                    child: Text(l10n.accept),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => _repondre(context, ref, accepter: false),
+                    child: Text(l10n.decline),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _repondre(BuildContext context, WidgetRef ref, {required bool accepter}) async {
+    try {
+      final repo = ref.read(deliveryRepositoryProvider);
+      if (accepter) {
+        await repo.acceptOffer(offre['id'] as String);
+      } else {
+        await repo.declineOffer(offre['id'] as String);
+      }
+      ref.invalidate(_courierProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+}
+
+class _MissionCard extends StatelessWidget {
+  const _MissionCard({required this.mission});
+
+  final Map<String, dynamic> mission;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final adresse = mission['adresse'] as Map<String, dynamic>?;
+
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.delivery_dining),
+        title: Text(l10n.deliveryNumber(mission['numero_suivi'] as String? ?? '')),
+        subtitle: Text(
+          [
+            deliveryStatutLabelOf(l10n, mission['statut'] as String? ?? ''),
+            if (adresse?['quartier'] != null) adresse!['quartier'] as String,
+          ].join(' · '),
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CourierMissionScreen(missionId: mission['id'] as String),
+          ),
+        ),
+      ),
+    );
+  }
+}

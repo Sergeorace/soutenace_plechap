@@ -162,5 +162,80 @@
                 "type": "int"
             }
         }
-    }
+    },
+    "myDeliveries": "Mes livraisons",
+    "deliveryNumber": "Livraison {numero}",
+    "@deliveryNumber": {
+        "placeholders": {
+            "numero": {
+                "type": "String"
+            }
+        }
+    },
+    "trackingTitle": "Suivi de livraison",
+    "trackPublic": "Suivre ma livraison",
+    "etaMinutes": "≈ {minutes} min",
+    "@etaMinutes": {
+        "placeholders": {
+            "minutes": {
+                "type": "int"
+            }
+        }
+    },
+    "courierHome": "Espace livreur",
+    "courierRegister": "Devenir livreur",
+    "vehicle": "Véhicule",
+    "plate": "Plaque",
+    "availability": "Disponibilité",
+    "available": "Disponible",
+    "unavailable": "Indisponible",
+    "onBreak": "En pause",
+    "missions": "Missions",
+    "offers": "Offres de course",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "missionGain": "Gain : {gain}",
+    "@missionGain": {
+        "placeholders": {
+            "gain": {
+                "type": "String"
+            }
+        }
+    },
+    "deliver": "Marquer livrée",
+    "deliveryCode": "Code de remise",
+    "confirmDelivery": "Confirmer la remise",
+    "reportIncident": "Déclarer un incident",
+    "incidentMotif": "Motif",
+    "incidentDescription": "Description",
+    "pickup": "Retrait",
+    "destination": "Destination",
+    "cashBalance": "Solde espèces",
+    "courierPending": "Compte livreur en attente de validation.",
+    "noMissions": "Aucune mission en cours.",
+    "shopDeliveries": "Livraisons",
+    "assignCourier": "Assigner un livreur",
+    "sendOffers": "Envoyer une offre (60 s)",
+    "offersSent": "{count, plural, =0{aucune offre envoyée} =1{1 offre envoyée} other{{count} offres envoyées}}",
+    "@offersSent": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "viewTracking": "Suivre",
+    "dlvWaitingCourier": "En attente livreur",
+    "dlvAssigned": "Livreur assigné",
+    "dlvAccepted": "Mission acceptée",
+    "dlvToPickup": "Vers le retrait",
+    "dlvPickedUp": "Colis récupéré",
+    "dlvArrived": "Arrivé à destination",
+    "dlvFailed": "Échec de livraison",
+    "dlvRescheduled": "Reprogrammée",
+    "dlvReturned": "Retournée",
+    "nextStep": "Étape suivante",
+    "codeDelivered": "Remise confirmée.",
+    "courierMode": "Mode livreur",
+    "historyTitle": "Historique"
 }

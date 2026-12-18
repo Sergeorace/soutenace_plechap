@@ -1029,6 +1029,331 @@ paths:
       responses:
         '200':
           description: Statut mis à jour
+
+  # --- Phase 4 : livraison, livreur, suivi ---
+  /tracking/{numero}:
+    get:
+      tags: [tracking]
+      summary: Suivi public d'une livraison par numéro (RF-SUI-01/02/05)
+      operationId: trackDelivery
+      parameters:
+        - {name: numero, in: path, required: true, schema: {type: string, example: 'LV-251218-0001'}}
+      responses:
+        '200':
+          description: Statut, position livreur (si < 120 s), ETA, historique
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /deliveries/mine:
+    get:
+      tags: [deliveries]
+      summary: Livraisons du client connecté
+      operationId: myDeliveries
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Liste des livraisons"}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+
+  /deliveries/{id}:
+    get:
+      tags: [deliveries]
+      summary: Détail d'une livraison (client, boutique, livreur, admin)
+      operationId: showDelivery
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Livraison + ETA + position + historique + offres"}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+
+  /deliveries/{id}/cancel:
+    post:
+      tags: [deliveries]
+      summary: Annulation client (avant attribution)
+      operationId: cancelDelivery
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Livraison annulée"}
+        '422': {description: "Déjà en cours"}
+
+  /deliveries/{id}/assign:
+    post:
+      tags: [deliveries]
+      summary: Attribution manuelle d'un livreur (RF-LIV-04)
+      operationId: assignDelivery
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [livreur_id]
+              properties: {livreur_id: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Livraison assignée (statut assignee)"}
+        '422': {description: "Livreur non validé ou livraison non attribuable"}
+
+  /deliveries/{id}/offers:
+    post:
+      tags: [deliveries]
+      summary: Attribution automatique — offre 60 s aux livreurs dispo (RF-LIV-05)
+      operationId: sendDeliveryOffers
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: {duree_secondes: {type: integer, default: 60}}
+      responses:
+        '200': {description: "Offres créées et diffusées (Reverb mission.offered)"}
+
+  /deliveries/{id}/status:
+    post:
+      tags: [deliveries]
+      summary: Transition de statut (boutique/admin)
+      operationId: deliveryStatus
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut: {type: string}
+                commentaire: {type: string, nullable: true}
+      responses:
+        '200': {description: "Statut mis à jour + historique + broadcast"}
+
+  /livreurs:
+    get:
+      tags: [deliveries]
+      summary: Livreurs validés (attribution manuelle)
+      operationId: listCouriers
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Liste des livreurs validés"}
+
+  /shops/{shop}/deliveries:
+    get:
+      tags: [deliveries]
+      summary: File des livraisons d'une boutique (RF-SUI-09)
+      operationId: shopDeliveries
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+        - {name: statut, in: query, schema: {type: string}}
+      responses:
+        '200': {description: "Liste paginée des livraisons"}
+
+  /courier/profile:
+    get:
+      tags: [courier]
+      summary: Profil livreur + disponibilité (inscrit=false si absent)
+      operationId: courierProfile
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Profil livreur"}
+
+  /courier/register:
+    post:
+      tags: [courier]
+      summary: Inscription livreur (véhicule, plaque) — statut en_attente
+      operationId: courierRegister
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [vehicule]
+              properties:
+                vehicule: {type: string, maxLength: 50}
+                plaque: {type: string, nullable: true, maxLength: 20}
+      responses:
+        '201': {description: "Profil créé"}
+
+  /courier/availability:
+    post:
+      tags: [courier]
+      summary: Disponibilité livreur (RF-LVR-02)
+      operationId: courierAvailability
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [etat]
+              properties: {etat: {type: string, enum: [disponible, indisponible, pause]}}
+      responses:
+        '200': {description: "Disponibilité enregistrée"}
+
+  /courier/missions:
+    get:
+      tags: [courier]
+      summary: Missions actives + offres en attente + solde caisse (RF-LVR-01/03)
+      operationId: courierMissions
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Missions, offres, disponibilité, solde"}
+        '403': {description: "Compte non validé"}
+
+  /courier/missions/{id}:
+    get:
+      tags: [courier]
+      summary: Détail d'une mission (RF-LVR-02)
+      operationId: courierMission
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Mission + historique"}
+
+  /courier/missions/{id}/status:
+    post:
+      tags: [courier]
+      summary: Transition de mission livreur (RF-LVR-04)
+      operationId: courierMissionStatus
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut]
+              properties:
+                statut: {type: string}
+                commentaire: {type: string, nullable: true}
+                position:
+                  type: object
+                  properties:
+                    latitude: {type: number}
+                    longitude: {type: number}
+      responses:
+        '200': {description: "Statut mis à jour"}
+
+  /courier/missions/{id}/deliver:
+    post:
+      tags: [courier]
+      summary: Preuve de livraison — code 4 chiffres + géofence 150 m (RF-CNF-01/03)
+      operationId: courierDeliver
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: {type: string, maxLength: 10, nullable: true}
+                latitude: {type: number, nullable: true}
+                longitude: {type: number, nullable: true}
+                photo_url: {type: string, nullable: true}
+      responses:
+        '200': {description: "Livraison marquée livrée"}
+        '422': {description: "Code incorrect ou hors géofence"}
+
+  /courier/missions/{id}/incident:
+    post:
+      tags: [courier]
+      summary: Déclaration d'incident (RF-LVR-10)
+      operationId: courierIncident
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motif]
+              properties:
+                motif: {type: string, maxLength: 100}
+                description: {type: string, nullable: true}
+                photo_url: {type: string, nullable: true}
+      responses:
+        '201': {description: "Incident enregistré"}
+
+  /courier/offers/{offre}/accept:
+    post:
+      tags: [courier]
+      summary: Accepte une offre de course → attribution
+      operationId: courierAcceptOffer
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: offre, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Mission assignée"}
+        '422': {description: "Offre expirée ou déjà traitée"}
+
+  /courier/offers/{offre}/decline:
+    post:
+      tags: [courier]
+      summary: Refuse une offre de course
+      operationId: courierDeclineOffer
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: offre, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Offre refusée"}
+
+  /courier/positions:
+    post:
+      tags: [courier]
+      summary: Batch de positions GPS (RF-LVR-05) — broadcast Reverb position.updated
+      operationId: courierPositions
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [positions]
+              properties:
+                positions:
+                  type: array
+                  minItems: 1
+                  maxItems: 200
+                  items:
+                    type: object
+                    required: [latitude, longitude]
+                    properties:
+                      latitude: {type: number}
+                      longitude: {type: number}
+                      vitesse: {type: number, nullable: true}
+                      releve_le: {type: string, format: date-time, nullable: true}
+      responses:
+        '201': {description: "Positions enregistrées"}
+
+  /courier/cash:
+    get:
+      tags: [courier]
+      summary: Solde de caisse livreur (RF-LVR-09)
+      operationId: courierCash
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: "Solde espèces, plafond, devise"}
+
 components:
   securitySchemes:
     bearerAuth:

@@ -948,6 +948,288 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =0{aucun article} =1{1 article} other{{count} articles}}'**
   String itemsInOrder(int count);
+
+  /// No description provided for @myDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes livraisons'**
+  String get myDeliveries;
+
+  /// No description provided for @deliveryNumber.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison {numero}'**
+  String deliveryNumber(String numero);
+
+  /// No description provided for @trackingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivi de livraison'**
+  String get trackingTitle;
+
+  /// No description provided for @trackPublic.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre ma livraison'**
+  String get trackPublic;
+
+  /// No description provided for @etaMinutes.
+  ///
+  /// In fr, this message translates to:
+  /// **'≈ {minutes} min'**
+  String etaMinutes(int minutes);
+
+  /// No description provided for @courierHome.
+  ///
+  /// In fr, this message translates to:
+  /// **'Espace livreur'**
+  String get courierHome;
+
+  /// No description provided for @courierRegister.
+  ///
+  /// In fr, this message translates to:
+  /// **'Devenir livreur'**
+  String get courierRegister;
+
+  /// No description provided for @vehicle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Véhicule'**
+  String get vehicle;
+
+  /// No description provided for @plate.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plaque'**
+  String get plate;
+
+  /// No description provided for @availability.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponibilité'**
+  String get availability;
+
+  /// No description provided for @available.
+  ///
+  /// In fr, this message translates to:
+  /// **'Disponible'**
+  String get available;
+
+  /// No description provided for @unavailable.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indisponible'**
+  String get unavailable;
+
+  /// No description provided for @onBreak.
+  ///
+  /// In fr, this message translates to:
+  /// **'En pause'**
+  String get onBreak;
+
+  /// No description provided for @missions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Missions'**
+  String get missions;
+
+  /// No description provided for @offers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offres de course'**
+  String get offers;
+
+  /// No description provided for @accept.
+  ///
+  /// In fr, this message translates to:
+  /// **'Accepter'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Refuser'**
+  String get decline;
+
+  /// No description provided for @missionGain.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gain : {gain}'**
+  String missionGain(String gain);
+
+  /// No description provided for @deliver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer livrée'**
+  String get deliver;
+
+  /// No description provided for @deliveryCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de remise'**
+  String get deliveryCode;
+
+  /// No description provided for @confirmDelivery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer la remise'**
+  String get confirmDelivery;
+
+  /// No description provided for @reportIncident.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer un incident'**
+  String get reportIncident;
+
+  /// No description provided for @incidentMotif.
+  ///
+  /// In fr, this message translates to:
+  /// **'Motif'**
+  String get incidentMotif;
+
+  /// No description provided for @incidentDescription.
+  ///
+  /// In fr, this message translates to:
+  /// **'Description'**
+  String get incidentDescription;
+
+  /// No description provided for @pickup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retrait'**
+  String get pickup;
+
+  /// No description provided for @destination.
+  ///
+  /// In fr, this message translates to:
+  /// **'Destination'**
+  String get destination;
+
+  /// No description provided for @cashBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde espèces'**
+  String get cashBalance;
+
+  /// No description provided for @courierPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compte livreur en attente de validation.'**
+  String get courierPending;
+
+  /// No description provided for @noMissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune mission en cours.'**
+  String get noMissions;
+
+  /// No description provided for @shopDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraisons'**
+  String get shopDeliveries;
+
+  /// No description provided for @assignCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Assigner un livreur'**
+  String get assignCourier;
+
+  /// No description provided for @sendOffers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer une offre (60 s)'**
+  String get sendOffers;
+
+  /// No description provided for @offersSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune offre envoyée} =1{1 offre envoyée} other{{count} offres envoyées}}'**
+  String offersSent(int count);
+
+  /// No description provided for @viewTracking.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre'**
+  String get viewTracking;
+
+  /// No description provided for @dlvWaitingCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'En attente livreur'**
+  String get dlvWaitingCourier;
+
+  /// No description provided for @dlvAssigned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur assigné'**
+  String get dlvAssigned;
+
+  /// No description provided for @dlvAccepted.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mission acceptée'**
+  String get dlvAccepted;
+
+  /// No description provided for @dlvToPickup.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vers le retrait'**
+  String get dlvToPickup;
+
+  /// No description provided for @dlvPickedUp.
+  ///
+  /// In fr, this message translates to:
+  /// **'Colis récupéré'**
+  String get dlvPickedUp;
+
+  /// No description provided for @dlvArrived.
+  ///
+  /// In fr, this message translates to:
+  /// **'Arrivé à destination'**
+  String get dlvArrived;
+
+  /// No description provided for @dlvFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec de livraison'**
+  String get dlvFailed;
+
+  /// No description provided for @dlvRescheduled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reprogrammée'**
+  String get dlvRescheduled;
+
+  /// No description provided for @dlvReturned.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retournée'**
+  String get dlvReturned;
+
+  /// No description provided for @nextStep.
+  ///
+  /// In fr, this message translates to:
+  /// **'Étape suivante'**
+  String get nextStep;
+
+  /// No description provided for @codeDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remise confirmée.'**
+  String get codeDelivered;
+
+  /// No description provided for @courierMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mode livreur'**
+  String get courierMode;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique'**
+  String get historyTitle;
 }
 
 class _AppLocalizationsDelegate

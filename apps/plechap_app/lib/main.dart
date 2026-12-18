@@ -9,6 +9,9 @@ import 'package:plechap_l10n/plechap_l10n.dart';
 
 import 'features/account/account_screen.dart';
 import 'features/auth/auth_controller.dart';
+import 'features/delivery/courier_home_screen.dart';
+import 'features/delivery/delivery_tracking_screen.dart';
+import 'features/delivery/my_deliveries_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/order/cart_screen.dart';
 import 'features/order/checkout_screen.dart';
@@ -31,7 +34,7 @@ void main() {
 /// restent privés.
 bool _isPublicPath(String location) {
   const exact = {'/', '/login', '/catalogue', '/panier', '/commande', '/boutiques'};
-  if (exact.contains(location)) return true;
+  if (exact.contains(location) || location == '/suivi' || location.startsWith('/suivi/')) return true;
   for (final prefix in ['/articles/', '/boutiques/', '/pages/']) {
     if (location.startsWith(prefix)) {
       final rest = location.substring(prefix.length);
@@ -67,6 +70,9 @@ class PlechapApp extends ConsumerWidget {
         GoRoute(path: '/panier', builder: (_, _) => const CartScreen()),
         GoRoute(path: '/commande', builder: (_, _) => const CheckoutScreen()),
 
+        // --- Suivi public d'une livraison (sans compte) ---
+        GoRoute(path: '/suivi/:numero', builder: (_, state) => DeliveryTrackingScreen(numero: state.pathParameters['numero']!)),
+
         // --- Authentification ---
         GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
 
@@ -85,6 +91,8 @@ class PlechapApp extends ConsumerWidget {
         ),
         GoRoute(path: '/admin/boutiques', builder: (_, _) => const AdminShopsScreen()),
         GoRoute(path: '/mes-commandes', builder: (_, _) => const MyOrdersScreen()),
+        GoRoute(path: '/mes-livraisons', builder: (_, _) => const MyDeliveriesScreen()),
+        GoRoute(path: '/livreur', builder: (_, _) => const CourierHomeScreen()),
         GoRoute(
           path: '/boutiques/:id/commandes',
           builder: (_, state) => ShopOrdersScreen(shopId: state.pathParameters['id']!),

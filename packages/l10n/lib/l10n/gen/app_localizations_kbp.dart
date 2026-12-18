@@ -459,4 +459,160 @@ class AppLocalizationsKbp extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get myDeliveries => 'Mes livraisons';
+
+  @override
+  String deliveryNumber(String numero) {
+    return 'Livraison $numero';
+  }
+
+  @override
+  String get trackingTitle => 'Suivi de livraison';
+
+  @override
+  String get trackPublic => 'Suivre ma livraison';
+
+  @override
+  String etaMinutes(int minutes) {
+    return '≈ $minutes min';
+  }
+
+  @override
+  String get courierHome => 'Espace livreur';
+
+  @override
+  String get courierRegister => 'Devenir livreur';
+
+  @override
+  String get vehicle => 'Véhicule';
+
+  @override
+  String get plate => 'Plaque';
+
+  @override
+  String get availability => 'Disponibilité';
+
+  @override
+  String get available => 'Disponible';
+
+  @override
+  String get unavailable => 'Indisponible';
+
+  @override
+  String get onBreak => 'En pause';
+
+  @override
+  String get missions => 'Missions';
+
+  @override
+  String get offers => 'Offres de course';
+
+  @override
+  String get accept => 'Accepter';
+
+  @override
+  String get decline => 'Refuser';
+
+  @override
+  String missionGain(String gain) {
+    return 'Gain : $gain';
+  }
+
+  @override
+  String get deliver => 'Marquer livrée';
+
+  @override
+  String get deliveryCode => 'Code de remise';
+
+  @override
+  String get confirmDelivery => 'Confirmer la remise';
+
+  @override
+  String get reportIncident => 'Déclarer un incident';
+
+  @override
+  String get incidentMotif => 'Motif';
+
+  @override
+  String get incidentDescription => 'Description';
+
+  @override
+  String get pickup => 'Retrait';
+
+  @override
+  String get destination => 'Destination';
+
+  @override
+  String get cashBalance => 'Solde espèces';
+
+  @override
+  String get courierPending => 'Compte livreur en attente de validation.';
+
+  @override
+  String get noMissions => 'Aucune mission en cours.';
+
+  @override
+  String get shopDeliveries => 'Livraisons';
+
+  @override
+  String get assignCourier => 'Assigner un livreur';
+
+  @override
+  String get sendOffers => 'Envoyer une offre (60 s)';
+
+  @override
+  String offersSent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offres envoyées',
+      one: '1 offre envoyée',
+      zero: 'aucune offre envoyée',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get viewTracking => 'Suivre';
+
+  @override
+  String get dlvWaitingCourier => 'En attente livreur';
+
+  @override
+  String get dlvAssigned => 'Livreur assigné';
+
+  @override
+  String get dlvAccepted => 'Mission acceptée';
+
+  @override
+  String get dlvToPickup => 'Vers le retrait';
+
+  @override
+  String get dlvPickedUp => 'Colis récupéré';
+
+  @override
+  String get dlvArrived => 'Arrivé à destination';
+
+  @override
+  String get dlvFailed => 'Échec de livraison';
+
+  @override
+  String get dlvRescheduled => 'Reprogrammée';
+
+  @override
+  String get dlvReturned => 'Retournée';
+
+  @override
+  String get nextStep => 'Étape suivante';
+
+  @override
+  String get codeDelivered => 'Remise confirmée.';
+
+  @override
+  String get courierMode => 'Mode livreur';
+
+  @override
+  String get historyTitle => 'Historique';
 }

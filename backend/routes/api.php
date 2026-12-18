@@ -125,6 +125,7 @@ Route::prefix('v1')->group(function () {
 
         // --- Livraisons (RF-LIV-01/04/05, RF-SUI-01/04/06) ---
         Route::get('/deliveries/mine', [DeliveryController::class, 'mine']);
+        Route::get('/livreurs', [DeliveryController::class, 'couriers']);
         Route::get('/shops/{shop}/deliveries', [DeliveryController::class, 'indexForShop']);
         Route::get('/deliveries/{id}', [DeliveryController::class, 'show']);
         Route::post('/deliveries/{id}/cancel', [DeliveryController::class, 'cancel']);

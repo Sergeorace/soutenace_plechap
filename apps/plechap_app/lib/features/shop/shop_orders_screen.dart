@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../delivery/shop_deliveries_screen.dart';
 import '../order/cart_controller.dart';
 import '../order/my_orders_screen.dart';
 import 'providers.dart' as shop_providers;
@@ -36,6 +37,13 @@ class _ShopOrdersScreenState extends ConsumerState<ShopOrdersScreen> {
       appBar: AppBar(
         title: Text('${l10n.shopOrders} — ${widget.shopNom ?? ''}'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.two_wheeler),
+            tooltip: AppLocalizations.of(context).shopDeliveries,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => ShopDeliveriesScreen(shopId: widget.shopId)),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.add_shopping_cart),
             tooltip: l10n.manualOrder,

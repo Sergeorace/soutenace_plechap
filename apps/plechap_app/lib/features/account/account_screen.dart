@@ -50,6 +50,19 @@ class AccountScreen extends ConsumerWidget {
             onTap: () => context.push('/mes-commandes'),
           ),
           _MenuTile(
+            icon: Icons.two_wheeler,
+            title: l10n.myDeliveries,
+            subtitle: l10n.trackingTitle,
+            onTap: () => context.push('/mes-livraisons'),
+          ),
+          if (user?.roles.contains('livreur') == true)
+            _MenuTile(
+              icon: Icons.delivery_dining,
+              title: l10n.courierHome,
+              subtitle: l10n.courierMode,
+              onTap: () => context.push('/livreur'),
+            ),
+          _MenuTile(
             icon: Icons.storefront_outlined,
             title: l10n.merchantSpace,
             subtitle: l10n.myShops,
