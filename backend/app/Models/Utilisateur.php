@@ -3,14 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\BaseModel;
+use Illuminate\Auth\Authenticatable as AuthenticatableTrait;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Laravel\Sanctum\HasApiTokens;
 
-class Utilisateur extends BaseModel
+class Utilisateur extends BaseModel implements Authenticatable
 {
-    use HasApiTokens;
+    use AuthenticatableTrait, HasApiTokens;
 
     protected $table = 'utilisateur';
 

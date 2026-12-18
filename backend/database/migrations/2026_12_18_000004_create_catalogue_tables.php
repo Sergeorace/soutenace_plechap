@@ -36,6 +36,7 @@ return new class extends Migration
             $table->unsignedBigInteger('prix'); // FCFA
             $table->string('devise', 3)->default('XOF');
             $table->string('etat', 30)->default('brouillon');
+            $table->string('etat_produit', 20)->nullable(); // neuf | occasion (RF-ART-01)
             $table->string('taille_colis', 30)->nullable();
             $table->integer('stock')->nullable();
             $table->boolean('suivi_stock')->default(false);
@@ -49,6 +50,10 @@ return new class extends Migration
             $table->index(['boutique_id', 'etat']);
             $table->index('categorie_id');
         });
+
+        DB::statement("ALTER TABLE article ADD CONSTRAINT article_etat_check CHECK (etat IN ('brouillon','publie','masque','epuise','archive'))");
+        DB::statement("ALTER TABLE article ADD CONSTRAINT article_etat_produit_check CHECK (etat_produit IS NULL OR etat_produit IN ('neuf','occasion'))");
+        DB::statement("ALTER TABLE article ADD CONSTRAINT article_taille_colis_check CHECK (taille_colis IS NULL OR taille_colis IN ('petit','moyen','volumineux','fragile'))");
 
         Schema::create('photo_article', function (Blueprint $table) {
             $table->uuid('id')->primary();

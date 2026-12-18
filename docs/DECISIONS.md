@@ -34,6 +34,7 @@
 | E13 | Code promo | Table `code_promo` (code, type, valeur, debut, fin, limite, boutique_id nullable) pour RF-ART-08/CMD-11 (priorité C, créée dès la phase 1 pour éviter une migration tardive). |
 | E14 | Devise et fuseau | Devise `XOF` (FCFA BCEAO) stockée sur chaque montant ; fuseau `Africa/Lome` (= UTC+0) pour l'affichage ; dates stockées en UTC. |
 | E15 | Clés uniques | `avis(auteur_id, cible_type, cible_id)`, `favori(utilisateur_id, article_id)`, `ligne_panier(panier_id, article_id, variante_article_id)` avec COALESCE pour les variantes nulles. |
+| E22 | État article ambigu | Le MPD n'a qu'une colonne `article.etat`. RF-ART-01 exige « état (neuf ou occasion) » et RF-ART-04 le cycle de vie (brouillon, publié, masqué, épuisé, archivé). Décision : `article.etat` = cycle de vie (CHECK), nouvelle colonne `article.etat_produit` ∈ {neuf, occasion} (CHECK) ; `taille_colis` ∈ {petit, moyen, volumineux, fragile} (CHECK). |
 
 ## Environnement de développement (poste Windows, sans Docker)
 
@@ -43,7 +44,7 @@
 | E17 | PostgreSQL portable | Binaires officiels EDB 17.12 (ZIP, sans installation) dans `C:\Users\serge\dev-tools\pgsql`, cluster `data/pgdata`, **port 55432** (le port 5432 est refusé par le pare-feu Windows sur ce poste). Rôle `plechap`, base `plechap`, mot de passe dans `backend/.env` (non versionné). |
 | E18 | PostGIS | Bundle OSGeo `postgis-bundle-pg17-3.7.0x64.zip` fusionné dans l'installation PostgreSQL ; `CREATE EXTENSION postgis` vérifié (3.7). Conflit OpenSSL résolu en restaurant les DLL EDB d'origine (`libcrypto`, `libssl`, `libcurl`). |
 | E19 | Redis | Redis 5.0.14.1 portable (build Windows tporadowski) sur `127.0.0.1:6379`, DÉMARRE via `scripts/dev-services-up.sh`. phpredis 6.3.0 côté PHP. |
-| E20 | Stockage S3 | **SeaweedFS 4.58** (`weed server -s3`, port 8333, bucket `plechap`) remplace MinIO : le projet open source MinIO est archivé et ne publie plus de binaires. Laravel `FILESYSTEM_DISK=s3` avec `AWS_ENDPOINT`. |
+| E20 | Stockage S3 | **SeaweedFS 4.58** (`weed server -s3`, port 8333, bucket `plechap`) remplace MinIO : le projet open source MinIO est archivé et ne publie plus de binaires. Laravel `FILESYSTEM_DISK=s3` avec `AWS_ENDPOINT`. Bucket créé une fois via `echo "s3.bucket.create -name plechap" \| weed shell`. `league/flysystem-aws-s3-v3` requis (non installé par défaut par Laravel). |
 | E21 | Services | `scripts/dev-services-up.sh` / `dev-services-down.sh` pour démarrer/arrêter PostgreSQL, Redis et SeaweedFS. En production : Docker Compose + services managés (cf. docker-compose.yml backend). |
 
 | E22 | Codes de statut | Les colonnes `statut`/`etat`/`reponse` stockent des **codes snake_case** (`en_attente_confirmation`, `en_cours_livraison`…) correspondant aux libellés du ch. 14 ; la correspondance code↔libellé vit dans `packages/l10n` (ARB) pour l'affichage. |

@@ -8,8 +8,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(RoleSeeder::class);
-        // Seeders métier (catalogue, zones, tarifs, offres d'abonnement)
-        // ajoutés par module aux phases suivantes.
+        $this->call([
+            RoleSeeder::class,
+            CategorieSeeder::class,
+            PageInformationSeeder::class,
+            DemoSeeder::class,
+            // Seeders métier complémentaires (abonnements, zones, tarifs)
+            // ajoutés par module aux phases suivantes.
+        ]);
     }
 }
