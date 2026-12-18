@@ -7,14 +7,21 @@ use App\Models\Article;
 use App\Models\Avis;
 use App\Models\Boutique;
 use App\Models\Categorie;
+use App\Models\Commande;
 use App\Models\EcritureComptable;
 use App\Models\FactureAbonnement;
+use App\Models\LigneCommande;
 use App\Models\ListeNoire;
+use App\Models\Livraison;
+use App\Models\Livreur;
 use App\Models\OffreAbonnement;
 use App\Models\Role;
 use App\Models\Utilisateur;
+use App\Services\Livraison\DeliveryService;
+use Database\Seeders\ModeleMessageSeeder;
 use Database\Seeders\OffreAbonnementSeeder;
 use Database\Seeders\RoleSeeder;
+use Database\Seeders\ZoneSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -28,6 +35,8 @@ class Phase11Test extends TestCase
         parent::setUp();
         $this->seed(RoleSeeder::class);
         $this->seed(OffreAbonnementSeeder::class);
+        $this->seed(ModeleMessageSeeder::class);
+        $this->seed(ZoneSeeder::class);
     }
 
     private function utilisateur(): Utilisateur
@@ -170,6 +179,48 @@ class Phase11Test extends TestCase
         // Non-admin refusé.
         Sanctum::actingAs($user);
         $this->getJson('/api/v1/admin/blacklist')->assertForbidden();
+    }
+
+    // --- RF-LIV-09 : carte des livraisons en cours d'une boutique ---
+
+    public function test_carte_livraisons_boutique(): void
+    {
+        [$proprio, $boutique, $article] = $this->boutiqueArticle();
+        $client = $this->utilisateur();
+
+        // Commande confirmée → livraison créée par le service.
+        $commande = Commande::query()->create([
+            'numero' => 'CMD-'.fake()->unique()->numberBetween(1000, 99999),
+            'total' => 5000, 'frais_livraison' => 0, 'mode_paiement' => 'a_la_livraison',
+            'statut' => 'confirmee', 'boutique_id' => $boutique->id, 'utilisateur_id' => $client->id,
+        ]);
+        LigneCommande::query()->create([
+            'quantite' => 1, 'prix_unitaire' => 5000, 'devise' => 'XOF',
+            'commande_id' => $commande->id, 'article_id' => $article->id,
+        ]);
+        $livraison = app(DeliveryService::class)->creerPourCommande($commande->fresh());
+
+        // Livreur validé + position GPS.
+        $livreurUser = $this->utilisateur();
+        $livreur = Livreur::query()->create([
+            'utilisateur_id' => $livreurUser->id, 'vehicule' => 'Moto', 'statut_validation' => 'valide',
+        ]);
+        app(DeliveryService::class)->assigner($livraison->fresh(), $livreur, $proprio);
+        app(DeliveryService::class)->enregistrerPositions($livreur, [[
+            'latitude' => 6.17, 'longitude' => 1.23, 'vitesse' => 15,
+        ]]);
+
+        Sanctum::actingAs($proprio);
+        $res = $this->getJson("/api/v1/shops/{$boutique->id}/deliveries/map")->assertOk();
+        $this->assertCount(1, $res->json('livraisons'));
+        $l = $res->json('livraisons.0');
+        $this->assertSame($livreur->id, $l['livreur']['id']);
+        $this->assertEqualsWithDelta(6.17, $l['position']['latitude'], 0.001);
+        $this->assertEqualsWithDelta(1.23, $l['position']['longitude'], 0.001);
+
+        // Étranger → 403.
+        Sanctum::actingAs($client);
+        $this->getJson("/api/v1/shops/{$boutique->id}/deliveries/map")->assertForbidden();
     }
 
     // --- RF-RAP-05 : export PDF finance ---

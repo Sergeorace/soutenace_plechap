@@ -57,7 +57,7 @@
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
 | RF-ART-01 | Création article | M | Édition article | `POST /shops/{id}/articles`, `POST .../photos` | article, photo_article, categorie | API + widget | fait |
-| RF-ART-02 | Variantes | S | Édition article (variantes) | `POST/PATCH /articles/{id}/variants` | variante_article | API | en cours |
+| RF-ART-02 | Variantes | S | Édition article (variantes) | `POST/PATCH/DELETE /articles/{id}/variants` + sélection app | variante_article | API+app | fait |
 | RF-ART-03 | Stock + seuils | M | Stock et alertes | `PATCH /articles/{id}/stock`, job seuil | article, mouvement_stock | API + domaine | en cours |
 | RF-ART-04 | États article | M | Liste articles | `PATCH /articles/{id}/state` | article | API | fait |
 | RF-ART-05 | Publication mobile rapide | M | Édition article (caméra) | upload compressé `POST /uploads` | article, photo_article | intégration | en cours |
@@ -79,7 +79,7 @@
 | RF-CMD-06 | Confirmation + délai | M | Commandes (commerçant) | `POST /shops/{shop}/orders/{id}/confirm`, `/status` | commande, historique_commande, mouvement_stock | API | en cours |
 | RF-CMD-07 | Modification/annulation | M | Mes commandes | `POST /orders/{id}/cancel`, transitions commerçant | commande, mouvement_stock | API + Flutter | en cours |
 | RF-CMD-08 | Commande manuelle | M | Commandes (commerçant) | `POST /shops/{shop}/orders` | commande, ligne_commande | API + Flutter | fait |
-| RF-CMD-09 | Commander via WhatsApp | S | Commande | `GET /orders/{id}/whatsapp` | commande, panier | API + Flutter | en cours |
+| RF-CMD-09 | Commander via WhatsApp | S | Commande | `GET /orders/{id}/whatsapp` + bouton app | commande, panier | API + Flutter | fait |
 | RF-CMD-10 | Historique + reçu PDF | S | Mes commandes | `GET /orders`, `GET /orders/{id}` | commande, historique_commande | API + Flutter | fait |
 | RF-CMD-11 | Favoris + code promo | C | Favoris, Panier | `GET/POST/DELETE /favorites`, `/cart` (promo) | favori, code_promo | API | à faire |
 
@@ -92,7 +92,7 @@
 | RF-ADR-03 | Lien WhatsApp / partage position | M | Adresse | `POST /addresses/from-share` | adresse | API | à faire |
 | RF-ADR-04 | Adresse incomplète | M | Tunnel commande | zone obligatoire (`OrderService::creerAdresse`) | adresse | domaine + API | fait |
 | RF-ADR-05 | Zone + distance auto | M | Tunnel commande | `zoneDepuisPosition` (ST_Covers) + grille tarifaire | zone, tarif_livraison | domaine + API | fait |
-| RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `adresse.code_lieu` (stocké) | adresse | API | en cours |
+| RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `adresse.code_lieu` (stocké + payload) | adresse | API | fait |
 | RF-ADR-07 | Carnet d'adresses | S | Carnet adresses | `GET/POST/PATCH/DELETE /addresses` | adresse | API + Flutter | fait |
 | RF-ADR-08 | Suggestions repères | S | Adresse (saisie) | `GET /places/autocomplete` | repere_lieu | API | à faire |
 | RF-ADR-09 | Note vocale + photo façade | C | Adresse | `POST /addresses/{id}/attachments` | adresse | API | à faire |
@@ -109,7 +109,7 @@
 | RF-LIV-06 | Réattribution auto | S | (serveur) | job réattribution | offre_course, livraison | domaine | à faire |
 | RF-LIV-07 | Disponibilité livreur | M | Accueil livreur | `POST /couriers/me/availability` | disponibilite_livreur | API | fait |
 | RF-LIV-08 | Regroupement courses | C | (serveur) | job regroupement | livraison | domaine | à faire |
-| RF-LIV-09 | Carte livreurs d'un commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries/map` | livraison, position_gps | API | à faire |
+| RF-LIV-09 | Carte livreurs d'un commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries/map` | livraison, position_gps | API | fait |
 
 ## Module LVR — Application livreur (12)
 
@@ -123,7 +123,7 @@
 | RF-LVR-06 | Mode économie | M | Paramètres | prefs locales + `PATCH /couriers/me` | — | widget | à faire |
 | RF-LVR-07 | Hors connexion livreur | S | File d'attente | rejeu idempotent | (file Drift) | intégration | à faire |
 | RF-LVR-08 | Portefeuille livreur | S | Gains, Retrait | `GET /courier/wallet`, `POST /courier/wallet/withdraw` | portefeuille, operation_portefeuille | API | à faire |
-| RF-LVR-09 | Caisse livreur | S | Caisse | `GET /courier/cash`, `POST /courier/cash/reverse` | caisse_livreur, reversement | API + domaine | en cours |
+| RF-LVR-09 | Caisse livreur | S | Caisse | `GET /courier/cash`, `POST /courier/cash/reverse` + app | caisse_livreur, reversement | API + app | fait |
 | RF-LVR-10 | Signalement incident | S | Signalement | `POST /deliveries/{id}/incidents` | incident | API | fait |
 | RF-LVR-11 | SOS + partage trajet | C | Mission (SOS) | `POST /couriers/me/sos` | journal_audit, notification | API | à faire |
 | RF-LVR-12 | Parcours d'accueil | S | Tutoriel, Autorisations | onboarding local | — | widget | à faire |
@@ -165,11 +165,11 @@
 | RF-ABO-01 | Offres paramétrables | S | Mon abonnement (admin CRUD) | `GET /subscription/plans`, `/admin/plans` | offre_abonnement | API | fait |
 | RF-ABO-02 | Offre gratuite | S | Mon abonnement | `GET /subscription/me` | abonnement | API | fait |
 | RF-ABO-03 | Essai 30 jours | S | Mon abonnement | création auto à l'inscription | abonnement.essai_jusqu_au | domaine | fait |
-| RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, commande `subscriptions:daily` (rappels J-5/J-1 + impayé) | abonnement, paiement, facture_abonnement | API + job | en cours |
+| RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, commande `subscriptions:daily` (rappels J-5/J-1 + impayé) | abonnement, paiement, facture_abonnement | API + job | fait |
 | RF-ABO-05 | Changement/résiliation | S | Mon abonnement | `POST /subscription/change`, `/cancel` + app | abonnement | API + app | fait |
 | RF-ABO-06 | Grâce 7 j puis downgrade | S | (serveur) | job échéances | abonnement | job | à faire |
 | RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | à faire |
-| RF-ABO-08 | Commission par offre | S | (serveur) | calcul à la clôture | commission, offre_abonnement | domaine | en cours |
+| RF-ABO-08 | Commission par offre | S | (serveur) | taux_commission de l'offre effective déduit au reversement | commission, offre_abonnement | domaine | fait |
 | RF-ABO-09 | Limites par offre | S | Articles (plafond) | `PATCH /articles/{id}/state` (contrôle à la publication) | article, offre_abonnement | API | fait |
 | RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices`, `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | fait |
 | RF-ABO-11 | Simulateur d'économie | C | Mon abonnement | `GET /subscription/simulate` | — | domaine | à faire |

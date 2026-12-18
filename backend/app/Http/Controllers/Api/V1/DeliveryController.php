@@ -9,6 +9,7 @@ use App\Models\Livreur;
 use App\Services\Livraison\DeliveryService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Livraisons côté client / commerçant / admin (RF-LIV-01/04/05, RF-SUI-01/04/06).
@@ -41,6 +42,49 @@ class DeliveryController extends Controller
         return response()->json([
             'livraisons' => $livraisons->getCollection()->map(fn ($l) => $this->payload($l)),
             'meta' => ['total' => $livraisons->total(), 'page' => $livraisons->currentPage()],
+        ]);
+    }
+
+    /** Positions des livreurs des livraisons en cours de la boutique (RF-LIV-09). */
+    public function mapForShop(Request $request, string $shop): JsonResponse
+    {
+        $boutique = $this->findBoutique($request, $shop);
+
+        $livraisons = Livraison::query()
+            ->whereHas('commande', fn ($q) => $q->where('boutique_id', $boutique->id))
+            ->whereIn('statut', ['assignee', 'acceptee', 'en_route_retrait', 'colis_recupere', 'en_cours_livraison', 'arrive_destination'])
+            ->with(['livreur.utilisateur:id,nom,telephone', 'commande:id,numero', 'adresse'])
+            ->get();
+
+        return response()->json([
+            'livraisons' => $livraisons->map(function ($l) {
+                $position = $l->livreur ? $this->service->dernierePosition($l->livreur) : null;
+                $dest = null;
+                if ($l->adresse_id) {
+                    $row = DB::selectOne(
+                        'SELECT ST_Y(position::geometry) AS lat, ST_X(position::geometry) AS lon FROM adresse WHERE id = ?',
+                        [$l->adresse_id]
+                    );
+                    $dest = ($row && $row->lat !== null) ? ['latitude' => (float) $row->lat, 'longitude' => (float) $row->lon] : null;
+                }
+
+                return [
+                    'id' => $l->id,
+                    'numero_suivi' => $l->numero_suivi,
+                    'statut' => $l->statut,
+                    'commande_numero' => $l->commande?->numero,
+                    'livreur' => $l->livreur ? [
+                        'id' => $l->livreur->id,
+                        'nom' => $l->livreur->utilisateur?->nom,
+                        'telephone' => $l->livreur->utilisateur?->telephone,
+                    ] : null,
+                    'position' => $position,
+                    'destination' => $dest ? $dest + [
+                        'quartier' => $l->adresse?->quartier,
+                        'ville' => $l->adresse?->ville,
+                    ] : null,
+                ];
+            })->values(),
         ]);
     }
 

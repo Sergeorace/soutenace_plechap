@@ -1231,6 +1231,18 @@ paths:
       responses:
         '200': {description: "Liste paginée des livraisons"}
 
+  /shops/{shop}/deliveries/map:
+    get:
+      tags: [deliveries]
+      summary: Positions des livreurs des livraisons en cours (RF-LIV-09)
+      operationId: shopDeliveriesMap
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: shop, in: path, required: true, schema: {type: string, format: uuid}}
+      responses:
+        '200': {description: "Livraisons actives avec position livreur et destination"}
+        '403': {$ref: '#/components/responses/Forbidden'}
+
   /courier/profile:
     get:
       tags: [courier]

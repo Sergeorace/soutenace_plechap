@@ -172,6 +172,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/deliveries/mine', [DeliveryController::class, 'mine']);
         Route::get('/livreurs', [DeliveryController::class, 'couriers']);
         Route::get('/shops/{shop}/deliveries', [DeliveryController::class, 'indexForShop']);
+        Route::get('/shops/{shop}/deliveries/map', [DeliveryController::class, 'mapForShop']);
         Route::get('/deliveries/{id}', [DeliveryController::class, 'show']);
         Route::post('/deliveries/{id}/cancel', [DeliveryController::class, 'cancel']);
         Route::post('/deliveries/{id}/reschedule', [DeliveryController::class, 'reschedule']);
