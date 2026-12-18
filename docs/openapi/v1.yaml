@@ -1,0 +1,194 @@
+openapi: 3.1.0
+info:
+  title: API Pléchap
+  version: 1.0.0
+  description: |
+    API REST de la marketplace togolaise Pléchap.
+    Convention : UUID v4 pour les identifiants, JSON UTF-8, erreurs `{message, errors?}`.
+    Devise XOF (FCFA), fuseau Africa/Lome (UTC+0).
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Développement local
+tags:
+  - name: auth
+    description: Authentification par OTP SMS (RF-CPT-01, RF-CPT-09)
+paths:
+  /auth/otp/request:
+    post:
+      tags: [auth]
+      summary: Demande d'un code OTP
+      operationId: requestOtp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telephone]
+              properties:
+                telephone:
+                  type: string
+                  pattern: '^\+?[0-9]{8,15}$'
+                  example: "+22890123456"
+      responses:
+        '200':
+          description: Demande acceptée (message anti-énumération)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: {type: string}
+                  dev_code:
+                    type: string
+                    description: Uniquement en environnement local/testing (simulateur SMS)
+        '422': {$ref: '#/components/responses/ValidationError'}
+        '429': {$ref: '#/components/responses/TooManyRequests'}
+  /auth/otp/verify:
+    post:
+      tags: [auth]
+      summary: Vérification du code OTP et émission des jetons
+      operationId: verifyOtp
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telephone, code]
+              properties:
+                telephone: {type: string, pattern: '^\+?[0-9]{8,15}$'}
+                code: {type: string, minLength: 6, maxLength: 6}
+                plateforme: {type: string, enum: [android, ios, web]}
+                nom_appareil: {type: string, maxLength: 120}
+                jeton_push: {type: string, maxLength: 512}
+                role: {type: string, enum: [client, commercant, livreur]}
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Rotation du refresh token (durée de vie 30 jours)
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: {type: string}
+      responses:
+        '200':
+          description: Nouveaux jetons émis, ancien refresh révoqué
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/TokenPair'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Déconnexion — révocation de la session appareil
+      operationId: logout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refresh_token]
+              properties:
+                refresh_token: {type: string}
+      responses:
+        '200':
+          description: Session révoquée
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: {message: {type: string}}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /me:
+    get:
+      tags: [auth]
+      summary: Profil de l'utilisateur connecté
+      operationId: getMe
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Utilisateur courant
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  utilisateur: {$ref: '#/components/schemas/Utilisateur'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Utilisateur:
+      type: object
+      properties:
+        id: {type: string, format: uuid}
+        telephone: {type: string}
+        nom: {type: string}
+        prenom: {type: string, nullable: true}
+        email: {type: string, nullable: true}
+        statut: {type: string, example: actif}
+        roles:
+          type: array
+          items: {type: string, enum: [client, commercant, livreur, administrateur, gestionnaire, support]}
+    TokenPair:
+      type: object
+      properties:
+        access_token: {type: string}
+        refresh_token: {type: string}
+        token_type: {type: string, example: Bearer}
+        expires_in: {type: integer, example: 900}
+        utilisateur: {$ref: '#/components/schemas/Utilisateur'}
+  responses:
+    ValidationError:
+      description: Erreur de validation
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: {type: string}
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items: {type: string}
+    Unauthorized:
+      description: Non authentifié ou jeton expiré/révoqué
+      content:
+        application/json:
+          schema:
+            type: object
+            properties: {message: {type: string}}
+    TooManyRequests:
+      description: Trop de demandes OTP
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: {type: string}
+              errors:
+                type: object
+                additionalProperties:
+                  type: array
+                  items: {type: string}
