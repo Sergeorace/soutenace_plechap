@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'providers.dart';
 
@@ -52,6 +53,7 @@ class SupportScreen extends ConsumerWidget {
                     title: Text(f['titre'] as String? ?? ''),
                     onTap: () => context.push('/pages/${f['slug']}'),
                   ),
+                _ContactCard(contact: (data['contact'] as Map?)?.cast<String, dynamic>() ?? const {}),
               ],
             ),
             const SizedBox(height: 16),
@@ -188,6 +190,78 @@ class _TicketSheetState extends ConsumerState<_TicketSheet> {
                     ),
                   ],
                 ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Cartes de contact support : téléphone, e-mail, WhatsApp (RF-SUP-03).
+class _ContactCard extends StatelessWidget {
+  const _ContactCard({required this.contact});
+
+  final Map<String, dynamic> contact;
+
+  Future<void> _launch(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tel = contact['telephone'] as String?;
+    final email = contact['email'] as String?;
+    final wa = contact['whatsapp'] as String?;
+    final note = contact['note'] as String?;
+
+    if ((tel ?? '').isEmpty && (email ?? '').isEmpty && (wa ?? '').isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.contactSupport, style: Theme.of(context).textTheme.titleSmall),
+            if ((tel ?? '').isNotEmpty)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.phone_outlined),
+                title: Text(tel!),
+                onTap: () => _launch('tel:$tel'),
+              ),
+            if ((email ?? '').isNotEmpty)
+              ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.email_outlined),
+                title: Text(email!),
+                onTap: () => _launch('mailto:$email'),
+              ),
+            if ((wa ?? '').isNotEmpty)
+              Builder(builder: (context) {
+                final numero = wa!;
+                return ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.chat_outlined),
+                  title: Text(l10n.contactWhatsapp),
+                  subtitle: Text(numero),
+                  onTap: () => _launch('https://wa.me/${numero.replaceAll(RegExp(r'\D'), '')}'),
+                );
+              }),
+            if ((note ?? '').isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(note!, style: Theme.of(context).textTheme.bodySmall),
               ),
           ],
         ),

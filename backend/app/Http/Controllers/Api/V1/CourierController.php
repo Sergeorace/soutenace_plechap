@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Abonnement;
 use App\Models\Adresse;
 use App\Models\Livraison;
 use App\Models\Livreur;
@@ -119,6 +120,7 @@ class CourierController extends Controller
     {
         $livreur = $this->livreur($request, required: true);
         abort_unless($livreur->statut_validation === 'valide', 403, 'Compte livreur non validé.');
+        $this->guardAbonnement($livreur);
 
         $o = OffreCourse::query()->findOrFail($offre);
         $liv = $this->service->accepterOffre($o, $livreur);
@@ -161,6 +163,7 @@ class CourierController extends Controller
     public function transition(Request $request, string $livraison): JsonResponse
     {
         $livreur = $this->livreur($request, required: true);
+        $this->guardAbonnement($livreur);
         $liv = $this->findMission($livreur, $livraison);
         $data = $request->validate([
             'statut' => ['required', 'string', 'max:30'],
@@ -168,11 +171,21 @@ class CourierController extends Controller
             'position' => ['nullable', 'array'],
             'position.latitude' => ['required_with:position', 'numeric', 'between:-90,90'],
             'position.longitude' => ['required_with:position', 'numeric', 'between:-180,180'],
+            'photo_url' => ['nullable', 'string', 'max:500'],
         ]);
 
         $liv = $this->service->transition(
             $liv, $data['statut'], $livreur->utilisateur, $data['commentaire'] ?? null, $data['position'] ?? null
         );
+
+        // RF-CNF-02 : photo de preuve au retrait du colis.
+        if ($data['statut'] === 'colis_recupere' && ! empty($data['photo_url'])) {
+            $liv->preuves()->create([
+                'type' => 'photo_retrait',
+                'photo_url' => $data['photo_url'],
+                'donnees' => json_encode(['position' => $data['position'] ?? null]),
+            ]);
+        }
 
         return response()->json(['livraison' => $this->payloadMission($liv->fresh(), detail: true)]);
     }
@@ -306,6 +319,16 @@ class CourierController extends Controller
     // ------------------------------------------------------------------
 
     /** Livreur rattaché à l'utilisateur, ou null si non inscrit. */
+    /** RF-ABO-07 : un livreur dont l'abonnement est impayé ne prend plus de missions. */
+    private function guardAbonnement(Livreur $livreur): void
+    {
+        $impaye = Abonnement::query()
+            ->where('livreur_id', $livreur->id)
+            ->whereIn('statut', ['impaye', 'expire'])
+            ->exists();
+        abort_if($impaye, 403, 'abonnement_impaye');
+    }
+
     private function livreur(Request $request, bool $required = false): ?Livreur
     {
         $livreur = Livreur::query()->where('utilisateur_id', $request->user()->id)->first();
@@ -333,6 +356,7 @@ class CourierController extends Controller
             'statut_validation' => $l->statut_validation,
             'visible_vitrine' => $l->visible_vitrine,
             'disponibilite' => $l->disponibilite?->etat ?? 'indisponible',
+            'fiabilite' => $l->fiabilite(),
         ];
     }
 

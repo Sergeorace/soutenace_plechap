@@ -215,6 +215,7 @@ class VitrineController extends Controller
             'logo_url' => $b->logo_url,
             'adresse_retrait' => $b->adresse_retrait,
             'statut' => $b->statut,
+            'verifiee' => $b->statut === 'active', // RF-CNF-04 : badge boutique vérifiée
             'articles_count' => $b->articles_count ?? $b->articles()->count(),
             'note_moyenne' => $b->avis_avg_note !== null ? round((float) $b->avis_avg_note, 1) : null,
             'avis_count' => (int) ($b->avis_count ?? 0),

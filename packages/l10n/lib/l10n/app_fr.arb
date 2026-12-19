@@ -358,5 +358,7 @@
     "addCourier": "Ajouter un livreur",
     "noCouriers": "Aucun livreur privé.",
     "noCouriersAvailable": "Aucun livreur disponible.",
-    "selectCourier": "Choisir un livreur"
+    "selectCourier": "Choisir un livreur",
+    "contactSupport": "Contacter le support",
+    "contactWhatsapp": "WhatsApp"
 }

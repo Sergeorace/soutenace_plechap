@@ -18,6 +18,7 @@ use App\Models\PositionGps;
 use App\Models\PreuveLivraison;
 use App\Models\Utilisateur;
 use App\Services\Commande\OrderService;
+use App\Services\Notifications\SmsGateway;
 use App\Services\Paiement\PaymentService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -581,6 +582,16 @@ class DeliveryService
             'envoyee_le' => now(),
             'modele_message_id' => $modele?->id,
         ]);
+
+        // RF-SUI-08 : copie SMS du suivi de livraison, sauf désactivation explicite.
+        $smsPref = $user->preferences['notifications']['sms'] ?? true;
+        if ($smsPref !== false && ($modele?->canal === 'sms' || str_starts_with($code, 'livraison_'))) {
+            try {
+                app(SmsGateway::class)->send($user->telephone, $texte);
+            } catch (\Throwable) {
+                // La notification in-app reste la source de vérité ; l'échec SMS ne bloque pas.
+            }
+        }
     }
 
     private function notifierStatut(Livraison $livraison, string $statut): void

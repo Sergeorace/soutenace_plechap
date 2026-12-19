@@ -36,6 +36,23 @@ class SubscriptionsDaily extends Command
                 $impayes++;
             });
 
+        // RF-ABO-06 : grâce de 7 jours puis downgrade vers l'offre gratuite.
+        //  - actif arrivé à échéance → notification de grâce (reste actif) ;
+        //  - impaye/actif dont l'échéance date de plus de 7 jours → expire
+        //    (offreEffective retombe alors sur l'offre gratuite du profil).
+        $downgrades = 0;
+        Abonnement::query()
+            ->whereIn('statut', ['actif', 'impaye'])
+            ->whereNotNull('echeance')
+            ->where('echeance', '<', now()->subDays(7))
+            ->each(function (Abonnement $a) use (&$downgrades) {
+                $a->statut = 'expire';
+                $a->save();
+                $this->notifier($a, 'abonnement_expire', 'Abonnement expiré',
+                    'Votre période de grâce est terminée. Vous êtes repassé à l\'offre gratuite.');
+                $downgrades++;
+            });
+
         // Rappels J-5 / J-1 avant échéance (RF-ABO-04).
         Abonnement::query()
             ->where('statut', 'actif')
@@ -54,7 +71,7 @@ class SubscriptionsDaily extends Command
                 $rappels++;
             });
 
-        $this->info("subscriptions:daily — {$impayes} impayé(s), {$rappels} rappel(s).");
+        $this->info("subscriptions:daily — {$impayes} impayé(s), {$rappels} rappel(s), {$downgrades} downgrade(s).");
 
         return self::SUCCESS;
     }

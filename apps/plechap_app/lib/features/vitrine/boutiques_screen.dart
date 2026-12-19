@@ -118,7 +118,15 @@ class _BoutiquesScreenState extends ConsumerState<BoutiquesScreen> {
                                       ? Text((b['nom'] as String? ?? '?')[0].toUpperCase())
                                       : null,
                                 ),
-                                title: Text(b['nom'] as String? ?? ''),
+                                title: Row(
+                                  children: [
+                                    Flexible(child: Text(b['nom'] as String? ?? '')),
+                                    if (b['verifiee'] == true) ...[
+                                      const SizedBox(width: 4),
+                                      const Icon(Icons.verified, color: Colors.blue, size: 16),
+                                    ],
+                                  ],
+                                ),
                                 subtitle: Text(b['adresse_retrait'] as String? ?? ''),
                                 trailing: Text(l10n.articlesCount(b['articles_count'] as int? ?? 0)),
                                 onTap: () => context.push('/boutiques/${b['slug']}'),
@@ -173,7 +181,17 @@ class BoutiqueScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(b['nom'] as String? ?? '', style: Theme.of(context).textTheme.headlineMedium),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(b['nom'] as String? ?? '', style: Theme.of(context).textTheme.headlineMedium),
+                            ),
+                            if (b['verifiee'] == true) ...[
+                              const SizedBox(width: 6),
+                              const Icon(Icons.verified, color: Colors.blue, size: 22),
+                            ],
+                          ],
+                        ),
                         if ((b['adresse_retrait'] as String? ?? '').isNotEmpty)
                           Text(b['adresse_retrait'] as String, style: Theme.of(context).textTheme.bodyMedium),
                         RatingBadge(data: b),

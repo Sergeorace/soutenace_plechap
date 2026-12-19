@@ -18,7 +18,7 @@
 | RF-VIT-08 | Suivi par code | M | Suivi par code (page légère) | `GET /suivi/{numero}` (HTML) | livraison, historique_livraison, position_gps | API + E2E | à faire |
 | RF-VIT-09 | Pages d'information | M | Pages info (Blade) | `GET /pages/{slug}` | page_information | API | fait |
 | RF-VIT-10 | Devenir commerçant/livreur | M | Devenir partenaire | `POST /auth/register` (+rôle) | utilisateur, role, livreur | API | à faire |
-| RF-VIT-11 | Pages de partage Open Graph | S | Aperçu article/boutique (HTML) | `GET /share/{type}/{id}` | article, boutique, photo_article | API + SEO | à faire |
+| RF-VIT-11 | Pages de partage Open Graph | S | Aperçu article/boutique (HTML) | `GET /share/{type}/{id}` | article, boutique, photo_article | API + SEO | fait |
 | RF-VIT-12 | Performance web | M | toutes pages vitrine | images WebP, deferred | — | charge + budget | à faire |
 | RF-VIT-13 | PWA | C | plechap_web | manifest + SW | — | manuel | à faire |
 
@@ -94,7 +94,7 @@
 | RF-ADR-05 | Zone + distance auto | M | Tunnel commande | `zoneDepuisPosition` (ST_Covers) + grille tarifaire | zone, tarif_livraison | domaine + API | fait |
 | RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `adresse.code_lieu` (stocké + payload) | adresse | API | fait |
 | RF-ADR-07 | Carnet d'adresses | S | Carnet adresses | `GET/POST/PATCH/DELETE /addresses` | adresse | API + Flutter | fait |
-| RF-ADR-08 | Suggestions repères | S | Adresse (saisie) | `GET /places/autocomplete` | repere_lieu | API | à faire |
+| RF-ADR-08 | Suggestions repères | S | Adresse (saisie) | `GET /places/autocomplete` | repere_lieu | API | fait |
 | RF-ADR-09 | Note vocale + photo façade | C | Adresse | `POST /addresses/{id}/attachments` | adresse | API | à faire |
 
 ## Module LIV — Livraison et attribution (9)
@@ -139,7 +139,7 @@
 | RF-SUI-05 | Ancienneté position | M | Suivi en direct | champ `age_seconds` | position_gps | domaine | fait |
 | RF-SUI-06 | Page légère <150 Ko | M | Suivi par code (HTML) | `GET /suivi/{numero}` | livraison | perf + E2E | fait |
 | RF-SUI-07 | Identité livreur | M | Suivi en direct | `GET /deliveries/{id}/courier` | livreur, utilisateur | API | à faire |
-| RF-SUI-08 | Suivi par SMS | S | (serveur) | job SMS étapes | notification, modele_message | job | à faire |
+| RF-SUI-08 | Suivi par SMS | S | (serveur) | job SMS étapes | notification, modele_message | job | fait |
 | RF-SUI-09 | Carte colis commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries` | livraison | API | fait |
 
 ## Module PAI — Paiements, caisse, reversements (11)
@@ -167,8 +167,8 @@
 | RF-ABO-03 | Essai 30 jours | S | Mon abonnement | création auto à l'inscription | abonnement.essai_jusqu_au | domaine | fait |
 | RF-ABO-04 | Souscription mobile money + rappels | S | Mon abonnement | `POST /subscription/subscribe`, commande `subscriptions:daily` (rappels J-5/J-1 + impayé) | abonnement, paiement, facture_abonnement | API + job | fait |
 | RF-ABO-05 | Changement/résiliation | S | Mon abonnement | `POST /subscription/change`, `/cancel` + app | abonnement | API + app | fait |
-| RF-ABO-06 | Grâce 7 j puis downgrade | S | (serveur) | job échéances | abonnement | job | à faire |
-| RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | à faire |
+| RF-ABO-06 | Grâce 7 j puis downgrade | S | (serveur) | job échéances | abonnement | job | fait |
+| RF-ABO-07 | Impayé livreur : fin missions | S | Missions | contrôle statut abonnement | abonnement, offre_course | domaine | fait |
 | RF-ABO-08 | Commission par offre | S | (serveur) | taux_commission de l'offre effective déduit au reversement | commission, offre_abonnement | domaine | fait |
 | RF-ABO-09 | Limites par offre | S | Articles (plafond) | `PATCH /articles/{id}/state` (contrôle à la publication) | article, offre_abonnement | API | fait |
 | RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices`, `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | fait |
@@ -182,11 +182,11 @@
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
 | RF-CNF-01 | Code remise 4 chiffres | M | Livraison (code), Détail mission | `POST /deliveries/{id}/deliver` | livraison.code_remise_hache | domaine + API | fait |
-| RF-CNF-02 | Photos retrait/remise | S | Retrait, Livraison | `POST /deliveries/{id}/proofs` | preuve_livraison | API | à faire |
+| RF-CNF-02 | Photos retrait/remise | S | Retrait, Livraison | `POST /deliveries/{id}/proofs` | preuve_livraison | API | fait |
 | RF-CNF-03 | Géofence 150 m | S | Livraison | validation distance (PostGIS) | livraison, adresse.position | domaine | fait |
-| RF-CNF-04 | Badge boutique vérifiée | S | Fiche boutique | `PATCH /admin/shops/{id}/verify` | boutique.statut | API | à faire |
-| RF-CNF-05 | Score fiabilité livreur | S | Profil livreur, admin | calculé + `GET /couriers/{id}/score` | livreur.note_moyenne, historique | domaine | à faire |
-| RF-CNF-06 | Liste noire + recours | S | Admin, Paramètres | `POST /admin/blacklist`, `POST /blacklist/{id}/appeal` | liste_noire | API | à faire |
+| RF-CNF-04 | Badge boutique vérifiée | S | Fiche boutique | `PATCH /admin/shops/{id}/verify` | boutique.statut | API | fait |
+| RF-CNF-05 | Score fiabilité livreur | S | Profil livreur, admin | calculé + `GET /couriers/{id}/score` | livreur.note_moyenne, historique | domaine | fait |
+| RF-CNF-06 | Liste noire + recours | S | Admin, Paramètres | `POST /admin/blacklist`, `POST /blacklist/{id}/appeal` | liste_noire | API | fait |
 | RF-CNF-07 | Score client | C | Commandes (commerçant) | `GET /orders` (score client) | historique_commande | domaine | à faire |
 | RF-CNF-08 | Détection position suspecte | C | (serveur) | job analyse vitesses | position_gps | domaine | à faire |
 | RF-CNF-09 | Selfie livreur | C | Dossier livreur | `POST /couriers/me/selfie` | document_livreur | API | à faire |
@@ -258,7 +258,7 @@
 |---|---|---|---|---|---|---|---|
 | RF-SUP-01 | Centre d'aide | S | Aide et support | `GET /help/faqs` + écran /aide | page_information | API+app | fait |
 | RF-SUP-02 | Ticket support | S | Aide (ticket) | `POST /tickets`, `GET /tickets/{id}`, messages + app /aide | ticket_support, message_ticket | API+app | fait |
-| RF-SUP-03 | Contact support | S | Aide | url_launcher tel/WhatsApp | — | widget | à faire |
+| RF-SUP-03 | Contact support | S | Aide | url_launcher tel/WhatsApp | — | widget | fait |
 | RF-SUP-04 | File tickets admin | S | Tickets de support | `GET /admin/tickets`, `POST /admin/tickets/{id}/reply` (interne/statut) | ticket_support, message_ticket | API | fait |
 | RF-SUP-05 | Signalement d'abus | S | (contextuel) | `POST /reports` + `GET/PATCH /admin/reports` | signalement | API | fait |
 | RF-SUP-06 | Tutoriels | C | Aide | `GET /help/tutorials` | page_information | API | à faire |

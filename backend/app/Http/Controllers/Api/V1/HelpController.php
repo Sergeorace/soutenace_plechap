@@ -15,12 +15,20 @@ class HelpController extends Controller
         $pages = PageInformation::query()->orderBy('titre')->get()
             ->map(fn ($p) => ['slug' => $p->slug, 'titre' => $p->titre]);
 
+        $contact = [
+            'telephone' => config('services.support.telephone'),
+            'email' => config('services.support.email'),
+            'whatsapp' => config('services.support.whatsapp'),
+            'note' => 'Support disponible aux horaires d\'ouverture des bureaux Pléchap.',
+        ];
+        $contact['canaux'] = array_keys(array_filter(
+            ['telephone' => $contact['telephone'], 'email' => $contact['email'], 'whatsapp' => $contact['whatsapp']],
+            fn ($v) => $v !== null && $v !== ''
+        ));
+
         return response()->json([
             'faqs' => $pages,
-            'contact' => [
-                'canaux' => ['whatsapp', 'telephone', 'email'],
-                'note' => 'Support disponible aux horaires d\'ouverture des bureaux Pléchap.',
-            ],
+            'contact' => $contact,
         ]);
     }
 }

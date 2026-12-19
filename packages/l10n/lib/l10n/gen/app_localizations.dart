@@ -1866,6 +1866,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Choisir un livreur'**
   String get selectCourier;
+
+  /// No description provided for @contactSupport.
+  ///
+  /// In fr, this message translates to:
+  /// **'Contacter le support'**
+  String get contactSupport;
+
+  /// No description provided for @contactWhatsapp.
+  ///
+  /// In fr, this message translates to:
+  /// **'WhatsApp'**
+  String get contactWhatsapp;
 }
 
 class _AppLocalizationsDelegate

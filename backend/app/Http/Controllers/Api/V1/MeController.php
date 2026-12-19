@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\CodeOtp;
+use App\Models\ListeNoire;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -131,6 +132,41 @@ class MeController extends Controller
         abort_unless($user->pin_hache && Hash::check($data['pin'], $user->pin_hache), 422, 'Code PIN incorrect.');
 
         return response()->json(['valide' => true]);
+    }
+
+    /** GET /me/blacklist — statut de liste noire du compte (RF-CNF-06). */
+    public function blacklistStatus(Request $request): JsonResponse
+    {
+        $entree = ListeNoire::query()
+            ->where('utilisateur_id', $request->user()->id)
+            ->where('actif', true)
+            ->first();
+
+        return response()->json([
+            'blackliste' => (bool) $entree,
+            'motif' => $entree?->motif,
+            'date_ajout' => $entree?->date_ajout,
+            'recours' => $entree?->recours,
+            'recours_envoye' => $entree?->recours !== null,
+        ]);
+    }
+
+    /** POST /me/blacklist/appeal — dépôt d'un recours (RF-CNF-06). */
+    public function blacklistAppeal(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'recours' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        $entree = ListeNoire::query()
+            ->where('utilisateur_id', $request->user()->id)
+            ->where('actif', true)
+            ->firstOrFail();
+
+        $entree->recours = $data['recours'];
+        $entree->save();
+
+        return response()->json(['recours_envoye' => true]);
     }
 
     /** @return array<string, mixed> */

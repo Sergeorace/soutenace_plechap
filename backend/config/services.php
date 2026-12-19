@@ -40,4 +40,11 @@ return [
         ],
     ],
 
+    // Contact support public (RF-SUP-03).
+    'support' => [
+        'telephone' => env('SUPPORT_TELEPHONE'),
+        'email' => env('SUPPORT_EMAIL'),
+        'whatsapp' => env('SUPPORT_WHATSAPP'),
+    ],
+
 ];

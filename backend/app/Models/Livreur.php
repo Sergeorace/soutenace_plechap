@@ -51,4 +51,28 @@ class Livreur extends BaseModel
     {
         return $this->hasMany(DocumentLivreur::class, 'livreur_id');
     }
+
+    /**
+     * Score de fiabilité (RF-CNF-05) : taux de réussite sur les livraisons
+     * terminées (livree/cloturee vs échecs/retours/litiges) + note moyenne.
+     *
+     * @return array{taux_reussite: float|null, livraisons_total: int, note_moyenne: float|null}
+     */
+    public function fiabilite(): array
+    {
+        $stats = $this->livraisons()
+            ->whereIn('statut', ['livree', 'cloturee', 'echec_livraison', 'retournee', 'en_litige'])
+            ->selectRaw('statut, count(*) as n')
+            ->groupBy('statut')
+            ->pluck('n', 'statut');
+
+        $succes = (int) ($stats['livree'] ?? 0) + (int) ($stats['cloturee'] ?? 0);
+        $total = (int) $stats->sum();
+
+        return [
+            'taux_reussite' => $total > 0 ? round($succes / $total * 100, 1) : null,
+            'livraisons_total' => $total,
+            'note_moyenne' => $this->note_moyenne !== null ? round((float) $this->note_moyenne, 1) : null,
+        ];
+    }
 }

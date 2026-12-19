@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Adresse;
+use App\Models\RepereLieu;
 use App\Models\Zone;
 use App\Services\Commande\OrderService;
 use Illuminate\Http\JsonResponse;
@@ -89,6 +90,49 @@ class AdresseController extends Controller
         return response()->json([
             'zones' => Zone::query()->whereNull('supprime_le')->get(['id', 'nom', 'code_lieu']),
         ]);
+    }
+
+    /** GET /addresses/suggestions — repères connus + adresses du compte (RF-ADR-08). */
+    public function suggestions(Request $request): JsonResponse
+    {
+        $q = trim((string) $request->query('q', ''));
+        abort_if(mb_strlen($q) < 2, 422, 'La recherche doit contenir au moins 2 caractères.');
+
+        $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
+
+        // Repères de lieux répertoriés (table repere_lieu).
+        $reperes = RepereLieu::query()
+            ->where('nom', 'ilike', $like)
+            ->with('zone:id,nom')
+            ->limit(8)
+            ->get()
+            ->map(fn ($r) => [
+                'type' => 'repere',
+                'id' => $r->id,
+                'nom' => $r->nom,
+                'type_lieu' => $r->type,
+                'zone' => $r->zone?->nom,
+            ]);
+
+        // Quartiers / repères déjà saisis par le compte.
+        $connues = Adresse::query()
+            ->where('utilisateur_id', $request->user()->id)
+            ->where(function ($w) use ($like) {
+                $w->where('quartier', 'ilike', $like)
+                    ->orWhere('repere', 'ilike', $like)
+                    ->orWhere('libelle', 'ilike', $like);
+            })
+            ->limit(5)
+            ->get()
+            ->map(fn ($a) => [
+                'type' => 'adresse',
+                'id' => $a->id,
+                'nom' => $a->libelle ?? $a->repere ?? $a->quartier,
+                'quartier' => $a->quartier,
+                'repere' => $a->repere,
+            ]);
+
+        return response()->json(['suggestions' => $reperes->concat($connues)->values()]);
     }
 
     /** @return array<string, mixed> */

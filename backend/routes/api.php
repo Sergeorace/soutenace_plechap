@@ -101,6 +101,8 @@ Route::prefix('v1')->group(function () {
         Route::put('/me/pin', [MeController::class, 'setPin']);
         Route::delete('/me/pin', [MeController::class, 'deletePin']);
         Route::post('/me/pin/verify', [MeController::class, 'verifyPin']);
+        Route::get('/me/blacklist', [MeController::class, 'blacklistStatus']);
+        Route::post('/me/blacklist/appeal', [MeController::class, 'blacklistAppeal']);
 
         // --- Uploads (RF-ART-05) ---
         Route::post('/uploads', [UploadController::class, 'store']);
@@ -145,6 +147,7 @@ Route::prefix('v1')->group(function () {
 
         // --- Carnet d'adresses (RF-ADR-01/04/08) ---
         Route::get('/addresses', [AdresseController::class, 'index']);
+        Route::get('/addresses/suggestions', [AdresseController::class, 'suggestions']);
         Route::post('/addresses', [AdresseController::class, 'store']);
         Route::patch('/addresses/{id}', [AdresseController::class, 'update']);
         Route::delete('/addresses/{id}', [AdresseController::class, 'destroy']);

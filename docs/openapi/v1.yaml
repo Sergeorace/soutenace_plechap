@@ -1599,6 +1599,46 @@ paths:
       responses:
         '200': {description: Préférences mises à jour}
 
+  /addresses/suggestions:
+    get:
+      tags: [compte]
+      summary: Suggestions de repères et adresses connues (RF-ADR-08)
+      operationId: addressSuggestions
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: q, in: query, required: true, schema: {type: string, minLength: 2}}
+      responses:
+        '200': {description: Liste de suggestions (repères + adresses du compte)}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+
+  /me/blacklist:
+    get:
+      tags: [compte]
+      summary: Statut liste noire du compte (RF-CNF-06)
+      operationId: myBlacklistStatus
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: Statut et éventuel recours}
+  /me/blacklist/appeal:
+    post:
+      tags: [compte]
+      summary: Déposer un recours contre une sanction (RF-CNF-06)
+      operationId: blacklistAppeal
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recours]
+              properties:
+                recours: {type: string, minLength: 10, maxLength: 2000}
+      responses:
+        '200': {description: Recours enregistré}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+
   /me/phone/change:
     post:
       tags: [compte]

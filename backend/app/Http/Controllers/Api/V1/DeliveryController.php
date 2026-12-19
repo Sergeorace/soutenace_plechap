@@ -195,6 +195,7 @@ class DeliveryController extends Controller
                 'vehicule' => $l->vehicule,
                 'plaque' => $l->plaque,
                 'disponibilite' => $l->disponibilite?->etat ?? 'indisponible',
+                'fiabilite' => $l->fiabilite(),
             ]);
 
         return response()->json(['livreurs' => $livreurs]);

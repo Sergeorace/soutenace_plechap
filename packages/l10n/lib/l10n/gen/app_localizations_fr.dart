@@ -937,4 +937,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get selectCourier => 'Choisir un livreur';
+
+  @override
+  String get contactSupport => 'Contacter le support';
+
+  @override
+  String get contactWhatsapp => 'WhatsApp';
 }
