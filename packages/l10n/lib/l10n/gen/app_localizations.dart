@@ -1914,6 +1914,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Commencer'**
   String get courierOnboardingStart;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In fr, this message translates to:
+  /// **'Galerie'**
+  String get chooseFromGallery;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre une photo'**
+  String get takePhoto;
+
+  /// No description provided for @dataSaver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économie de données'**
+  String get dataSaver;
+
+  /// No description provided for @dataSaverHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réduit la taille des images chargées'**
+  String get dataSaverHint;
+
+  /// No description provided for @maintenanceMode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Maintenance en cours'**
+  String get maintenanceMode;
+
+  /// No description provided for @appUpdateRequired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mise à jour requise'**
+  String get appUpdateRequired;
+
+  /// No description provided for @appUpdateMessage.
+  ///
+  /// In fr, this message translates to:
+  /// **'Une nouvelle version est nécessaire (minimum'**
+  String get appUpdateMessage;
+
+  /// No description provided for @permissionLocationTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position GPS requise'**
+  String get permissionLocationTitle;
+
+  /// No description provided for @permissionLocationBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'La position est nécessaire pour recevoir les offres de course et suivre vos livraisons.'**
+  String get permissionLocationBody;
+
+  /// No description provided for @permissionOpenSettings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvrir les paramètres'**
+  String get permissionOpenSettings;
 }
 
 class _AppLocalizationsDelegate

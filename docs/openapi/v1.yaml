@@ -24,6 +24,8 @@ tags:
     description: Uploads vers le stockage S3
   - name: admin
     description: Administration (validation boutiques, catégories, pages)
+  - name: app
+    description: Configuration mobile publique (versions, maintenance, feature flags)
 paths:
   /auth/otp/request:
     post:
@@ -2436,6 +2438,30 @@ paths:
       responses:
         '200': {description: "Utilisateurs paginés + rôles"}
         '403': {$ref: '#/components/responses/Forbidden'}
+
+  /app-config:
+    get:
+      tags: [app]
+      summary: Configuration publique de l'app mobile (RF-MOB-04/13)
+      operationId: appConfig
+      responses:
+        '200':
+          description: Versions, maintenance et feature flags
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  min_version: {type: string, example: "1.0.0"}
+                  latest_version: {type: string, example: "1.0.0"}
+                  force_update: {type: boolean}
+                  maintenance: {type: boolean}
+                  maintenance_message: {type: string, nullable: true}
+                  features:
+                    type: object
+                    properties:
+                      data_saver: {type: boolean}
+                      deep_links: {type: boolean}
 
 components:
   securitySchemes:

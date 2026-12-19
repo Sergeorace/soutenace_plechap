@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../app_config/app_config.dart';
 import '../auth/auth_controller.dart';
 import '../shop/providers.dart';
 
@@ -113,6 +114,13 @@ class AccountScreen extends ConsumerWidget {
               onTap: () => context.push('/admin/litiges'),
             ),
           ],
+          SwitchListTile(
+            secondary: const Icon(Icons.data_saver_off_outlined),
+            title: Text(l10n.dataSaver),
+            subtitle: Text(l10n.dataSaverHint),
+            value: ref.watch(dataSaverProvider),
+            onChanged: (v) => ref.read(dataSaverProvider.notifier).toggle(v),
+          ),
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => ref.read(authControllerProvider.notifier).logout(),

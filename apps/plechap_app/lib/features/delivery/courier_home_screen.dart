@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -171,6 +172,33 @@ class _DisponibiliteBar extends ConsumerWidget {
         title: Text('${l10n.availability} : $label'),
         value: actif,
         onChanged: (v) async {
+          // RF-MOB-06 : justification + demande de la permission position
+          // avant d'activer la disponibilité.
+          if (v) {
+            final statut = await Permission.locationWhenInUse.request();
+            if (!statut.isGranted) {
+              if (context.mounted) {
+                final ok = await showDialog<bool>(
+                  context: context,
+                  builder: (ctx) => AlertDialog(
+                    title: Text(l10n.permissionLocationTitle),
+                    content: Text(l10n.permissionLocationBody),
+                    actions: [
+                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+                      FilledButton(
+                        onPressed: () {
+                          Navigator.pop(ctx, true);
+                          openAppSettings();
+                        },
+                        child: Text(l10n.permissionOpenSettings),
+                      ),
+                    ],
+                  ),
+                );
+                if (ok != true) return;
+              }
+            }
+          }
           try {
             await ref.read(deliveryRepositoryProvider).setAvailability(v ? 'disponible' : 'indisponible');
             ref.invalidate(_courierProvider);

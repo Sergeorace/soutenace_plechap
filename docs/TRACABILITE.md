@@ -267,19 +267,19 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-MOB-01 | Monorepo Dart partagé | M | (structure) | — | — | CI build | à faire |
+| RF-MOB-01 | Monorepo Dart partagé | M | (structure) | melos + packages/ | — | CI build | fait |
 | RF-MOB-02 | Hors connexion + file | M | (transverse) | rejeu idempotent | Drift local | intégration | à faire |
-| RF-MOB-03 | Mode économie données | M | Paramètres | prefs + qualité images | — | widget | à faire |
-| RF-MOB-04 | Contrôle de version | M | Splash | `GET /app-config` | app_config | API + widget | à faire |
-| RF-MOB-05 | Liens profonds | M | go_router | app_links + domain | — | intégration | à faire |
-| RF-MOB-06 | Permissions guidées | M | Autorisations | permission_handler | — | widget | à faire |
-| RF-MOB-07 | Capture + compression images | M | Édition article, preuves | `POST /uploads` | — | intégration | à faire |
-| RF-MOB-08 | i18n ARB (fr, ewe, kbp) | M | (toutes) | l10n | — | widget | à faire |
+| RF-MOB-03 | Mode économie données | M | Paramètres | dataSaverProvider + cacheWidth | — | widget | fait |
+| RF-MOB-04 | Contrôle de version | M | Splash | `GET /app-config` | AppConfigGate | API + widget | fait |
+| RF-MOB-05 | Liens profonds | M | go_router | app_links + plechap:// (intent-filter + CFBundleURLTypes) | — | intégration | en cours |
+| RF-MOB-06 | Permissions guidées | M | Autorisations | permission_handler + dialog justification | — | widget | fait |
+| RF-MOB-07 | Capture + compression images | M | Édition article, preuves | image_picker + flutter_image_compress | — | intégration | fait |
+| RF-MOB-08 | i18n ARB (fr, ewe, kbp) | M | (toutes) | l10n, ARB fr/ee/kbp (traductions réelles en cours) | — | widget | en cours |
 | RF-MOB-09 | Crashlytics/analytics | M | (transverse) | Firebase | — | — | à faire |
-| RF-MOB-10 | Compat Android 6+/iOS 13+ | M | (build) | minSdk 23 | — | build | à faire |
-| RF-MOB-11 | Accessibilité | S | (toutes) | thème, contrastes | — | widget/a11y | à faire |
+| RF-MOB-10 | Compat Android 6+/iOS 13+ | M | (build) | minSdk 23 / iOS 13 | — | build | fait |
+| RF-MOB-11 | Accessibilité | S | (toutes) | thème, contrastes, Semantics | — | widget/a11y | en cours |
 | RF-MOB-12 | Démarrage rapide | S | Splash | deferred loading | — | perf | à faire |
-| RF-MOB-13 | Remote Config | C | (transverse) | Firebase RC ou app_config | app_config | API | à faire |
+| RF-MOB-13 | Remote Config | C | (transverse) | app_config feature flags | feature flags `/app-config` | API | en cours |
 
 ## Synthèse
 

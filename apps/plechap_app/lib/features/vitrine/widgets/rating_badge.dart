@@ -14,14 +14,17 @@ class RatingBadge extends StatelessWidget {
     if (note == null || count == 0) {
       return const SizedBox.shrink();
     }
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.star, size: 16, color: Colors.amber),
-        const SizedBox(width: 4),
-        Text(note.toStringAsFixed(1), style: Theme.of(context).textTheme.bodySmall),
-        Text(' ($count)', style: Theme.of(context).textTheme.bodySmall),
-      ],
+    return Semantics(
+      label: 'Note $note/5, $count avis',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.star, size: 16, color: Colors.amber),
+          const SizedBox(width: 4),
+          Text(note.toStringAsFixed(1), style: Theme.of(context).textTheme.bodySmall),
+          Text(' ($count)', style: Theme.of(context).textTheme.bodySmall),
+        ],
+      ),
     );
   }
 }

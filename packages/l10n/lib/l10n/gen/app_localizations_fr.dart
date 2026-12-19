@@ -965,4 +965,35 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get courierOnboardingStart => 'Commencer';
+
+  @override
+  String get chooseFromGallery => 'Galerie';
+
+  @override
+  String get takePhoto => 'Prendre une photo';
+
+  @override
+  String get dataSaver => 'Économie de données';
+
+  @override
+  String get dataSaverHint => 'Réduit la taille des images chargées';
+
+  @override
+  String get maintenanceMode => 'Maintenance en cours';
+
+  @override
+  String get appUpdateRequired => 'Mise à jour requise';
+
+  @override
+  String get appUpdateMessage => 'Une nouvelle version est nécessaire (minimum';
+
+  @override
+  String get permissionLocationTitle => 'Position GPS requise';
+
+  @override
+  String get permissionLocationBody =>
+      'La position est nécessaire pour recevoir les offres de course et suivre vos livraisons.';
+
+  @override
+  String get permissionOpenSettings => 'Ouvrir les paramètres';
 }

@@ -366,5 +366,15 @@
     "courierOnboardingStep2": "Acceptez une offre sous 60 secondes pour être assigné.",
     "courierOnboardingStep3": "Suivez le cycle : retrait, livraison, code de remise.",
     "courierOnboardingPermissions": "L'application a besoin de votre position GPS et des notifications pour fonctionner.",
-    "courierOnboardingStart": "Commencer"
+    "courierOnboardingStart": "Commencer",
+    "chooseFromGallery": "Galerie",
+    "takePhoto": "Prendre une photo",
+    "dataSaver": "Économie de données",
+    "dataSaverHint": "Réduit la taille des images chargées",
+    "maintenanceMode": "Maintenance en cours",
+    "appUpdateRequired": "Mise à jour requise",
+    "appUpdateMessage": "Une nouvelle version est nécessaire (minimum",
+    "permissionLocationTitle": "Position GPS requise",
+    "permissionLocationBody": "La position est nécessaire pour recevoir les offres de course et suivre vos livraisons.",
+    "permissionOpenSettings": "Ouvrir les paramètres"
 }

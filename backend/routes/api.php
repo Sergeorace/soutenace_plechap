@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Api\V1\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Api\V1\AdminOpsController;
 use App\Http\Controllers\Api\V1\AdresseController;
+use App\Http\Controllers\Api\V1\AppConfigController;
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\AvisController;
@@ -80,6 +81,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/orders/{id}/whatsapp', [MerchantOrderController::class, 'whatsapp']);
     Route::post('/shipping/quote', [CartController::class, 'quote']);
     Route::get('/zones', [AdresseController::class, 'zones']);
+
+    // --- Configuration applicative publique : version, maintenance, flags (RF-MOB-04/13) ---
+    Route::get('/app-config', [AppConfigController::class, 'show']);
 
     // --- Suivi public d'une livraison par numéro (RF-SUI-01/02/05) ---
     Route::get('/tracking/{numero}', [TrackingController::class, 'show']);

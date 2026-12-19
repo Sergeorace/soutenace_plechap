@@ -1,5 +1,7 @@
 import 'package:file_selector/file_selector.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
@@ -184,16 +186,63 @@ class _ArticleFormScreenState extends ConsumerState<ArticleFormScreen> {
   }
 
   Future<void> _pickPhotos() async {
-    final files = await openFiles(acceptedTypeGroups: const [
-      XTypeGroup(label: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp']),
-    ]);
-    if (files.isEmpty || !mounted) return;
-    final total = _photos.length + files.length;
+    final l10n = AppLocalizations.of(context);
+    // RF-MOB-07 : choix galerie / appareil photo, puis compression.
+    final source = await showModalBottomSheet<String>(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.chooseFromGallery),
+              onTap: () => Navigator.pop(ctx, 'gallery'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(l10n.takePhoto),
+              onTap: () => Navigator.pop(ctx, 'camera'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (source == null || !mounted) return;
+
+    final List<XFile> picked;
+    if (source == 'camera') {
+      final x = await ImagePicker().pickImage(source: ImageSource.camera, imageQuality: 90);
+      picked = x == null ? const [] : [x];
+    } else {
+      picked = await openFiles(acceptedTypeGroups: const [
+        XTypeGroup(label: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp']),
+      ]);
+    }
+    if (picked.isEmpty || !mounted) return;
+    final total = _photos.length + _pendingPhotos.length + picked.length;
     if (total > 8) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).photosMax)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.photosMax)));
       return;
     }
-    setState(() => _pendingPhotos.addAll(files));
+    final compressed = [for (final f in picked) await _compress(f)];
+    if (mounted) setState(() => _pendingPhotos.addAll(compressed));
+  }
+
+  /// Réduit la photo avant upload (max ~1600 px, JPEG qualité 80 — RF-MOB-07).
+  Future<XFile> _compress(XFile file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final out = await FlutterImageCompress.compressWithList(
+        bytes,
+        quality: 80,
+        minWidth: 1600,
+        minHeight: 1600,
+      );
+      return XFile.fromData(out, name: file.name, mimeType: 'image/jpeg');
+    } catch (_) {
+      return file;
+    }
   }
 
   Future<void> _submit() async {

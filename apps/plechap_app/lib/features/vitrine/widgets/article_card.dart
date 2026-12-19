@@ -1,19 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../app_config/app_config.dart';
 import 'rating_badge.dart';
 
 /// Carte article réutilisée catalogue, accueil et fiche boutique.
-class ArticleCard extends StatelessWidget {
+class ArticleCard extends ConsumerWidget {
   const ArticleCard({super.key, required this.article, this.onTap});
 
   final Map<String, dynamic> article;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // RF-MOB-03 : mode économie de données → vignettes réduites.
+    final cacheWidth = ref.watch(dataSaverProvider) ? 400 : null;
     final l10n = AppLocalizations.of(context);
     final photo = article['photo_url'] as String?;
     final boutique = article['boutique'] as Map<String, dynamic>?;
@@ -29,7 +33,7 @@ class ArticleCard extends StatelessWidget {
             AspectRatio(
               aspectRatio: 1,
               child: photo != null
-                  ? Image.network(photo, fit: BoxFit.cover, errorBuilder: (_, _, _) => _placeholder(context))
+                  ? Image.network(photo, fit: BoxFit.cover, cacheWidth: cacheWidth, errorBuilder: (_, _, _) => _placeholder(context))
                   : _placeholder(context),
             ),
             Padding(

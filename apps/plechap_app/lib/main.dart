@@ -8,6 +8,8 @@ import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
 import 'features/account/account_screen.dart';
+import 'features/app_config/app_config.dart';
+import 'features/app_config/deep_links.dart';
 import 'features/auth/auth_controller.dart';
 import 'features/delivery/courier_home_screen.dart';
 import 'features/delivery/delivery_tracking_screen.dart';
@@ -141,6 +143,10 @@ class PlechapApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('fr'),
       routerConfig: router,
+      builder: (context, child) => DeepLinkHandler(
+        router: router,
+        child: AppConfigGate(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }
