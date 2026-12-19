@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../payment/providers.dart';
 import 'courier_mission_screen.dart';
@@ -42,7 +43,7 @@ class CourierHomeScreen extends ConsumerWidget {
           if ((livreur?['statut_validation'] as String?) != 'valide') {
             return Center(child: Padding(padding: const EdgeInsets.all(24), child: Text(l10n.courierPending)));
           }
-          return _missions(context, ref, l10n);
+          return _OnboardingGate(child: _missions(context, ref, l10n));
         },
       ),
     );
@@ -334,4 +335,56 @@ class _MissionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Parcours d'accueil livreur (RF-LVR-12) : tutoriel + rappel des
+/// autorisations nécessaires, affiché une seule fois.
+class _OnboardingGate extends StatefulWidget {
+  const _OnboardingGate({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_OnboardingGate> createState() => _OnboardingGateState();
+}
+
+class _OnboardingGateState extends State<_OnboardingGate> {
+  static const _key = 'courier_onboarding_done';
+
+  @override
+  void initState() {
+    super.initState();
+    _maybeShow();
+  }
+
+  Future<void> _maybeShow() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_key) ?? false || !mounted) return;
+    await prefs.setBool(_key, true);
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.courierOnboardingTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('• ${l10n.courierOnboardingStep1}'),
+            Text('• ${l10n.courierOnboardingStep2}'),
+            Text('• ${l10n.courierOnboardingStep3}'),
+            const SizedBox(height: 12),
+            Text(l10n.courierOnboardingPermissions, style: Theme.of(ctx).textTheme.bodySmall),
+          ],
+        ),
+        actions: [
+          FilledButton(onPressed: () => Navigator.pop(ctx), child: Text(l10n.courierOnboardingStart)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

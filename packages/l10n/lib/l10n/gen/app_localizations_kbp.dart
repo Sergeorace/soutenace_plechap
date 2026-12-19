@@ -943,4 +943,26 @@ class AppLocalizationsKbp extends AppLocalizations {
 
   @override
   String get contactWhatsapp => 'WhatsApp';
+
+  @override
+  String get courierOnboardingTitle => 'Bienvenue dans l\'espace livreur';
+
+  @override
+  String get courierOnboardingStep1 =>
+      'Activez votre disponibilité pour recevoir des offres de course.';
+
+  @override
+  String get courierOnboardingStep2 =>
+      'Acceptez une offre sous 60 secondes pour être assigné.';
+
+  @override
+  String get courierOnboardingStep3 =>
+      'Suivez le cycle : retrait, livraison, code de remise.';
+
+  @override
+  String get courierOnboardingPermissions =>
+      'L\'application a besoin de votre position GPS et des notifications pour fonctionner.';
+
+  @override
+  String get courierOnboardingStart => 'Commencer';
 }

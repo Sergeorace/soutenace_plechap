@@ -106,7 +106,7 @@
 | RF-LIV-03 | Créneau + urgence | S | Tunnel commande | `POST /orders` (creneau, urgence) | commande, livraison, tarif_livraison | API+app | fait |
 | RF-LIV-04 | 3 modes d'attribution | M | Choix livreur (commerçant) | `POST /deliveries/{id}/assign`, `/deliveries/{id}/auto` | livraison, livreur | API | fait |
 | RF-LIV-05 | Attribution auto 60 s | S | (serveur) + Missions | job `attribution` + Reverb | offre_course, disponibilite_livreur, position_gps | domaine + intégration | fait |
-| RF-LIV-06 | Réattribution auto | S | (serveur) | job réattribution | offre_course, livraison | domaine | à faire |
+| RF-LIV-06 | Réattribution auto | S | (serveur) | job réattribution | offre_course, livraison | domaine | fait |
 | RF-LIV-07 | Disponibilité livreur | M | Accueil livreur | `POST /couriers/me/availability` | disponibilite_livreur | API | fait |
 | RF-LIV-08 | Regroupement courses | C | (serveur) | job regroupement | livraison | domaine | à faire |
 | RF-LIV-09 | Carte livreurs d'un commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries/map` | livraison, position_gps | API | fait |
@@ -122,11 +122,11 @@
 | RF-LVR-05 | GPS arrière-plan | M | Mission (service) | `POST /couriers/me/positions` (batch) | position_gps | intégration | en cours |
 | RF-LVR-06 | Mode économie | M | Paramètres | prefs locales + `PATCH /couriers/me` | — | widget | à faire |
 | RF-LVR-07 | Hors connexion livreur | S | File d'attente | rejeu idempotent | (file Drift) | intégration | à faire |
-| RF-LVR-08 | Portefeuille livreur | S | Gains, Retrait | `GET /courier/wallet`, `POST /courier/wallet/withdraw` | portefeuille, operation_portefeuille | API | à faire |
+| RF-LVR-08 | Portefeuille livreur | S | Gains, Retrait | `GET /courier/wallet`, `POST /courier/wallet/withdraw` | portefeuille, operation_portefeuille | API | fait |
 | RF-LVR-09 | Caisse livreur | S | Caisse | `GET /courier/cash`, `POST /courier/cash/reverse` + app | caisse_livreur, reversement | API + app | fait |
 | RF-LVR-10 | Signalement incident | S | Signalement | `POST /deliveries/{id}/incidents` | incident | API | fait |
 | RF-LVR-11 | SOS + partage trajet | C | Mission (SOS) | `POST /couriers/me/sos` | journal_audit, notification | API | à faire |
-| RF-LVR-12 | Parcours d'accueil | S | Tutoriel, Autorisations | onboarding local | — | widget | à faire |
+| RF-LVR-12 | Parcours d'accueil | S | Tutoriel, Autorisations | onboarding local | — | widget | fait |
 
 ## Module SUI — Suivi temps réel (9)
 
@@ -198,11 +198,11 @@
 | RF-COM-01 | Notifications multicanal + bascule SMS | M | (serveur) + Centre notifs | `POST /notifications` (interne), job envoi | notification, modele_message | job + simulateur | à faire |
 | RF-COM-02 | Messages types | M | (serveur) | `GET /admin/message-templates` | modele_message | API | à faire |
 | RF-COM-03 | Alertes commerçant | M | (serveur) | jobs événements | notification | job | à faire |
-| RF-COM-04 | Alerte proximité | S | (serveur) | job ETA → notif J-5min | notification | job | à faire |
+| RF-COM-04 | Alerte proximité | S | (serveur) | job ETA → notif J-5min | notification | job | fait |
 | RF-COM-05 | Préférences notifications | S | Paramètres | `PATCH /me/notification-prefs` | utilisateur.preferences | API | fait |
 | RF-COM-06 | Appel masqué | C | Suivi | — (WebRTC/broker) | — | non testable (pas de provider) | à faire |
 | RF-COM-07 | Chat court | C | Suivi | `POST /deliveries/{id}/messages` | message_ticket? → à décider | API | à faire |
-| RF-COM-08 | i18n FR + structure ewe/kbp | S | (toutes) | fichiers ARB | l10n | widget | à faire |
+| RF-COM-08 | i18n FR + structure ewe/kbp | S | (toutes) | fichiers ARB | l10n | widget | en cours |
 | RF-COM-09 | Centre de notifications | S | Notifications | `GET /notifications`, `POST .../read` | notification | API | fait |
 
 ## Module INC — Incidents, retours, litiges (8)

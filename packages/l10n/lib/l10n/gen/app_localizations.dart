@@ -1878,6 +1878,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'WhatsApp'**
   String get contactWhatsapp;
+
+  /// No description provided for @courierOnboardingTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bienvenue dans l\'espace livreur'**
+  String get courierOnboardingTitle;
+
+  /// No description provided for @courierOnboardingStep1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Activez votre disponibilité pour recevoir des offres de course.'**
+  String get courierOnboardingStep1;
+
+  /// No description provided for @courierOnboardingStep2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Acceptez une offre sous 60 secondes pour être assigné.'**
+  String get courierOnboardingStep2;
+
+  /// No description provided for @courierOnboardingStep3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivez le cycle : retrait, livraison, code de remise.'**
+  String get courierOnboardingStep3;
+
+  /// No description provided for @courierOnboardingPermissions.
+  ///
+  /// In fr, this message translates to:
+  /// **'L\'application a besoin de votre position GPS et des notifications pour fonctionner.'**
+  String get courierOnboardingPermissions;
+
+  /// No description provided for @courierOnboardingStart.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commencer'**
+  String get courierOnboardingStart;
 }
 
 class _AppLocalizationsDelegate

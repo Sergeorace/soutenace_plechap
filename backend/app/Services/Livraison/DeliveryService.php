@@ -189,6 +189,16 @@ class DeliveryService
             })
             ->values();
 
+        // RF-COM-04 : alerte proximité — les livreurs dont la dernière
+        // position (moins de 2 h) est la plus proche du retrait sont
+        // prioritaires ; sans position récente, ordre inchangé.
+        $retrait = $this->coordonnees($livraison->adresse);
+        if ($retrait !== null) {
+            $candidats = $candidats
+                ->sortBy(fn (Livreur $l) => $this->distanceMetres($l, $retrait) ?? PHP_INT_MAX)
+                ->values();
+        }
+
         $offres = [];
         foreach ($candidats as $livreur) {
             $offre = OffreCourse::query()->create([
@@ -202,6 +212,34 @@ class DeliveryService
         }
 
         return $offres;
+    }
+
+    /** Coordonnées (lat, lon) d'une adresse géolocalisée, sinon null. */
+    private function coordonnees(?Adresse $adresse): ?array
+    {
+        if (! $adresse) {
+            return null;
+        }
+        $row = DB::selectOne(
+            'SELECT ST_Y(position::geometry) AS lat, ST_X(position::geometry) AS lon FROM adresse WHERE id = ? AND position IS NOT NULL',
+            [$adresse->id]
+        );
+
+        return $row ? ['lat' => (float) $row->lat, 'lon' => (float) $row->lon] : null;
+    }
+
+    /** Distance en mètres entre la dernière position du livreur (< 2 h) et un point, sinon null. */
+    private function distanceMetres(Livreur $livreur, array $point): ?float
+    {
+        $row = DB::selectOne(
+            'SELECT ST_Distance(position, ST_GeogFromText(?)) AS d
+             FROM position_gps
+             WHERE livreur_id = ? AND releve_le > ?
+             ORDER BY releve_le DESC LIMIT 1',
+            ["SRID=4326;POINT({$point['lon']} {$point['lat']})", $livreur->id, now()->subHours(2)->toDateTimeString()]
+        );
+
+        return $row ? (float) $row->d : null;
     }
 
     /** Le livreur accepte une offre → attribution. */
