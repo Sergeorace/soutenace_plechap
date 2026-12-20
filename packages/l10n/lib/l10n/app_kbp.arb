@@ -415,5 +415,12 @@
     "importCsvDone": "articles importés",
     "addressFromShare": "Importer un lien",
     "addressShareHint": "Collez un lien Google Maps ou « lat, lon »",
-    "import": "Importer"
+    "import": "Importer",
+    "tariffs": "Tarifs",
+    "banners": "Bannières",
+    "relayPoints": "Points relais",
+    "newBanner": "Nouvelle bannière",
+    "bannerUrl": "URL de l'image",
+    "newRelayPoint": "Nouveau point relais",
+    "pointName": "Nom du point"
 }

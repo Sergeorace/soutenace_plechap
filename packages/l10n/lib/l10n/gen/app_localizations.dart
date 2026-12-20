@@ -2250,6 +2250,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Importer'**
   String get import;
+
+  /// No description provided for @tariffs.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tarifs'**
+  String get tariffs;
+
+  /// No description provided for @banners.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bannières'**
+  String get banners;
+
+  /// No description provided for @relayPoints.
+  ///
+  /// In fr, this message translates to:
+  /// **'Points relais'**
+  String get relayPoints;
+
+  /// No description provided for @newBanner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle bannière'**
+  String get newBanner;
+
+  /// No description provided for @bannerUrl.
+  ///
+  /// In fr, this message translates to:
+  /// **'URL de l\'image'**
+  String get bannerUrl;
+
+  /// No description provided for @newRelayPoint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau point relais'**
+  String get newRelayPoint;
+
+  /// No description provided for @pointName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du point'**
+  String get pointName;
 }
 
 class _AppLocalizationsDelegate

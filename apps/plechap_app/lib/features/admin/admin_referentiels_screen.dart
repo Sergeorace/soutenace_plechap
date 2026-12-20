@@ -32,6 +32,27 @@ final _plansProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
   },
 );
 
+final _tarifsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+  (ref) async {
+    final data = await ref.watch(apiClientProvider).get('/admin/tariffs');
+    return [for (final t in (data as Map)['tarifs'] as List? ?? const []) Map<String, dynamic>.from(t as Map)];
+  },
+);
+
+final _bannersProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+  (ref) async {
+    final data = await ref.watch(apiClientProvider).get('/admin/banners');
+    return [for (final b in (data as Map)['bannieres'] as List? ?? const []) Map<String, dynamic>.from(b as Map)];
+  },
+);
+
+final _relayPointsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+  (ref) async {
+    final data = await ref.watch(apiClientProvider).get('/admin/relay-points');
+    return [for (final p in (data as Map)['points_relais'] as List? ?? const []) Map<String, dynamic>.from(p as Map)];
+  },
+);
+
 final _configProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
   (ref) async {
     final data = await ref.watch(apiClientProvider).get('/admin/config');
@@ -48,7 +69,7 @@ class AdminReferentielsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     return DefaultTabController(
-      length: 5,
+      length: 8,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.adminReferentiels),
@@ -58,13 +79,19 @@ class AdminReferentielsScreen extends ConsumerWidget {
               Tab(text: l10n.couriersValidation),
               Tab(text: l10n.promoCodes),
               Tab(text: l10n.zones),
+              Tab(text: l10n.tariffs),
               Tab(text: l10n.subscriptionPlans),
+              Tab(text: l10n.banners),
+              Tab(text: l10n.relayPoints),
               Tab(text: l10n.configTitle),
             ],
           ),
         ),
         body: TabBarView(
-          children: [_CouriersTab(), _PromoCodesTab(), _ZonesTab(), _PlansTab(), _ConfigTab()],
+          children: [
+            _CouriersTab(), _PromoCodesTab(), _ZonesTab(), _TarifsTab(),
+            _PlansTab(), _BannersTab(), _RelayPointsTab(), _ConfigTab(),
+          ],
         ),
       ),
     );
@@ -382,5 +409,186 @@ class _ConfigTab extends ConsumerWidget {
       await ref.read(apiClientProvider).patch('/admin/config', data: {'cle': cle.text.trim(), 'valeur': valeur.text});
       ref.invalidate(_configProvider);
     }
+  }
+}
+
+class _TarifsTab extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tarifs = ref.watch(_tarifsProvider);
+
+    return tarifs.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+      data: (list) => ListView.separated(
+        padding: const EdgeInsets.all(12),
+        itemCount: list.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
+        itemBuilder: (_, i) {
+          final t = list[i];
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.local_shipping_outlined),
+              title: Text('${t['montant']} ${t['devise'] ?? 'XOF'} · ${t['urgence'] ?? 'standard'}'),
+              subtitle: Text('${t['zone_depart_id'] ?? ''} → ${t['zone_arrivee_id'] ?? ''}'),
+              trailing: Switch(
+                value: t['actif'] == true,
+                onChanged: (v) async {
+                  await ref.read(apiClientProvider).patch('/admin/tariffs/${t['id']}', data: {'actif': v});
+                  ref.invalidate(_tarifsProvider);
+                },
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _BannersTab extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final banners = ref.watch(_bannersProvider);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: FilledButton.tonalIcon(
+            icon: const Icon(Icons.add),
+            label: Text(l10n.newBanner),
+            onPressed: () async {
+              final url = TextEditingController();
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(l10n.newBanner),
+                  content: TextField(controller: url, decoration: InputDecoration(labelText: l10n.bannerUrl)),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+                    FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.create)),
+                  ],
+                ),
+              );
+              if (ok == true && url.text.trim().isNotEmpty) {
+                await ref.read(apiClientProvider).post('/admin/banners', data: {'image_url': url.text.trim()});
+                ref.invalidate(_bannersProvider);
+              }
+            },
+          ),
+        ),
+        Expanded(
+          child: banners.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+            data: (list) => ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: list.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (_, i) {
+                final b = list[i];
+                return Card(
+                  child: ListTile(
+                    leading: b['image_url'] != null
+                        ? Image.network(b['image_url'] as String, width: 48, height: 48, fit: BoxFit.cover)
+                        : const Icon(Icons.image_outlined),
+                    title: Text('position ${b['position'] ?? 0}'),
+                    subtitle: Text(b['lien'] as String? ?? ''),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: b['active'] == true,
+                          onChanged: (v) async {
+                            await ref.read(apiClientProvider).patch('/admin/banners/${b['id']}', data: {'active': v});
+                            ref.invalidate(_bannersProvider);
+                          },
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () async {
+                            await ref.read(apiClientProvider).delete('/admin/banners/${b['id']}');
+                            ref.invalidate(_bannersProvider);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _RelayPointsTab extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final points = ref.watch(_relayPointsProvider);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: FilledButton.tonalIcon(
+            icon: const Icon(Icons.add),
+            label: Text(l10n.newRelayPoint),
+            onPressed: () async {
+              final nom = TextEditingController();
+              final ok = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: Text(l10n.newRelayPoint),
+                  content: TextField(controller: nom, decoration: InputDecoration(labelText: l10n.pointName)),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+                    FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.create)),
+                  ],
+                ),
+              );
+              if (ok == true && nom.text.trim().isNotEmpty) {
+                await ref.read(apiClientProvider).post('/admin/relay-points', data: {'nom': nom.text.trim()});
+                ref.invalidate(_relayPointsProvider);
+              }
+            },
+          ),
+        ),
+        Expanded(
+          child: points.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => Center(child: Text(l10n.errorGeneric)),
+            data: (list) => ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              itemCount: list.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
+              itemBuilder: (_, i) {
+                final p = list[i];
+                return Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.storefront_outlined),
+                    title: Text(p['nom'] as String? ?? ''),
+                    subtitle: Text('${p['horaires'] ?? ''} · cap. ${p['capacite'] ?? '-'}'),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () async {
+                        await ref.read(apiClientProvider).delete('/admin/relay-points/${p['id']}');
+                        ref.invalidate(_relayPointsProvider);
+                      },
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

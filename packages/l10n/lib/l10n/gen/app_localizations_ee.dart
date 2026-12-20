@@ -1135,4 +1135,25 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get import => 'Importer';
+
+  @override
+  String get tariffs => 'Tarifs';
+
+  @override
+  String get banners => 'Bannières';
+
+  @override
+  String get relayPoints => 'Points relais';
+
+  @override
+  String get newBanner => 'Nouvelle bannière';
+
+  @override
+  String get bannerUrl => 'URL de l\'image';
+
+  @override
+  String get newRelayPoint => 'Nouveau point relais';
+
+  @override
+  String get pointName => 'Nom du point';
 }
