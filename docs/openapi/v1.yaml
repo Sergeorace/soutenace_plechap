@@ -2463,6 +2463,655 @@ paths:
                       data_saver: {type: boolean}
                       deep_links: {type: boolean}
 
+  /vitrine/couriers:
+    get:
+      tags: [vitrine]
+      summary: Livreurs disponibles et consentants (RF-VIT-06/07)
+      responses:
+        '200':
+          description: Liste des livreurs visibles (sans téléphone ni position exacte)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  livreurs:
+                    type: array
+                    items: { type: object }
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Inscription devenir commerçant/livreur (RF-VIT-10)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [telephone, code, role]
+              properties:
+                telephone: { type: string }
+                code: { type: string }
+                role: { type: string, enum: [commercant, livreur] }
+                nom: { type: string }
+                prenom: { type: string }
+                vehicule: { type: string }
+      responses:
+        '200': { description: Tokens + utilisateur }
+        '422': { description: Validation / OTP invalide }
+  /help/tutorials:
+    get:
+      tags: [aide]
+      summary: Tutoriels (RF-SUP-06)
+      responses:
+        '200':
+          description: Pages tutoriels
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tutoriels: { type: array, items: { type: object } }
+  /me/roles:
+    get:
+      tags: [compte]
+      summary: Rôles et rôle actif (RF-CPT-02)
+      responses:
+        '200': { description: roles + role_actif }
+  /me/active-role:
+    post:
+      tags: [compte]
+      summary: Bascule du rôle actif (RF-CPT-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [role]
+              properties:
+                role: { type: string }
+      responses:
+        '200': { description: role_actif }
+        '422': { description: Rôle non attribué }
+  /me/consents:
+    get:
+      tags: [compte]
+      summary: Consentements et historique (RF-CPT-08)
+      responses:
+        '200': { description: Liste des consentements }
+    post:
+      tags: [compte]
+      summary: Accorder/retirer un consentement (RF-CPT-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, accorde]
+              properties:
+                type: { type: string, enum: [geolocalisation, pieces_identite, photos, affichage_public_livreur] }
+                accorde: { type: boolean }
+      responses:
+        '201': { description: Consentement enregistré }
+  /me/devices:
+    get:
+      tags: [compte]
+      summary: Appareils connectés (RF-CPT-07)
+      responses:
+        '200': { description: Liste des appareils }
+  /me/devices/{id}:
+    delete:
+      tags: [compte]
+      summary: Déconnexion à distance d'un appareil (RF-CPT-07)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Appareil supprimé }
+        '404': { description: Appareil introuvable }
+  /me:
+    delete:
+      tags: [compte]
+      summary: Suppression du compte, données anonymisées (RF-CPT-07)
+      responses:
+        '200': { description: Compte supprimé }
+  /favorites:
+    get:
+      tags: [commandes]
+      summary: Favoris du client (RF-CMD-11)
+      responses:
+        '200': { description: Liste des favoris }
+    post:
+      tags: [commandes]
+      summary: Ajouter un favori (RF-CMD-11)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [article_id]
+              properties:
+                article_id: { type: string, format: uuid }
+      responses:
+        '201': { description: Favori créé }
+  /favorites/{article}:
+    delete:
+      tags: [commandes]
+      summary: Retirer un favori (RF-CMD-11)
+      parameters:
+        - { name: article, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Favori retiré }
+  /cart/promo:
+    post:
+      tags: [commandes]
+      summary: Valider un code promo et estimer la remise (RF-CMD-11)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        '200': { description: valide, remise, totaux }
+        '422': { description: Code invalide }
+  /orders/{id}/acompte:
+    post:
+      tags: [commandes]
+      summary: Enregistrer un acompte (RF-PAI-11)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [montant]
+              properties:
+                montant: { type: number }
+                methode: { type: string }
+      responses:
+        '200': { description: montant_acompte mis à jour }
+        '403': { description: Non partie à la commande }
+  /wallet/credits:
+    get:
+      tags: [paiements]
+      summary: Avoirs/crédits des portefeuilles (RF-PAI-11)
+      responses:
+        '200': { description: Solde et total des crédits par portefeuille }
+  /avis/{id}/reply:
+    post:
+      tags: [avis]
+      summary: Réponse du commerçant/admin à un avis (RF-EVA-05)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reponse]
+              properties:
+                reponse: { type: string }
+      responses:
+        '200': { description: Réponse enregistrée }
+        '403': { description: Non autorisé }
+  /deliveries/{id}/label:
+    get:
+      tags: [livraisons]
+      summary: Étiquette colis (QR, suivi) (RF-LIV-02)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Données étiquette }
+        '403': { description: Non partie à la livraison }
+  /deliveries/{id}/courier:
+    get:
+      tags: [livraisons]
+      summary: Identité du livreur (RF-SUI-07)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: nom, véhicule, note, fiabilité }
+        '403': { description: Non partie à la livraison }
+  /deliveries/{id}/messages:
+    get:
+      tags: [livraisons]
+      summary: Chat court livraison (RF-COM-07)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Liste des messages }
+    post:
+      tags: [livraisons]
+      summary: Envoyer un message dans le chat (RF-COM-07)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contenu]
+              properties:
+                contenu: { type: string }
+      responses:
+        '201': { description: Message créé }
+  /couriers/me/sos:
+    post:
+      tags: [livreur]
+      summary: Alerte SOS du livreur (RF-LVR-11)
+      responses:
+        '201': { description: Alerte journalisée }
+        '403': { description: Profil livreur requis }
+  /addresses/from-share:
+    post:
+      tags: [adresses]
+      summary: Adresse depuis un lien/position partagée (RF-ADR-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [texte]
+              properties:
+                texte: { type: string }
+                libelle: { type: string }
+      responses:
+        '201': { description: Adresse créée avec position }
+        '422': { description: Position introuvable }
+  /addresses/{id}/attachments:
+    post:
+      tags: [adresses]
+      summary: Pièce jointe adresse : note vocale / photo façade (RF-ADR-09)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type, fichier_url]
+              properties:
+                type: { type: string, enum: [note_vocale, photo_facade] }
+                fichier_url: { type: string }
+      responses:
+        '201': { description: Pièce jointe enregistrée }
+  /subscription/simulate:
+    get:
+      tags: [abonnements]
+      summary: Simulateur d'économie vs gratuit (RF-ABO-11)
+      parameters:
+        - { name: profil, in: query, required: true, schema: { type: string, enum: [commercant, livreur] } }
+        - { name: ca_mensuel, in: query, required: true, schema: { type: number } }
+      responses:
+        '200': { description: Comparaison gratuit/Pro + économie }
+        '404': { description: Offres introuvables }
+  /subscription/payment-source:
+    patch:
+      tags: [abonnements]
+      summary: Source de prélèvement abonnement (RF-ABO-13)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source]
+              properties:
+                source: { type: string, enum: [mobile_money, gains_livreur, portefeuille] }
+      responses:
+        '200': { description: Source enregistrée }
+  /shops/{id}/dashboard:
+    get:
+      tags: [boutiques]
+      summary: Tableau de bord boutique (RF-BOU-03)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: KPIs du jour }
+        '403': { description: Non autorisé }
+  /shops/{id}/stats:
+    get:
+      tags: [boutiques]
+      summary: Statistiques boutique sur N jours (RF-BOU-08)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: jours, in: query, schema: { type: integer, default: 30 } }
+      responses:
+        '200': { description: par_jour + top_articles }
+        '403': { description: Non autorisé }
+  /shops/{id}/share:
+    get:
+      tags: [boutiques]
+      summary: Lien de partage boutique (RF-BOU-05)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: lien + texte }
+  /articles/{id}/promotions:
+    post:
+      tags: [articles]
+      summary: Créer une promotion article (RF-ART-08)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prix_promo]
+              properties:
+                prix_promo: { type: number }
+                devise: { type: string }
+                debut: { type: string, format: date }
+                fin: { type: string, format: date }
+      responses:
+        '201': { description: Promotion créée }
+        '403': { description: Non autorisé }
+  /shops/{shop}/articles/import:
+    post:
+      tags: [articles]
+      summary: Import CSV articles (RF-ART-09)
+      parameters:
+        - { name: shop, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [fichier]
+              properties:
+                fichier: { type: string, format: binary }
+      responses:
+        '201': { description: importes + erreurs }
+        '403': { description: Non autorisé }
+  /admin/zones:
+    get:
+      tags: [admin]
+      summary: Zones (RF-ADM-03)
+      responses:
+        '200': { description: Liste des zones }
+    post:
+      tags: [admin]
+      summary: Créer une zone (RF-ADM-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom]
+              properties:
+                nom: { type: string }
+                code_lieu: { type: string }
+      responses:
+        '201': { description: Zone créée }
+  /admin/zones/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier une zone (RF-ADM-03)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Zone modifiée }
+    delete:
+      tags: [admin]
+      summary: Supprimer une zone (RF-ADM-03)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Zone supprimée }
+  /admin/tariffs:
+    get:
+      tags: [admin]
+      summary: Tarifs de livraison (RF-ADM-03)
+      responses:
+        '200': { description: Liste des tarifs }
+    post:
+      tags: [admin]
+      summary: Créer un tarif (RF-ADM-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [montant, zone_depart_id, zone_arrivee_id]
+              properties:
+                montant: { type: number }
+                devise: { type: string }
+                urgence: { type: string, enum: [standard, urgent] }
+                zone_depart_id: { type: string, format: uuid }
+                zone_arrivee_id: { type: string, format: uuid }
+                boutique_id: { type: string, format: uuid }
+                actif: { type: boolean }
+      responses:
+        '201': { description: Tarif créé }
+  /admin/tariffs/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier un tarif (RF-ADM-03)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Tarif modifié }
+    delete:
+      tags: [admin]
+      summary: Supprimer un tarif (RF-ADM-03)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Tarif supprimé }
+  /admin/plans:
+    get:
+      tags: [admin]
+      summary: Offres d'abonnement (RF-ADM-03)
+      responses:
+        '200': { description: Liste des offres }
+    post:
+      tags: [admin]
+      summary: Créer une offre (RF-ADM-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, libelle, profil, prix_mensuel]
+              properties:
+                code: { type: string }
+                libelle: { type: string }
+                profil: { type: string, enum: [client, commercant, livreur] }
+                prix_mensuel: { type: number }
+                taux_commission: { type: number }
+                limite_articles: { type: integer }
+                essai_jours: { type: integer }
+                active: { type: boolean }
+      responses:
+        '201': { description: Offre créée }
+  /admin/plans/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier une offre (RF-ADM-03)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Offre modifiée }
+  /admin/banners:
+    get:
+      tags: [admin]
+      summary: Bannières vitrine (RF-ADM-04)
+      responses:
+        '200': { description: Liste des bannières }
+    post:
+      tags: [admin]
+      summary: Créer une bannière (RF-ADM-04)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [image_url]
+              properties:
+                image_url: { type: string }
+                lien: { type: string }
+                position: { type: integer }
+                active: { type: boolean }
+      responses:
+        '201': { description: Bannière créée }
+  /admin/banners/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier une bannière (RF-ADM-04)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Bannière modifiée }
+    delete:
+      tags: [admin]
+      summary: Supprimer une bannière (RF-ADM-04)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Bannière supprimée }
+  /admin/relay-points:
+    get:
+      tags: [admin]
+      summary: Points relais (RF-ADM-08)
+      responses:
+        '200': { description: Liste des points relais }
+    post:
+      tags: [admin]
+      summary: Créer un point relais (RF-ADM-08)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nom]
+              properties:
+                nom: { type: string }
+                capacite: { type: integer }
+                horaires: { type: string }
+                boutique_id: { type: string, format: uuid }
+      responses:
+        '201': { description: Point relais créé }
+  /admin/relay-points/{id}:
+    patch:
+      tags: [admin]
+      summary: Modifier un point relais (RF-ADM-08)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Point relais modifié }
+    delete:
+      tags: [admin]
+      summary: Supprimer un point relais (RF-ADM-08)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Point relais supprimé }
+  /admin/categories:
+    get:
+      tags: [admin]
+      summary: Catégories (RF-ADM-02)
+      responses:
+        '200': { description: Liste des catégories }
+  /admin/config:
+    get:
+      tags: [admin]
+      summary: Configuration applicative (RF-ADM-09)
+      responses:
+        '200': { description: Clés de configuration }
+    patch:
+      tags: [admin]
+      summary: Upsert d'une clé de config (RF-ADM-09)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cle]
+              properties:
+                cle: { type: string }
+                valeur: { type: string }
+                description: { type: string }
+      responses:
+        '200': { description: Config enregistrée }
+  /admin/couriers:
+    get:
+      tags: [admin]
+      summary: Dossiers livreurs à valider (RF-ADM-01)
+      responses:
+        '200': { description: Liste des livreurs }
+  /admin/couriers/{id}:
+    patch:
+      tags: [admin]
+      summary: Valider/rejeter/suspendre un livreur (RF-ADM-01)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [statut_validation]
+              properties:
+                statut_validation: { type: string, enum: [en_attente, valide, rejete, suspendu] }
+      responses:
+        '200': { description: Statut mis à jour }
+  /admin/promo-codes:
+    get:
+      tags: [admin]
+      summary: Codes promo (RF-ABO-14)
+      responses:
+        '200': { description: Liste des codes promo }
+    post:
+      tags: [admin]
+      summary: Créer un code promo (RF-ABO-14)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, type, valeur]
+              properties:
+                code: { type: string }
+                type: { type: string, enum: [pourcentage, montant_fixe] }
+                valeur: { type: number }
+                devise: { type: string }
+                debut: { type: string, format: date }
+                fin: { type: string, format: date }
+                limite_utilisation: { type: integer }
+                boutique_id: { type: string, format: uuid }
+      responses:
+        '201': { description: Code promo créé }
+  /admin/promo-codes/{id}:
+    patch:
+      tags: [admin]
+      summary: Activer/désactiver un code promo (RF-ABO-14)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Code promo mis à jour }
 components:
   securitySchemes:
     bearerAuth:
