@@ -125,6 +125,12 @@ class AccountScreen extends ConsumerWidget {
               subtitle: l10n.adminLitigesSubtitle,
               onTap: () => context.push('/admin/litiges'),
             ),
+            _MenuTile(
+              icon: Icons.tune_outlined,
+              title: l10n.adminReferentiels,
+              subtitle: l10n.adminReferentielsSubtitle,
+              onTap: () => context.push('/admin/referentiels'),
+            ),
           ],
           SwitchListTile(
             secondary: const Icon(Icons.data_saver_off_outlined),

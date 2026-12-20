@@ -402,5 +402,13 @@
     "simulateCa": "CA mensuel (FCFA)",
     "simulateFree": "Gratuit",
     "simulatePro": "Pro",
-    "simulateSavings": "Économie estimée"
+    "simulateSavings": "Économie estimée",
+    "adminReferentiels": "Référentiels",
+    "adminReferentielsSubtitle": "Livreurs et codes promo",
+    "couriersValidation": "Validation livreurs",
+    "promoCodes": "Codes promo",
+    "newPromoCode": "Nouveau code promo",
+    "promoCode": "Code",
+    "promoValue": "Valeur",
+    "create": "Créer"
 }

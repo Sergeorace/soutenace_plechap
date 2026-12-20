@@ -1075,4 +1075,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get simulateSavings => 'Économie estimée';
+
+  @override
+  String get adminReferentiels => 'Référentiels';
+
+  @override
+  String get adminReferentielsSubtitle => 'Livreurs et codes promo';
+
+  @override
+  String get couriersValidation => 'Validation livreurs';
+
+  @override
+  String get promoCodes => 'Codes promo';
+
+  @override
+  String get newPromoCode => 'Nouveau code promo';
+
+  @override
+  String get promoCode => 'Code';
+
+  @override
+  String get promoValue => 'Valeur';
+
+  @override
+  String get create => 'Créer';
 }

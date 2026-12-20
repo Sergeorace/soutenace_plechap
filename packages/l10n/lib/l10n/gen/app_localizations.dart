@@ -2130,6 +2130,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Économie estimée'**
   String get simulateSavings;
+
+  /// No description provided for @adminReferentiels.
+  ///
+  /// In fr, this message translates to:
+  /// **'Référentiels'**
+  String get adminReferentiels;
+
+  /// No description provided for @adminReferentielsSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreurs et codes promo'**
+  String get adminReferentielsSubtitle;
+
+  /// No description provided for @couriersValidation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Validation livreurs'**
+  String get couriersValidation;
+
+  /// No description provided for @promoCodes.
+  ///
+  /// In fr, this message translates to:
+  /// **'Codes promo'**
+  String get promoCodes;
+
+  /// No description provided for @newPromoCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau code promo'**
+  String get newPromoCode;
+
+  /// No description provided for @promoCode.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code'**
+  String get promoCode;
+
+  /// No description provided for @promoValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur'**
+  String get promoValue;
+
+  /// No description provided for @create.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer'**
+  String get create;
 }
 
 class _AppLocalizationsDelegate
