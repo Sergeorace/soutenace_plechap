@@ -65,7 +65,18 @@ class _DeliveryTrackingScreenState extends ConsumerState<DeliveryTrackingScreen>
     final d = _data;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.trackingTitle)),
+      appBar: AppBar(
+        title: Text(l10n.trackingTitle),
+        actions: [
+          // RF-SUI-07 : identité du livreur (connecté uniquement).
+          if (d?['livraison_id'] != null)
+            IconButton(
+              icon: const Icon(Icons.badge_outlined),
+              tooltip: l10n.courierIdentity,
+              onPressed: () => _showCourier(d!['livraison_id'] as String),
+            ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
@@ -125,6 +136,26 @@ class _DeliveryTrackingScreenState extends ConsumerState<DeliveryTrackingScreen>
                   ),
                 ),
     );
+  }
+
+  Future<void> _showCourier(String livraisonId) async {
+    try {
+      final data = await ref.read(deliveryRepositoryProvider).courierIdentity(livraisonId);
+      final livreur = data['livreur'] as Map<String, dynamic>?;
+      if (!mounted || livreur == null) {
+        return;
+      }
+      await showModalBottomSheet<void>(
+        context: context,
+        builder: (ctx) => SafeArea(
+          child: ListTile(
+            leading: const Icon(Icons.two_wheeler),
+            title: Text(livreur['prenom'] as String? ?? ''),
+            subtitle: Text('${livreur['vehicule'] ?? ''} · ${livreur['fiabilite'] ?? ''}'),
+          ),
+        ),
+      );
+    } catch (_) {/* non connecté ou pas d'accès */}
   }
 
   Widget _info(String text) => Padding(

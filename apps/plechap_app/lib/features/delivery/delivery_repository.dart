@@ -25,6 +25,14 @@ class DeliveryRepository {
 
   Future<void> sos() => _api.post('/couriers/me/sos');
 
+  // --- Identité livreur & étiquette (RF-SUI-07, RF-LIV-02) ---
+
+  Future<Map<String, dynamic>> courierIdentity(String id) async =>
+      Map<String, dynamic>.from(await _api.get('/deliveries/$id/courier') as Map);
+
+  Future<Map<String, dynamic>> deliveryLabel(String id) async =>
+      Map<String, dynamic>.from(await _api.get('/deliveries/$id/label') as Map);
+
   // --- Chat livraison (RF-COM-07) ---
 
   Future<List<Map<String, dynamic>>> deliveryMessages(String id) async {

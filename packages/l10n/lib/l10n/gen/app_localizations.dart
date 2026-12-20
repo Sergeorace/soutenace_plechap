@@ -2040,6 +2040,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Top articles (30 j)'**
   String get topArticles;
+
+  /// No description provided for @courierIdentity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livreur'**
+  String get courierIdentity;
 }
 
 class _AppLocalizationsDelegate

@@ -36,6 +36,7 @@ class TrackingController extends Controller
             : null;
 
         return response()->json([
+            'livraison_id' => $liv->id,
             'numero_suivi' => $liv->numero_suivi,
             'statut' => $liv->statut,
             'urgence' => $liv->urgence,

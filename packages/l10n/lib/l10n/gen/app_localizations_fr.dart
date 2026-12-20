@@ -1029,4 +1029,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get topArticles => 'Top articles (30 j)';
+
+  @override
+  String get courierIdentity => 'Livreur';
 }

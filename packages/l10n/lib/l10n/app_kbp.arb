@@ -380,5 +380,6 @@
     "todayRevenue": "CA du jour",
     "ordersInProgress": "En cours",
     "articlesPublished": "Articles publiés",
-    "topArticles": "Top articles (30 j)"
+    "topArticles": "Top articles (30 j)",
+    "courierIdentity": "Livreur"
 }
