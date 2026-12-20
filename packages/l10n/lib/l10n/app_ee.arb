@@ -412,5 +412,8 @@
     "configKey": "Clé",
     "configValue": "Valeur",
     "importCsv": "Importer CSV",
-    "importCsvDone": "articles importés"
+    "importCsvDone": "articles importés",
+    "addressFromShare": "Importer un lien",
+    "addressShareHint": "Collez un lien Google Maps ou « lat, lon »",
+    "import": "Importer"
 }

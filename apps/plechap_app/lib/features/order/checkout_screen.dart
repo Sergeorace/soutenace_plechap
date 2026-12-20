@@ -226,11 +226,55 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             onTap: () => setState(() => _useNewAddress = true),
           ),
           if (_useNewAddress) _formulaireAdresse(l10n),
+          // RF-ADR-03 : importer une adresse depuis un lien de position.
+          ListTile(
+            dense: true,
+            leading: const Icon(Icons.link),
+            title: Text(l10n.addressFromShare),
+            onTap: () => _importerDepuisPartage(l10n),
+          ),
         ] else ...[
           _formulaireAdresse(l10n),
         ],
       ],
     );
+  }
+
+  /// RF-ADR-03 : colle un lien Google Maps / « lat,lon » → nouvelle adresse.
+  Future<void> _importerDepuisPartage(AppLocalizations l10n) async {
+    final ctrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.addressFromShare),
+        content: TextField(
+          controller: ctrl,
+          decoration: InputDecoration(hintText: l10n.addressShareHint),
+          maxLines: 2,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.import)),
+        ],
+      ),
+    );
+    if (ok != true || ctrl.text.trim().isEmpty) {
+      return;
+    }
+    try {
+      final res = await _repo.addressFromShare(ctrl.text.trim(), libelle: l10n.addressFromShare);
+      await _chargerAdresses();
+      if (mounted) {
+        setState(() {
+          _useNewAddress = false;
+          _adresseId = (res['adresse'] as Map?)?['id'] as String?;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      }
+    }
   }
 
   Widget _formulaireAdresse(AppLocalizations l10n) {

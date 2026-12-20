@@ -1126,4 +1126,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get importCsvDone => 'articles importés';
+
+  @override
+  String get addressFromShare => 'Importer un lien';
+
+  @override
+  String get addressShareHint => 'Collez un lien Google Maps ou « lat, lon »';
+
+  @override
+  String get import => 'Importer';
 }

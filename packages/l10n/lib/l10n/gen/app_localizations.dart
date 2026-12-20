@@ -2232,6 +2232,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'articles importés'**
   String get importCsvDone;
+
+  /// No description provided for @addressFromShare.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer un lien'**
+  String get addressFromShare;
+
+  /// No description provided for @addressShareHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Collez un lien Google Maps ou « lat, lon »'**
+  String get addressShareHint;
+
+  /// No description provided for @import.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer'**
+  String get import;
 }
 
 class _AppLocalizationsDelegate

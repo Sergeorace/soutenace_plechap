@@ -87,6 +87,13 @@ class OrderRepository {
 
   // --- Adresses ---
 
+  /// Adresse depuis un lien/position partagée (RF-ADR-03).
+  Future<Map<String, dynamic>> addressFromShare(String texte, {String? libelle}) async =>
+      Map<String, dynamic>.from(await _api.post('/addresses/from-share', data: {
+        'texte': texte,
+        'libelle': ?libelle,
+      }) as Map);
+
   Future<List<Map<String, dynamic>>> addresses() async {
     final data = await _api.get('/addresses');
     return [
