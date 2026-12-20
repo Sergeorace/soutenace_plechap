@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Livreur;
 use App\Models\Role;
 use App\Services\Auth\AuthService;
 use Illuminate\Http\JsonResponse;
@@ -72,6 +73,56 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
             'expires_in' => AuthService::ACCESS_TOKEN_MINUTES * 60,
             'utilisateur' => $this->userPayload($result['utilisateur']),
+        ]);
+    }
+
+    /**
+     * POST /api/v1/auth/register — inscription « devenir partenaire »
+     * (RF-VIT-10) : vérifie l'OTP puis attache le rôle commerçant ou
+     * livreur ; crée le dossier livreur en attente de validation.
+     */
+    public function register(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'telephone' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
+            'code' => ['required', 'string', 'size:6'],
+            'role' => ['required', 'string', Rule::in(['commercant', 'livreur'])],
+            'nom' => ['nullable', 'string', 'max:120'],
+            'prenom' => ['nullable', 'string', 'max:120'],
+            'vehicule' => ['nullable', 'string', 'max:60', Rule::requiredIf(fn () => $request->input('role') === 'livreur')],
+            'plateforme' => ['nullable', 'string', Rule::in(['android', 'ios', 'web'])],
+            'nom_appareil' => ['nullable', 'string', 'max:120'],
+            'jeton_push' => ['nullable', 'string', 'max:512'],
+        ]);
+
+        $result = $this->auth->verifyOtp($data['telephone'], $data['code'], $data);
+        $user = $result['utilisateur'];
+
+        if (! empty($data['nom'])) {
+            $user->nom = $data['nom'];
+        }
+        if (! empty($data['prenom'])) {
+            $user->prenom = $data['prenom'];
+        }
+        $user->save();
+
+        $role = Role::query()->where('code', $data['role'])->firstOrFail();
+        $user->roles()->syncWithoutDetaching([$role->id]);
+
+        if ($data['role'] === 'livreur' && ! $user->livreur) {
+            Livreur::query()->create([
+                'utilisateur_id' => $user->id,
+                'vehicule' => $data['vehicule'] ?? null,
+                'statut_validation' => 'en_attente',
+            ]);
+        }
+
+        return response()->json([
+            'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
+            'token_type' => 'Bearer',
+            'expires_in' => AuthService::ACCESS_TOKEN_MINUTES * 60,
+            'utilisateur' => $this->userPayload($user->fresh()),
         ]);
     }
 

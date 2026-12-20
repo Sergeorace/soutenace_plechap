@@ -31,4 +31,17 @@ class HelpController extends Controller
             'contact' => $contact,
         ]);
     }
+
+    /** GET /help/tutorials — tutoriels courts commerçant/livreur (RF-SUP-06). */
+    public function tutorials(): JsonResponse
+    {
+        $pages = PageInformation::query()->orderBy('titre')->get()
+            ->map(fn ($p) => [
+                'slug' => $p->slug,
+                'titre' => $p->titre,
+                'contenu' => $p->contenu,
+            ]);
+
+        return response()->json(['tutoriels' => $pages]);
+    }
 }

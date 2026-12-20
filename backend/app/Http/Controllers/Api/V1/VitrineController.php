@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Models\Banniere;
 use App\Models\Boutique;
 use App\Models\Categorie;
+use App\Models\Livreur;
 use App\Models\PageInformation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -172,6 +173,33 @@ class VitrineController extends Controller
         return response()->json([
             'page' => ['slug' => $page->slug, 'titre' => $page->titre, 'contenu' => $page->contenu],
         ]);
+    }
+
+    /**
+     * GET /vitrine/couriers — livreurs disponibles et consentants (RF-VIT-06/07).
+     * Jamais de téléphone ni de position exacte : uniquement prénom,
+     * véhicule, note et nombre de courses.
+     */
+    public function couriers(): JsonResponse
+    {
+        $livreurs = Livreur::query()
+            ->where('visible_vitrine', true)
+            ->where('statut_validation', 'valide')
+            ->whereHas('disponibilite', fn ($q) => $q->where('etat', 'disponible'))
+            ->with(['utilisateur:id,nom,prenom', 'disponibilite'])
+            ->withCount('livraisons')
+            ->get()
+            ->map(fn (Livreur $l) => [
+                'id' => $l->id,
+                'prenom' => $l->utilisateur?->prenom ?? $l->utilisateur?->nom,
+                'vehicule' => $l->vehicule,
+                'note_moyenne' => $l->note_moyenne !== null ? round((float) $l->note_moyenne, 1) : null,
+                'courses' => (int) $l->livraisons_count,
+                'disponible' => $l->disponibilite?->etat === 'disponible',
+            ])
+            ->values();
+
+        return response()->json(['livreurs' => $livreurs]);
     }
 
     /** @return Builder<Article> */

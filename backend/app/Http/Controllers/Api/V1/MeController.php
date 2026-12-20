@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Appareil;
 use App\Models\CodeOtp;
+use App\Models\Consentement;
 use App\Models\ListeNoire;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -60,8 +63,144 @@ class MeController extends Controller
             'roles' => $user->roles()->orderBy('code')->get()->map(fn ($r) => [
                 'code' => $r->code, 'libelle' => $r->libelle,
             ]),
-            'role_actif' => $request->session()->get('role_actif') ?? $user->roles->first()?->code,
+            'role_actif' => $user->preferences['role_actif'] ?? $user->roles->first()?->code,
         ]);
+    }
+
+    /** POST /me/active-role — bascule du rôle actif (RF-CPT-02). */
+    public function activeRole(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'role' => ['required', 'string', 'max:40'],
+        ]);
+
+        $user = $request->user();
+        abort_unless($user->hasRole($data['role']), 422, 'Rôle non attribué à ce compte.');
+
+        $prefs = $user->preferences ?? [];
+        $prefs['role_actif'] = $data['role'];
+        $user->preferences = $prefs;
+        $user->save();
+
+        return response()->json(['role_actif' => $data['role']]);
+    }
+
+    /** GET /me/consents — consentements donnés et historique (RF-CPT-08). */
+    public function consents(Request $request): JsonResponse
+    {
+        $consents = Consentement::query()
+            ->where('utilisateur_id', $request->user()->id)
+            ->orderByDesc('date_accord')
+            ->get()
+            ->map(fn ($c) => [
+                'type' => $c->type,
+                'accorde' => (bool) $c->accorde,
+                'date_accord' => $c->date_accord,
+            ])
+            ->values();
+
+        return response()->json(['consents' => $consents]);
+    }
+
+    /** POST /me/consents — accorder ou retirer un consentement (RF-CPT-08). */
+    public function storeConsent(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'type' => ['required', 'string', Rule::in(['geolocalisation', 'pieces_identite', 'photos', 'affichage_public_livreur'])],
+            'accorde' => ['required', 'boolean'],
+        ]);
+
+        $user = $request->user();
+        $consent = Consentement::query()
+            ->where('utilisateur_id', $user->id)
+            ->where('type', $data['type'])
+            ->latest('cree_le')
+            ->first();
+
+        if ($consent) {
+            $consent->accorde = $data['accorde'];
+            $consent->date_accord = now();
+            $consent->save();
+        } else {
+            $consent = Consentement::query()->create([
+                'utilisateur_id' => $user->id,
+                'type' => $data['type'],
+                'accorde' => $data['accorde'],
+                'date_accord' => now(),
+            ]);
+        }
+
+        // Le consentement « affichage public » pilote le drapeau livreur.
+        if ($data['type'] === 'affichage_public_livreur' && $user->livreur) {
+            $user->livreur->visible_vitrine = $data['accorde'];
+            $user->livreur->save();
+        }
+
+        return response()->json([
+            'consent' => [
+                'type' => $consent->type,
+                'accorde' => (bool) $consent->accorde,
+                'date_accord' => $consent->date_accord,
+            ],
+        ], 201);
+    }
+
+    /** GET /me/devices — appareils connectés (RF-CPT-07). */
+    public function devices(Request $request): JsonResponse
+    {
+        $appareils = Appareil::query()
+            ->where('utilisateur_id', $request->user()->id)
+            ->orderByDesc('cree_le')
+            ->get()
+            ->map(fn ($a) => [
+                'id' => $a->id,
+                'plateforme' => $a->plateforme,
+                'nom_appareil' => $a->nom_appareil,
+                'vu_le' => $a->vu_le,
+                'cree_le' => $a->cree_le,
+            ])
+            ->values();
+
+        return response()->json(['appareils' => $appareils]);
+    }
+
+    /** DELETE /me/devices/{id} — déconnexion à distance d'un appareil (RF-CPT-07). */
+    public function destroyDevice(Request $request, string $id): JsonResponse
+    {
+        $appareil = Appareil::query()
+            ->where('utilisateur_id', $request->user()->id)
+            ->findOrFail($id);
+        $appareil->sessions()->delete();
+        $appareil->delete();
+
+        return response()->json(['supprime' => true]);
+    }
+
+    /** DELETE /me — suppression du compte, données anonymisées (RF-CPT-07). */
+    public function destroyMe(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $id = $user->id;
+
+        // Révoque les jetons et appareils ; anonymise les données personnelles.
+        // Les écritures comptables et historiques restent rattachées à un
+        // identifiant anonymisé, conformément à la politique de conservation.
+        $user->tokens()->delete();
+        $user->appareils()->each(fn (Appareil $a) => $a->sessions()->delete());
+        $user->appareils()->delete();
+
+        $user->forceFill([
+            'telephone' => 'del-'.substr(str_replace('-', '', $id), 0, 16),
+            'nom' => null,
+            'prenom' => null,
+            'email' => null,
+            'statut' => 'desactive',
+            'preferences' => null,
+            'pin_hache' => null,
+            'supprime_le' => now(),
+        ])->save();
+
+        return response()->json(['supprime' => true]);
     }
 
     /** POST /me/phone/change — changement de téléphone validé par OTP (RF-CPT-11). */

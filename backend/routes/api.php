@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\Admin\CategorieController as AdminCategorieController;
 use App\Http\Controllers\Api\V1\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Api\V1\Admin\ReferentielController as AdminReferentielController;
 use App\Http\Controllers\Api\V1\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Api\V1\AdminOpsController;
 use App\Http\Controllers\Api\V1\AdresseController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\Api\V1\AvisController;
 use App\Http\Controllers\Api\V1\CartController;
 use App\Http\Controllers\Api\V1\CourierController;
 use App\Http\Controllers\Api\V1\DeliveryController;
+use App\Http\Controllers\Api\V1\ExtrasController;
+use App\Http\Controllers\Api\V1\FavoriController;
 use App\Http\Controllers\Api\V1\HelpController;
 use App\Http\Controllers\Api\V1\LitigeController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -51,6 +54,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/refresh', [AuthController::class, 'refresh'])
             ->middleware('throttle:30,1');
         Route::post('/logout', [AuthController::class, 'logout']);
+        Route::post('/register', [AuthController::class, 'register'])
+            ->middleware('throttle:10,1');
     });
 
     // --- Vitrine publique (RF-VIT-01 à 05, 09) ---
@@ -61,11 +66,13 @@ Route::prefix('v1')->group(function () {
         Route::get('/boutiques', [VitrineController::class, 'boutiques']);
         Route::get('/boutiques/{slug}', [VitrineController::class, 'boutique']);
         Route::get('/categories', [VitrineController::class, 'categories']);
+        Route::get('/couriers', [VitrineController::class, 'couriers']);
         Route::get('/pages/{slug}', [VitrineController::class, 'page']);
     });
 
     // --- Aide & FAQ publiques (RF-SUP-01/03) ---
     Route::get('/help/faqs', [HelpController::class, 'faqs']);
+    Route::get('/help/tutorials', [HelpController::class, 'tutorials']);
 
     // --- Panier & tunnel de commande : invité (X-Guest-Token) ou compte ---
     // (RF-CMD-01 à 05, 09 ; auth Sanctum optionnelle via en-tête Bearer)
@@ -75,6 +82,7 @@ Route::prefix('v1')->group(function () {
         Route::patch('/items/{id}', [CartController::class, 'updateItem']);
         Route::delete('/items/{id}', [CartController::class, 'removeItem']);
         Route::delete('/', [CartController::class, 'clear']);
+        Route::post('/promo', [ExtrasController::class, 'cartPromo']);
         Route::post('/quote', [CartController::class, 'quote']);
     });
     Route::post('/orders', [OrderController::class, 'store']);
@@ -100,6 +108,12 @@ Route::prefix('v1')->group(function () {
         Route::get('/me', [AuthController::class, 'me']);
         Route::patch('/me', [MeController::class, 'update']);
         Route::get('/me/roles', [MeController::class, 'roles']);
+        Route::post('/me/active-role', [MeController::class, 'activeRole']);
+        Route::get('/me/consents', [MeController::class, 'consents']);
+        Route::post('/me/consents', [MeController::class, 'storeConsent']);
+        Route::get('/me/devices', [MeController::class, 'devices']);
+        Route::delete('/me/devices/{id}', [MeController::class, 'destroyDevice']);
+        Route::delete('/me', [MeController::class, 'destroyMe']);
         Route::patch('/me/notification-prefs', [MeController::class, 'notificationPrefs']);
         Route::post('/me/phone/change', [MeController::class, 'changePhone']);
         Route::put('/me/pin', [MeController::class, 'setPin']);
@@ -140,6 +154,8 @@ Route::prefix('v1')->group(function () {
         Route::patch('/variants/{id}', [ArticleController::class, 'updateVariant']);
         Route::delete('/variants/{id}', [ArticleController::class, 'deleteVariant']);
         Route::patch('/articles/{id}/stock', [ArticleController::class, 'updateStock']);
+        Route::post('/articles/{id}/promotions', [ExtrasController::class, 'storePromotion']);
+        Route::post('/shops/{shop}/articles/import', [ExtrasController::class, 'importArticles']);
         Route::get('/articles/{id}/stock-movements', [ArticleController::class, 'stockMovements']);
 
         // --- Commandes client (RF-CMD-05/07/10) ---
@@ -147,6 +163,21 @@ Route::prefix('v1')->group(function () {
         Route::get('/orders/{id}', [OrderController::class, 'show']);
         Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
         Route::post('/orders/{id}/return-request', [OrderController::class, 'returnRequest']);
+        Route::post('/orders/{id}/acompte', [ExtrasController::class, 'acompte']);
+        Route::get('/favorites', [FavoriController::class, 'index']);
+        Route::post('/favorites', [FavoriController::class, 'store']);
+        Route::delete('/favorites/{article}', [FavoriController::class, 'destroy']);
+        Route::get('/wallet/credits', [ExtrasController::class, 'credits']);
+        Route::post('/avis/{id}/reply', [ExtrasController::class, 'avisReply']);
+        Route::get('/deliveries/{id}/label', [ExtrasController::class, 'label']);
+        Route::get('/deliveries/{id}/courier', [ExtrasController::class, 'courierIdentity']);
+        Route::get('/deliveries/{id}/messages', [ExtrasController::class, 'messages']);
+        Route::post('/deliveries/{id}/messages', [ExtrasController::class, 'storeMessage']);
+        Route::post('/couriers/me/sos', [ExtrasController::class, 'sos']);
+        Route::post('/addresses/from-share', [ExtrasController::class, 'addressFromShare']);
+        Route::post('/addresses/{id}/attachments', [ExtrasController::class, 'addressAttachment']);
+        Route::get('/subscription/simulate', [ExtrasController::class, 'simulate']);
+        Route::patch('/subscription/payment-source', [ExtrasController::class, 'paymentSource']);
         Route::get('/orders/{id}/receipt.pdf', [OrderController::class, 'receipt']);
 
         // --- Carnet d'adresses (RF-ADR-01/04/08) ---
@@ -236,6 +267,7 @@ Route::prefix('v1')->group(function () {
         Route::prefix('admin')->middleware('role:administrateur,gestionnaire')->group(function () {
             Route::get('/shops', [AdminShopController::class, 'index']);
             Route::patch('/shops/{id}/statut', [AdminShopController::class, 'updateStatut']);
+            Route::get('/categories', [AdminReferentielController::class, 'categoriesIndex']);
             Route::post('/categories', [AdminCategorieController::class, 'store']);
             Route::patch('/categories/{id}', [AdminCategorieController::class, 'update']);
             Route::delete('/categories/{id}', [AdminCategorieController::class, 'destroy']);
@@ -269,9 +301,40 @@ Route::prefix('v1')->group(function () {
             Route::post('/message-templates', [AdminOpsController::class, 'templateStore']);
             Route::patch('/message-templates/{id}', [AdminOpsController::class, 'templateUpdate']);
             Route::delete('/message-templates/{id}', [AdminOpsController::class, 'templateDestroy']);
+
+            // --- Référentiels : zones, tarifs, offres, bannières, relais, config, livreurs ---
+            Route::get('/zones', [AdminReferentielController::class, 'zonesIndex']);
+            Route::post('/zones', [AdminReferentielController::class, 'zoneStore']);
+            Route::patch('/zones/{id}', [AdminReferentielController::class, 'zoneUpdate']);
+            Route::delete('/zones/{id}', [AdminReferentielController::class, 'zoneDestroy']);
+            Route::get('/tariffs', [AdminReferentielController::class, 'tarifsIndex']);
+            Route::post('/tariffs', [AdminReferentielController::class, 'tarifStore']);
+            Route::patch('/tariffs/{id}', [AdminReferentielController::class, 'tarifUpdate']);
+            Route::delete('/tariffs/{id}', [AdminReferentielController::class, 'tarifDestroy']);
+            Route::get('/plans', [AdminReferentielController::class, 'offresIndex']);
+            Route::post('/plans', [AdminReferentielController::class, 'offreStore']);
+            Route::patch('/plans/{id}', [AdminReferentielController::class, 'offreUpdate']);
+            Route::get('/banners', [AdminReferentielController::class, 'banniereIndex']);
+            Route::post('/banners', [AdminReferentielController::class, 'banniereStore']);
+            Route::patch('/banners/{id}', [AdminReferentielController::class, 'banniereUpdate']);
+            Route::delete('/banners/{id}', [AdminReferentielController::class, 'banniereDestroy']);
+            Route::get('/relay-points', [AdminReferentielController::class, 'pointsIndex']);
+            Route::post('/relay-points', [AdminReferentielController::class, 'pointStore']);
+            Route::patch('/relay-points/{id}', [AdminReferentielController::class, 'pointUpdate']);
+            Route::delete('/relay-points/{id}', [AdminReferentielController::class, 'pointDestroy']);
+            Route::get('/config', [AdminReferentielController::class, 'configIndex']);
+            Route::patch('/config', [AdminReferentielController::class, 'configUpdate']);
+            Route::get('/couriers', [AdminReferentielController::class, 'couriersIndex']);
+            Route::patch('/couriers/{id}', [AdminReferentielController::class, 'courierUpdate']);
+            Route::get('/promo-codes', [ExtrasController::class, 'promoCodesIndex']);
+            Route::post('/promo-codes', [ExtrasController::class, 'promoCodeStore']);
+            Route::patch('/promo-codes/{id}', [ExtrasController::class, 'promoCodeUpdate']);
         });
 
         // --- Rapport des ventes d'une boutique (propriétaire/admin) ---
         Route::get('/shops/{shop}/reports/sales.csv', [ReportController::class, 'sales']);
+        Route::get('/shops/{id}/dashboard', [ShopController::class, 'dashboard']);
+        Route::get('/shops/{id}/stats', [ShopController::class, 'stats']);
+        Route::get('/shops/{id}/share', [ShopController::class, 'share']);
     });
 });

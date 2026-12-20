@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Boutique;
+use App\Models\Commande;
 use App\Models\EmployeBoutique;
 use App\Models\HoraireBoutique;
+use App\Models\LigneCommande;
 use App\Models\Livreur;
 use App\Models\ParametreBoutique;
 use App\Models\Role;
@@ -292,6 +294,62 @@ class ShopController extends Controller
         $livreur->save();
 
         return response()->json(['supprime' => true]);
+    }
+
+    /** GET /shops/{id}/dashboard — indicateurs du jour (RF-BOU-03 / RF-RAP-01). */
+    public function dashboard(Request $request, string $id): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $id);
+
+        $commandes = Commande::query()->where('boutique_id', $boutique->id);
+        $aujourdhui = (clone $commandes)->whereDate('cree_le', today());
+
+        return response()->json([
+            'commandes_aujourdhui' => (clone $aujourdhui)->count(),
+            'ca_aujourdhui' => (int) (clone $aujourdhui)->where('statut', '!=', 'annulee')->sum('total'),
+            'commandes_en_cours' => (clone $commandes)->whereIn('statut', ['confirmee', 'en_preparation', 'prete'])->count(),
+            'articles_publies' => $boutique->articles()->where('etat', 'publie')->count(),
+            'articles_epuises' => $boutique->articles()->where('etat', 'epuise')->count(),
+        ]);
+    }
+
+    /** GET /shops/{id}/stats — statistiques sur une période (RF-BOU-08). */
+    public function stats(Request $request, string $id): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $id);
+        $jours = min(90, max(1, (int) $request->query('jours', 30)));
+        $depuis = now()->subDays($jours);
+
+        $parJour = Commande::query()
+            ->where('boutique_id', $boutique->id)
+            ->where('cree_le', '>=', $depuis)
+            ->where('statut', '!=', 'annulee')
+            ->selectRaw('date(cree_le) as jour, count(*) as nb, sum(total) as ca')
+            ->groupBy('jour')->orderBy('jour')->get();
+
+        $top = LigneCommande::query()
+            ->whereHas('commande', fn ($q) => $q->where('boutique_id', $boutique->id)->where('cree_le', '>=', $depuis))
+            ->selectRaw('article_id, sum(quantite) as qte, sum(quantite * prix_unitaire) as ca')
+            ->groupBy('article_id')->orderByDesc('ca')->limit(5)->get();
+
+        return response()->json([
+            'periode_jours' => $jours,
+            'par_jour' => $parJour,
+            'top_articles' => $top->map(fn ($l) => [
+                'article_id' => $l->article_id, 'quantite' => (int) $l->qte, 'ca' => (int) $l->ca,
+            ]),
+        ]);
+    }
+
+    /** GET /shops/{id}/share — lien public + payload QR (RF-BOU-05). */
+    public function share(Request $request, string $id): JsonResponse
+    {
+        $boutique = $this->authorizeBoutique($request, $id);
+
+        return response()->json([
+            'lien' => url('/partage/boutiques/'.$boutique->slug),
+            'texte' => $boutique->nom.' — '.url('/partage/boutiques/'.$boutique->slug),
+        ]);
     }
 
     private function employeePayload(EmployeBoutique $e): array

@@ -13,11 +13,11 @@
 | RF-VIT-03 | Recherche + filtres + tri | M | Recherche, Résultats | `GET /vitrine/articles?q=&...` | article, categorie, boutique | API | fait |
 | RF-VIT-04 | Fiche article | M | Fiche article | `GET /vitrine/articles/{id}` | article, photo_article, variante_article, avis, promotion | API + widget | fait |
 | RF-VIT-05 | Annuaire + fiche boutique | M | Boutiques, Fiche boutique | `GET /vitrine/boutiques`, `GET /vitrine/boutiques/{slug}` | boutique, horaire_boutique, article | API + widget | fait |
-| RF-VIT-06 | Livreurs disponibles | M | Livreurs disponibles | `GET /vitrine/couriers` (consentement) | livreur, disponibilite_livreur, utilisateur | API | à faire |
-| RF-VIT-07 | Vie privée livreur public | M | Livreurs disponibles | filtrage serveur | livreur, consentement | API (autorisation) | à faire |
-| RF-VIT-08 | Suivi par code | M | Suivi par code (page légère) | `GET /suivi/{numero}` (HTML) | livraison, historique_livraison, position_gps | API + E2E | à faire |
+| RF-VIT-06 | Livreurs disponibles | M | Livreurs disponibles | `GET /vitrine/couriers` (consentement) | livreur, disponibilite_livreur, utilisateur | API | fait |
+| RF-VIT-07 | Vie privée livreur public | M | Livreurs disponibles | filtrage serveur | livreur, consentement | API (autorisation) | fait |
+| RF-VIT-08 | Suivi par code | M | Suivi par code (page légère) | `GET /suivi/{numero}` (HTML) | livraison, historique_livraison, position_gps | API + E2E | fait |
 | RF-VIT-09 | Pages d'information | M | Pages info (Blade) | `GET /pages/{slug}` | page_information | API | fait |
-| RF-VIT-10 | Devenir commerçant/livreur | M | Devenir partenaire | `POST /auth/register` (+rôle) | utilisateur, role, livreur | API | à faire |
+| RF-VIT-10 | Devenir commerçant/livreur | M | Devenir partenaire | `POST /auth/register` (+rôle) | utilisateur, role, livreur | API | fait |
 | RF-VIT-11 | Pages de partage Open Graph | S | Aperçu article/boutique (HTML) | `GET /share/{type}/{id}` | article, boutique, photo_article | API + SEO | fait |
 | RF-VIT-12 | Performance web | M | toutes pages vitrine | images WebP, deferred | — | charge + budget | à faire |
 | RF-VIT-13 | PWA | C | plechap_web | manifest + SW | — | manuel | à faire |
@@ -27,13 +27,13 @@
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
 | RF-CPT-01 | Inscription/connexion OTP SMS | M | Connexion OTP, Profil | `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify` | code_otp, utilisateur, appareil, session | API + intégration | en cours |
-| RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | en cours |
+| RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | fait |
 | RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | à faire |
 | RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | à faire |
 | RF-CPT-05 | Dossier commerçant | S | Création boutique | `POST /shops` | boutique | API | fait |
 | RF-CPT-06 | Employés à droits limités | S | Employés | `POST /shops/{id}/employees`, `PATCH .../{eid}` | employe_boutique | API (droits) | fait |
-| RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | en cours |
-| RF-CPT-08 | Consentements | M | Paramètres/confidentialité | `GET/POST /me/consents` | consentement | API | à faire |
+| RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | fait |
+| RF-CPT-08 | Consentements | M | Paramètres/confidentialité | `GET/POST /me/consents` | consentement | API | fait |
 | RF-CPT-09 | Sessions sécurisées | M | — (transverse) | refresh rotatif `/api/v1/auth/refresh`, `/api/v1/auth/logout`, accès 15 min | session | API | en cours |
 | RF-CPT-10 | PIN + biométrie | S | Verrouillage, ops sensibles | `POST /auth/pin`, `POST /auth/biometric` | — (local + jeton step-up) | widget + API | fait |
 | RF-CPT-11 | Changement de téléphone | S | Paramètres | `POST /me/phone/change` | utilisateur, code_otp | API | fait |
@@ -44,12 +44,12 @@
 |---|---|---|---|---|---|---|---|
 | RF-BOU-01 | Création boutique | M | Création/édition boutique | `POST /shops`, `PATCH /shops/{id}` | boutique, horaire_boutique, parametre_boutique | API | en cours |
 | RF-BOU-02 | États boutique | M | Boutique (statut) | `GET /shops/{id}` | boutique | API | fait |
-| RF-BOU-03 | Tableau de bord | M | Tableau de bord | `GET /shops/{id}/dashboard` | commande, article, paiement | API | à faire |
+| RF-BOU-03 | Tableau de bord | M | Tableau de bord | `GET /shops/{id}/dashboard` | commande, article, paiement | API | fait |
 | RF-BOU-04 | Paramètres boutique | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique, tarif_livraison, zone | API | fait |
-| RF-BOU-05 | Partage lien + QR | M | Partage | `GET /shops/{id}/share` | boutique | widget | à faire |
+| RF-BOU-05 | Partage lien + QR | M | Partage | `GET /shops/{id}/share` | boutique | widget | fait |
 | RF-BOU-06 | Personnalisation | C | Boutique (thème) | `PATCH /shops/{id}` | boutique | API | à faire |
 | RF-BOU-07 | Plusieurs boutiques | C | Sélecteur boutique | `GET /shops` (liste) | boutique | API | fait |
-| RF-BOU-08 | Statistiques | C | Statistiques | `GET /shops/{id}/stats` | commande, ligne_commande | API | à faire |
+| RF-BOU-08 | Statistiques | C | Statistiques | `GET /shops/{id}/stats` | commande, ligne_commande | API | fait |
 | RF-BOU-09 | Invitation livreurs privés | S | Employés/livreurs | `POST /shops/{id}/couriers/invite` | livreur, employe_boutique | API | fait |
 
 ## Module ART — Catalogue et articles (10)
@@ -81,7 +81,7 @@
 | RF-CMD-08 | Commande manuelle | M | Commandes (commerçant) | `POST /shops/{shop}/orders` | commande, ligne_commande | API + Flutter | fait |
 | RF-CMD-09 | Commander via WhatsApp | S | Commande | `GET /orders/{id}/whatsapp` + bouton app | commande, panier | API + Flutter | fait |
 | RF-CMD-10 | Historique + reçu PDF | S | Mes commandes | `GET /orders`, `GET /orders/{id}` | commande, historique_commande | API + Flutter | fait |
-| RF-CMD-11 | Favoris + code promo | C | Favoris, Panier | `GET/POST/DELETE /favorites`, `/cart` (promo) | favori, code_promo | API | à faire |
+| RF-CMD-11 | Favoris + code promo | C | Favoris, Panier | `GET/POST/DELETE /favorites`, `/cart` (promo) | favori, code_promo | API | fait |
 
 ## Module ADR — Adresses et localisation (9)
 
@@ -89,7 +89,7 @@
 |---|---|---|---|---|---|---|---|
 | RF-ADR-01 | Adresse 3 niveaux | M | Adresse | `GET/POST /addresses` (quartier/repère/précisions) | adresse, zone | API + Flutter | fait |
 | RF-ADR-02 | Pointage carte + repères | M | Adresse | `GET /zones`, `repere_lieu` (modèle) | repere_lieu, zone | API | en cours |
-| RF-ADR-03 | Lien WhatsApp / partage position | M | Adresse | `POST /addresses/from-share` | adresse | API | à faire |
+| RF-ADR-03 | Lien WhatsApp / partage position | M | Adresse | `POST /addresses/from-share` | adresse | API | fait |
 | RF-ADR-04 | Adresse incomplète | M | Tunnel commande | zone obligatoire (`OrderService::creerAdresse`) | adresse | domaine + API | fait |
 | RF-ADR-05 | Zone + distance auto | M | Tunnel commande | `zoneDepuisPosition` (ST_Covers) + grille tarifaire | zone, tarif_livraison | domaine + API | fait |
 | RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `adresse.code_lieu` (stocké + payload) | adresse | API | fait |
@@ -102,7 +102,7 @@
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
 | RF-LIV-01 | Livraison auto + manuelle | M | (serveur) + Commande manuelle | création interne, `POST /deliveries` | livraison | API | fait |
-| RF-LIV-02 | Étiquette colis QR | M | Détail commande | `GET /deliveries/{id}/label` | livraison | API + widget | à faire |
+| RF-LIV-02 | Étiquette colis QR | M | Détail commande | `GET /deliveries/{id}/label` | livraison | API + widget | fait |
 | RF-LIV-03 | Créneau + urgence | S | Tunnel commande | `POST /orders` (creneau, urgence) | commande, livraison, tarif_livraison | API+app | fait |
 | RF-LIV-04 | 3 modes d'attribution | M | Choix livreur (commerçant) | `POST /deliveries/{id}/assign`, `/deliveries/{id}/auto` | livraison, livreur | API | fait |
 | RF-LIV-05 | Attribution auto 60 s | S | (serveur) + Missions | job `attribution` + Reverb | offre_course, disponibilite_livreur, position_gps | domaine + intégration | fait |
@@ -125,7 +125,7 @@
 | RF-LVR-08 | Portefeuille livreur | S | Gains, Retrait | `GET /courier/wallet`, `POST /courier/wallet/withdraw` | portefeuille, operation_portefeuille | API | fait |
 | RF-LVR-09 | Caisse livreur | S | Caisse | `GET /courier/cash`, `POST /courier/cash/reverse` + app | caisse_livreur, reversement | API + app | fait |
 | RF-LVR-10 | Signalement incident | S | Signalement | `POST /deliveries/{id}/incidents` | incident | API | fait |
-| RF-LVR-11 | SOS + partage trajet | C | Mission (SOS) | `POST /couriers/me/sos` | journal_audit, notification | API | à faire |
+| RF-LVR-11 | SOS + partage trajet | C | Mission (SOS) | `POST /couriers/me/sos` | journal_audit, notification | API | fait |
 | RF-LVR-12 | Parcours d'accueil | S | Tutoriel, Autorisations | onboarding local | — | widget | fait |
 
 ## Module SUI — Suivi temps réel (9)
@@ -138,7 +138,7 @@
 | RF-SUI-04 | Chronologie statuts | M | Suivi en direct | `GET /deliveries/{id}` (historique) | historique_livraison | API | fait |
 | RF-SUI-05 | Ancienneté position | M | Suivi en direct | champ `age_seconds` | position_gps | domaine | fait |
 | RF-SUI-06 | Page légère <150 Ko | M | Suivi par code (HTML) | `GET /suivi/{numero}` | livraison | perf + E2E | fait |
-| RF-SUI-07 | Identité livreur | M | Suivi en direct | `GET /deliveries/{id}/courier` | livreur, utilisateur | API | à faire |
+| RF-SUI-07 | Identité livreur | M | Suivi en direct | `GET /deliveries/{id}/courier` | livreur, utilisateur | API | fait |
 | RF-SUI-08 | Suivi par SMS | S | (serveur) | job SMS étapes | notification, modele_message | job | fait |
 | RF-SUI-09 | Carte colis commerçant | S | Carte colis en cours | `GET /shops/{id}/deliveries` | livraison | API | fait |
 
@@ -156,7 +156,7 @@
 | RF-PAI-08 | Remboursement | S | Litige/Commandes | `POST /payments/{id}/refund` | remboursement | API | fait |
 | RF-PAI-09 | Relevé PDF/CSV | S | Finances | `GET /reports/finance?format=` | paiement, ecriture_comptable | API | fait |
 | RF-PAI-10 | Journal inaltérable + webhooks idempotents | S | (serveur) | `ecriture_comptable` (append-only) | ecriture_comptable, paiement | API + idempotence | fait |
-| RF-PAI-11 | Acompte + avoir | C | Tunnel commande | `POST /orders` (acompte), `GET /wallet/credits` | commande.montant_acompte | API | à faire |
+| RF-PAI-11 | Acompte + avoir | C | Tunnel commande | `POST /orders` (acompte), `GET /wallet/credits` | commande.montant_acompte | API | fait |
 
 ## Module ABO — Abonnements (14)
 
@@ -172,10 +172,10 @@
 | RF-ABO-08 | Commission par offre | S | (serveur) | taux_commission de l'offre effective déduit au reversement | commission, offre_abonnement | domaine | fait |
 | RF-ABO-09 | Limites par offre | S | Articles (plafond) | `PATCH /articles/{id}/state` (contrôle à la publication) | article, offre_abonnement | API | fait |
 | RF-ABO-10 | Factures PDF | S | Mon abonnement | `GET /subscription/invoices`, `GET /subscription/invoices/{id}.pdf` | facture_abonnement | API | fait |
-| RF-ABO-11 | Simulateur d'économie | C | Mon abonnement | `GET /subscription/simulate` | — | domaine | à faire |
+| RF-ABO-11 | Simulateur d'économie | C | Mon abonnement | `GET /subscription/simulate` | — | domaine | fait |
 | RF-ABO-12 | Dashboard abonnés | S | Admin : Abonnements | `GET /admin/subscriptions/stats` | abonnement, offre_abonnement | API | fait |
-| RF-ABO-13 | Prélèvement sur gains | C | Mon abonnement | `PATCH /subscription/payment-source` | portefeuille, abonnement | API | à faire |
-| RF-ABO-14 | Codes de lancement | C | Admin | `POST /admin/promo-codes` | code_promo | API | à faire |
+| RF-ABO-13 | Prélèvement sur gains | C | Mon abonnement | `PATCH /subscription/payment-source` | portefeuille, abonnement | API | fait |
+| RF-ABO-14 | Codes de lancement | C | Admin | `POST /admin/promo-codes` | code_promo | API | fait |
 
 ## Module CNF — Preuves et confiance (9)
 
@@ -195,13 +195,13 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-COM-01 | Notifications multicanal + bascule SMS | M | (serveur) + Centre notifs | `POST /notifications` (interne), job envoi | notification, modele_message | job + simulateur | à faire |
-| RF-COM-02 | Messages types | M | (serveur) | `GET /admin/message-templates` | modele_message | API | à faire |
-| RF-COM-03 | Alertes commerçant | M | (serveur) | jobs événements | notification | job | à faire |
+| RF-COM-01 | Notifications multicanal + bascule SMS | M | (serveur) + Centre notifs | `POST /notifications` (interne), job envoi | notification, modele_message | job + simulateur | fait |
+| RF-COM-02 | Messages types | M | (serveur) | `GET /admin/message-templates` | modele_message | API | fait |
+| RF-COM-03 | Alertes commerçant | M | (serveur) | jobs événements | notification | job | fait |
 | RF-COM-04 | Alerte proximité | S | (serveur) | job ETA → notif J-5min | notification | job | fait |
 | RF-COM-05 | Préférences notifications | S | Paramètres | `PATCH /me/notification-prefs` | utilisateur.preferences | API | fait |
 | RF-COM-06 | Appel masqué | C | Suivi | — (WebRTC/broker) | — | non testable (pas de provider) | à faire |
-| RF-COM-07 | Chat court | C | Suivi | `POST /deliveries/{id}/messages` | message_ticket? → à décider | API | à faire |
+| RF-COM-07 | Chat court | C | Suivi | `POST /deliveries/{id}/messages` | message_ticket? → à décider | API | fait |
 | RF-COM-08 | i18n FR + structure ewe/kbp | S | (toutes) | fichiers ARB | l10n | widget | en cours |
 | RF-COM-09 | Centre de notifications | S | Notifications | `GET /notifications`, `POST .../read` | notification | API | fait |
 
@@ -226,13 +226,13 @@
 | RF-EVA-02 | Avis article/boutique (achat vérifié) | S | Notation et avis | `POST /avis` (cible article/boutique, achat vérifié) | avis, commande | API | fait |
 | RF-EVA-03 | Moyennes + badges | S | Fiche boutique/article | `note_moyenne`/`avis_count` dans vitrine + `GET /articles/{id}/avis` | avis | API | fait |
 | RF-EVA-04 | Modération avis | S | Admin | `GET /admin/avis`, `PATCH /admin/avis/{id}` (publie/masque/signale) | avis.statut | API | fait |
-| RF-EVA-05 | Note client/commerçant + réponse | C | Notation | `POST /reviews/{id}/reply` | avis | API | à faire |
+| RF-EVA-05 | Note client/commerçant + réponse | C | Notation | `POST /reviews/{id}/reply` | avis | API | fait |
 
 ## Module RAP — Rapports (5)
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-RAP-01 | Dashboard commerçant | M | Tableau de bord, Finances | `GET /shops/{id}/dashboard`, `/reports` | commande, paiement, article | API | à faire |
+| RF-RAP-01 | Dashboard commerçant | M | Tableau de bord, Finances | `GET /shops/{id}/dashboard`, `/reports` | commande, paiement, article | API | fait |
 | RF-RAP-02 | Dashboard livreur | S | Gains | `GET /courier/stats` | livraison, caisse_livreur | API | fait |
 | RF-RAP-03 | Dashboard admin | S | Pilotage | `GET /admin/dashboard` | toutes | API | fait |
 | RF-RAP-04 | Alertes pilotage | C | Pilotage | jobs + notifications | — | job | à faire |
@@ -242,15 +242,15 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-ADM-01 | Utilisateurs, validations | M | Validation boutiques/livreurs, Utilisateurs | `GET /admin/users`, `PATCH /admin/shops/{id}`, `PATCH /admin/couriers/{id}` | utilisateur, boutique, livreur | API (rôle) | en cours |
-| RF-ADM-02 | Catégories, interdits, modération | M | Catégories, Modération | `CRUD /admin/categories`, `/admin/reports` | categorie, signalement | API | à faire |
-| RF-ADM-03 | Zones, tarifs, commissions, offres | M | Zones et tarifs, Commissions | `CRUD /admin/zones`, `/admin/tariffs`, `/admin/plans` | zone, tarif_livraison, offre_abonnement | API | à faire |
-| RF-ADM-04 | Contenu vitrine | M | Contenu vitrine | `CRUD /admin/banners`, `/admin/pages`, `/admin/featured` | banniere, page_information | API | à faire |
+| RF-ADM-01 | Utilisateurs, validations | M | Validation boutiques/livreurs, Utilisateurs | `GET /admin/users`, `PATCH /admin/shops/{id}`, `PATCH /admin/couriers/{id}` | utilisateur, boutique, livreur | API (rôle) | fait |
+| RF-ADM-02 | Catégories, interdits, modération | M | Catégories, Modération | `CRUD /admin/categories`, `/admin/reports` | categorie, signalement | API | fait |
+| RF-ADM-03 | Zones, tarifs, commissions, offres | M | Zones et tarifs, Commissions | `CRUD /admin/zones`, `/admin/tariffs`, `/admin/plans` | zone, tarif_livraison, offre_abonnement | API | fait |
+| RF-ADM-04 | Contenu vitrine | M | Contenu vitrine | `CRUD /admin/banners`, `/admin/pages`, `/admin/featured` | banniere, page_information | API | fait |
 | RF-ADM-05 | Litiges, remboursements, sanctions | S | Litiges | `GET /admin/litiges`, `POST .../resolve`, `GET/POST/DELETE /admin/blacklist` | litige, remboursement, liste_noire | API | fait |
 | RF-ADM-06 | Modèles messages + notifications | S | Modèles | `CRUD /admin/message-templates` | modele_message | API | fait |
 | RF-ADM-07 | Journal d'audit | S | Journal d'audit | `GET /admin/audit` | journal_audit | API | fait |
-| RF-ADM-08 | Points relais | C | Points relais | `CRUD /admin/relay-points` | point_relais | API | à faire |
-| RF-ADM-09 | Versions + maintenance + interrupteurs | M | Versions et interrupteurs | `GET /app-config` (public), `/admin/config` | app_config | API | à faire |
+| RF-ADM-08 | Points relais | C | Points relais | `CRUD /admin/relay-points` | point_relais | API | fait |
+| RF-ADM-09 | Versions + maintenance + interrupteurs | M | Versions et interrupteurs | `GET /app-config` (public), `/admin/config` | app_config | API | fait |
 
 ## Module SUP — Support (6)
 
@@ -261,7 +261,7 @@
 | RF-SUP-03 | Contact support | S | Aide | url_launcher tel/WhatsApp | — | widget | fait |
 | RF-SUP-04 | File tickets admin | S | Tickets de support | `GET /admin/tickets`, `POST /admin/tickets/{id}/reply` (interne/statut) | ticket_support, message_ticket | API | fait |
 | RF-SUP-05 | Signalement d'abus | S | (contextuel) | `POST /reports` + `GET/PATCH /admin/reports` | signalement | API | fait |
-| RF-SUP-06 | Tutoriels | C | Aide | `GET /help/tutorials` | page_information | API | à faire |
+| RF-SUP-06 | Tutoriels | C | Aide | `GET /help/tutorials` | page_information | API | fait |
 
 ## Module MOB — Fonctions transverses Flutter (13)
 
