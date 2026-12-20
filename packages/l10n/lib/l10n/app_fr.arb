@@ -429,5 +429,8 @@
     "newBanner": "Nouvelle bannière",
     "bannerUrl": "URL de l'image",
     "newRelayPoint": "Nouveau point relais",
-    "pointName": "Nom du point"
+    "pointName": "Nom du point",
+    "shopAvis": "Avis clients",
+    "replyAvis": "Répondre",
+    "replyAvisHint": "Votre réponse…"
 }

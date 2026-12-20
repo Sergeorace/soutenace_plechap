@@ -1156,4 +1156,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pointName => 'Nom du point';
+
+  @override
+  String get shopAvis => 'Avis clients';
+
+  @override
+  String get replyAvis => 'Répondre';
+
+  @override
+  String get replyAvisHint => 'Votre réponse…';
 }

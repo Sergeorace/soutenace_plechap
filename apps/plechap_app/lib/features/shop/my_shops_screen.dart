@@ -65,6 +65,11 @@ class MyShopsScreen extends ConsumerWidget {
                             onPressed: () => context.push('/boutiques/${s['id']}/parametres'),
                           ),
                           IconButton(
+                            icon: const Icon(Icons.star_outline),
+                            tooltip: l10n.shopAvis,
+                            onPressed: () => context.push('/boutiques/${s['id']}/avis'),
+                          ),
+                          IconButton(
                             icon: const Icon(Icons.receipt_long_outlined),
                             tooltip: l10n.shopOrders,
                             onPressed: () => context.push('/boutiques/${s['id']}/commandes'),

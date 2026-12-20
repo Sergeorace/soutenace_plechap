@@ -2292,6 +2292,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Nom du point'**
   String get pointName;
+
+  /// No description provided for @shopAvis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Avis clients'**
+  String get shopAvis;
+
+  /// No description provided for @replyAvis.
+  ///
+  /// In fr, this message translates to:
+  /// **'Répondre'**
+  String get replyAvis;
+
+  /// No description provided for @replyAvisHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre réponse…'**
+  String get replyAvisHint;
 }
 
 class _AppLocalizationsDelegate
