@@ -379,5 +379,7 @@
     "permissionOpenSettings": "Ouvrir les paramètres",
     "favorites": "Favoris",
     "favoritesEmpty": "Aucun favori pour le moment",
-    "sos": "SOS"
+    "sos": "SOS",
+    "chatTitle": "Messages",
+    "messageHint": "Votre message…"
 }

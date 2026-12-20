@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import 'delivery_chat_sheet.dart';
 import 'delivery_labels.dart';
 import 'delivery_tracking_screen.dart';
 import 'providers.dart';
@@ -81,6 +82,11 @@ class _DeliveryTile extends ConsumerWidget {
                 tooltip: l10n.deliveryReschedule,
                 onPressed: () => _reprogrammer(context, ref, l10n),
               ),
+            IconButton(
+              icon: const Icon(Icons.chat_bubble_outline),
+              tooltip: l10n.chatTitle,
+              onPressed: () => DeliveryChatSheet.show(context, delivery['id'] as String),
+            ),
             IconButton(
               icon: const Icon(Icons.my_location),
               tooltip: l10n.viewTracking,

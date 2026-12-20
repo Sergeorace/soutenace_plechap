@@ -1992,6 +1992,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'SOS'**
   String get sos;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Messages'**
+  String get chatTitle;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Votre message…'**
+  String get messageHint;
 }
 
 class _AppLocalizationsDelegate

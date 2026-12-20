@@ -1005,4 +1005,10 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get sos => 'SOS';
+
+  @override
+  String get chatTitle => 'Messages';
+
+  @override
+  String get messageHint => 'Votre message…';
 }

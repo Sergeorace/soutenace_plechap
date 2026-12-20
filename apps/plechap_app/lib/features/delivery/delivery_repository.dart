@@ -25,6 +25,18 @@ class DeliveryRepository {
 
   Future<void> sos() => _api.post('/couriers/me/sos');
 
+  // --- Chat livraison (RF-COM-07) ---
+
+  Future<List<Map<String, dynamic>>> deliveryMessages(String id) async {
+    final data = await _api.get('/deliveries/$id/messages');
+    return [
+      for (final m in (data as Map)['messages'] as List) Map<String, dynamic>.from(m as Map),
+    ];
+  }
+
+  Future<void> sendDeliveryMessage(String id, String contenu) =>
+      _api.post('/deliveries/$id/messages', data: {'contenu': contenu});
+
   Future<void> cancelDelivery(String id) => _api.post('/deliveries/$id/cancel');
 
   Future<void> rescheduleDelivery(String id, {String? creneau, String? commentaire}) =>
