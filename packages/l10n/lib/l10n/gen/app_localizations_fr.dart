@@ -1120,4 +1120,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get configValue => 'Valeur';
+
+  @override
+  String get importCsv => 'Importer CSV';
+
+  @override
+  String get importCsvDone => 'articles importés';
 }

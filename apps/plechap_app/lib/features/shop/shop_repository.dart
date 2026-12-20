@@ -87,6 +87,18 @@ class ShopRepository {
     return results;
   }
 
+  /// Import CSV d'articles (RF-ART-09) : titre;prix;stock;description.
+  Future<Map<String, dynamic>> importArticles(String shopId, List<int> bytes, String filename) async {
+    final data = await _api.upload(
+      '/shops/$shopId/articles/import',
+      champ: 'fichier',
+      bytes: bytes,
+      filename: filename,
+      fields: const {},
+    );
+    return Map<String, dynamic>.from(data as Map);
+  }
+
   // --- Paramètres boutique (RF-BOU-04, RF-PAI-03) ---
   Future<Map<String, dynamic>> shop(String id) async {
     final data = await _api.get('/shops/$id');

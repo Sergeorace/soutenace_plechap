@@ -24,13 +24,48 @@ class MyArticlesScreen extends ConsumerStatefulWidget {
 class _MyArticlesScreenState extends ConsumerState<MyArticlesScreen> {
   String? _etat;
 
+  /// RF-ART-09 : import CSV (titre;prix;stock;description).
+  Future<void> _importCsv(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final file = await openFile(acceptedTypeGroups: const [
+      XTypeGroup(label: 'csv', extensions: ['csv', 'txt']),
+    ]);
+    if (file == null) {
+      return;
+    }
+    try {
+      final bytes = await file.readAsBytes();
+      final result = await ref
+          .read(shopRepositoryProvider)
+          .importArticles(widget.shopId, bytes, file.name);
+      if (context.mounted) {
+        final importes = result['importes'] ?? 0;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$importes ${l10n.importCsvDone}')));
+        ref.invalidate(_articlesProvider);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final articlesAsync = ref.watch(_articlesProvider((widget.shopId, _etat)));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.myArticles)),
+      appBar: AppBar(
+        title: Text(l10n.myArticles),
+        actions: [
+          // RF-ART-09 : import CSV titre;prix;stock.
+          IconButton(
+            icon: const Icon(Icons.upload_file_outlined),
+            tooltip: l10n.importCsv,
+            onPressed: () => _importCsv(context, ref, l10n),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final created = await context.push<bool>('/boutiques/${widget.shopId}/articles/nouveau');

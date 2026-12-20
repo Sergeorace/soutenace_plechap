@@ -2220,6 +2220,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Valeur'**
   String get configValue;
+
+  /// No description provided for @importCsv.
+  ///
+  /// In fr, this message translates to:
+  /// **'Importer CSV'**
+  String get importCsv;
+
+  /// No description provided for @importCsvDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'articles importés'**
+  String get importCsvDone;
 }
 
 class _AppLocalizationsDelegate

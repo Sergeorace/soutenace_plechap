@@ -410,5 +410,7 @@
     "zoneName": "Nom de la zone",
     "newConfig": "Nouvelle clé",
     "configKey": "Clé",
-    "configValue": "Valeur"
+    "configValue": "Valeur",
+    "importCsv": "Importer CSV",
+    "importCsvDone": "articles importés"
 }
