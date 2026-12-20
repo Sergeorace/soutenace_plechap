@@ -25,6 +25,12 @@ class Adresse extends BaseModel
         return $this->belongsTo(RepereLieu::class, 'repere_lieu_id');
     }
 
+    /** Unité géographique du référentiel national (région → localité). */
+    public function geoUnite(): BelongsTo
+    {
+        return $this->belongsTo(GeoUnite::class, 'geo_unite_id');
+    }
+
     public function commandes(): HasMany
     {
         return $this->hasMany(Commande::class, 'adresse_id');

@@ -3112,6 +3112,55 @@ paths:
         - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
       responses:
         '200': { description: Code promo mis à jour }
+  /geo/regions:
+    get:
+      tags: [geo]
+      summary: Les 5 régions avec nombre de préfectures
+      responses:
+        '200': { description: Liste des régions }
+  /geo/tree:
+    get:
+      tags: [geo]
+      summary: Enfants directs d'une unité géographique
+      parameters:
+        - { name: parent_id, in: query, schema: { type: string, format: uuid } }
+        - { name: type, in: query, schema: { type: string, enum: [region, prefecture, commune, canton, ville, quartier, localite] } }
+      responses:
+        '200': { description: Liste des unités enfants }
+  /geo/search:
+    get:
+      tags: [geo]
+      summary: Recherche par nom (insensible accents/casse)
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2 } }
+        - { name: type, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 30 } }
+      responses:
+        '200': { description: Résultats avec parent }
+        '422': { description: Requête invalide }
+  /geo/{id}:
+    get:
+      tags: [geo]
+      summary: Fiche d'une unité + chemin hiérarchique
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Unité + chemin }
+        '404': { description: Introuvable }
+  /geo/{id}/children:
+    get:
+      tags: [geo]
+      summary: Enfants d'une unité (alias de tree?parent_id)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Liste des enfants }
+  /geo/coverage:
+    get:
+      tags: [geo]
+      summary: Rapport de couverture du référentiel
+      responses:
+        '200': { description: Totaux par type, avec_geom, a_verifier }
 components:
   securitySchemes:
     bearerAuth:

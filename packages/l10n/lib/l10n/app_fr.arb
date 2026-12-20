@@ -442,5 +442,12 @@
     "addressAttachments": "Pièces jointes",
     "attachmentFacade": "Photo de la façade",
     "attachmentVoice": "Note vocale",
-    "attachmentSaved": "Pièce jointe enregistrée"
+    "attachmentSaved": "Pièce jointe enregistrée",
+    "geoRegion": "Région",
+    "geoPrefecture": "Préfecture",
+    "geoCommune": "Commune",
+    "geoCanton": "Canton",
+    "geoVille": "Ville",
+    "geoQuartier": "Quartier",
+    "geoLocalite": "Localité"
 }

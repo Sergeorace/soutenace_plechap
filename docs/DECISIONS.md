@@ -67,3 +67,14 @@
 ## Points ouverts (questions posées au donneur d'ordre)
 
 Voir `docs/PLAN.md` §7 : environnement PHP/Docker, fournisseurs externes, dépôt Git, iOS, agrégateur mobile money, SMS, Firebase, domaine/hébergement, tarifs d'abonnement.
+
+## Référentiel géographique national (feat/geography-togo, 2026-12-21)
+
+| # | Décision | Détail |
+|---|---|---|
+| G1 | Sources | gaisoft/Subdivision_administrative_Togo (ODbL) pour la hiérarchie ; HDX COD-AB Togo pour les polygones et les 373 localités. Données versionnées dans `backend/database/data/geographie/`. |
+| G2 | Écarts de comptage | gaisoft = 39 préfectures / 385 cantons / 117 communes / 232 quartiers ; HDX = 40 polygones préfectoraux / 373 localités. Les 5 préfectures HDX non appariées à gaisoft sont importées avec `a_verifier=true` (rattachement région à confirmer). Le comptage gaisoft fait foi pour la hiérarchie. |
+| G3 | Modèle | Table unique `geo_unite` auto-référencée (`type` + `parent_id`) plutôt que 8 tables : les relations varient (villes→région, quartiers→commune, cantons→préfecture, localités→préfecture) et les niveaux ne sont pas tous des subdivisions administratives strictes. |
+| G4 | Séparation métier | `zone`/`repere_lieu` restent les zones de **livraison** ; `geo_unite` est le référentiel **administratif**. `adresse.geo_unite_id` relie les deux mondes sans casser l'existant. |
+| G5 | Recherche | `nom_normalise` ASCII calculé à l'import (recherche insensible accents/casse sans extension Postgres). |
+| G6 | Idempotence | Upsert par `(type, source, source_id)` ; jamais de suppression — obsolescence via `actif=false`. |

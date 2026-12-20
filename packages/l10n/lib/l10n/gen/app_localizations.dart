@@ -2370,6 +2370,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pièce jointe enregistrée'**
   String get attachmentSaved;
+
+  /// No description provided for @geoRegion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get geoRegion;
+
+  /// No description provided for @geoPrefecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préfecture'**
+  String get geoPrefecture;
+
+  /// No description provided for @geoCommune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commune'**
+  String get geoCommune;
+
+  /// No description provided for @geoCanton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canton'**
+  String get geoCanton;
+
+  /// No description provided for @geoVille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get geoVille;
+
+  /// No description provided for @geoQuartier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get geoQuartier;
+
+  /// No description provided for @geoLocalite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localité'**
+  String get geoLocalite;
 }
 
 class _AppLocalizationsDelegate

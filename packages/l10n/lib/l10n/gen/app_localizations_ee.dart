@@ -1195,4 +1195,25 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get attachmentSaved => 'Pièce jointe enregistrée';
+
+  @override
+  String get geoRegion => 'Région';
+
+  @override
+  String get geoPrefecture => 'Préfecture';
+
+  @override
+  String get geoCommune => 'Commune';
+
+  @override
+  String get geoCanton => 'Canton';
+
+  @override
+  String get geoVille => 'Ville';
+
+  @override
+  String get geoQuartier => 'Quartier';
+
+  @override
+  String get geoLocalite => 'Localité';
 }
