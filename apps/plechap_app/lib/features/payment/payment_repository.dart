@@ -43,6 +43,13 @@ class PaymentRepository {
     return [for (final p in data['plans'] as List? ?? const []) Map<String, dynamic>.from(p as Map)];
   }
 
+  /// Simulateur d'économie abonnement (RF-ABO-11).
+  Future<Map<String, dynamic>> simulate(String profil, double caMensuel) async =>
+      Map<String, dynamic>.from(await _api.get('/subscription/simulate', query: {
+        'profil': profil,
+        'ca_mensuel': '$caMensuel',
+      }) as Map);
+
   Future<Map<String, dynamic>> mySubscription() async =>
       Map<String, dynamic>.from(await _api.get('/subscription/me') as Map);
 

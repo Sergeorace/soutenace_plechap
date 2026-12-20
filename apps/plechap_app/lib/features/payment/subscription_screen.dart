@@ -62,6 +62,8 @@ class SubscriptionScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
+                _SimulateCard(),
+                const SizedBox(height: 16),
                 _InvoicesSection(),
                 const SizedBox(height: 16),
                 Text(l10n.subscriptionPlans, style: Theme.of(context).textTheme.titleMedium),
@@ -193,5 +195,96 @@ class _PlanCard extends ConsumerWidget {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
+  }
+}
+
+/// Simulateur d'économie vs offre gratuite (RF-ABO-11).
+class _SimulateCard extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<_SimulateCard> createState() => _SimulateCardState();
+}
+
+class _SimulateCardState extends ConsumerState<_SimulateCard> {
+  String _profil = 'commercant';
+  final _ca = TextEditingController(text: '100000');
+  Map<String, dynamic>? _resultat;
+  bool _chargement = false;
+
+  @override
+  void dispose() {
+    _ca.dispose();
+    super.dispose();
+  }
+
+  Future<void> _simuler() async {
+    setState(() => _chargement = true);
+    try {
+      final r = await ref.read(paymentRepositoryProvider).simulate(_profil, double.tryParse(_ca.text) ?? 0);
+      if (mounted) {
+        setState(() {
+          _resultat = r['simulation'] as Map<String, dynamic>?;
+          _chargement = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _resultat = null;
+          _chargement = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final sim = _resultat;
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.simulateTitle, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: DropdownButtonFormField<String>(
+                    initialValue: _profil,
+                    decoration: const InputDecoration(isDense: true),
+                    items: const [
+                      DropdownMenuItem(value: 'commercant', child: Text('Commerçant')),
+                      DropdownMenuItem(value: 'livreur', child: Text('Livreur')),
+                    ],
+                    onChanged: (v) => setState(() => _profil = v ?? 'commercant'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: TextField(
+                    controller: _ca,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: l10n.simulateCa, isDense: true),
+                  ),
+                ),
+                IconButton(icon: const Icon(Icons.calculate), onPressed: _chargement ? null : _simuler),
+              ],
+            ),
+            if (sim != null) ...[
+              const SizedBox(height: 8),
+              Text('${l10n.simulateFree}: ${Format.money((sim['gratuit'] as Map)['cout_total'] as num? ?? 0)}'),
+              Text('${l10n.simulatePro}: ${Format.money((sim['pro'] as Map)['cout_total'] as num? ?? 0)}'),
+              Text(
+                '${l10n.simulateSavings}: ${Format.money((sim['economie'] as num?) ?? 0)}',
+                style: TextStyle(color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }

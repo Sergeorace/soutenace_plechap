@@ -397,5 +397,10 @@
     "consentPublicCourier": "Affichage public livreur",
     "devicesTitle": "Appareils connectés",
     "deleteAccount": "Supprimer mon compte",
-    "deleteAccountConfirm": "Cette action est irréversible. Les données comptables seront anonymisées."
+    "deleteAccountConfirm": "Cette action est irréversible. Les données comptables seront anonymisées.",
+    "simulateTitle": "Simulateur d.économie",
+    "simulateCa": "CA mensuel (FCFA)",
+    "simulateFree": "Gratuit",
+    "simulatePro": "Pro",
+    "simulateSavings": "Économie estimée"
 }

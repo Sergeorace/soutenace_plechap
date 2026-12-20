@@ -1060,4 +1060,19 @@ class AppLocalizationsKbp extends AppLocalizations {
   @override
   String get deleteAccountConfirm =>
       'Cette action est irréversible. Les données comptables seront anonymisées.';
+
+  @override
+  String get simulateTitle => 'Simulateur d.économie';
+
+  @override
+  String get simulateCa => 'CA mensuel (FCFA)';
+
+  @override
+  String get simulateFree => 'Gratuit';
+
+  @override
+  String get simulatePro => 'Pro';
+
+  @override
+  String get simulateSavings => 'Économie estimée';
 }

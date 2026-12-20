@@ -2100,6 +2100,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Cette action est irréversible. Les données comptables seront anonymisées.'**
   String get deleteAccountConfirm;
+
+  /// No description provided for @simulateTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Simulateur d.économie'**
+  String get simulateTitle;
+
+  /// No description provided for @simulateCa.
+  ///
+  /// In fr, this message translates to:
+  /// **'CA mensuel (FCFA)'**
+  String get simulateCa;
+
+  /// No description provided for @simulateFree.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gratuit'**
+  String get simulateFree;
+
+  /// No description provided for @simulatePro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pro'**
+  String get simulatePro;
+
+  /// No description provided for @simulateSavings.
+  ///
+  /// In fr, this message translates to:
+  /// **'Économie estimée'**
+  String get simulateSavings;
 }
 
 class _AppLocalizationsDelegate
