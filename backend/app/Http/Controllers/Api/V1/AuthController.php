@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\Livreur;
+use App\Models\Panier;
 use App\Models\Role;
 use App\Services\Auth\AuthService;
 use Illuminate\Http\JsonResponse;
@@ -56,9 +57,18 @@ class AuthController extends Controller
             'nom_appareil' => ['nullable', 'string', 'max:120'],
             'jeton_push' => ['nullable', 'string', 'max:512'],
             'role' => ['nullable', 'string', Rule::in(['client', 'commercant', 'livreur'])],
+            'jeton_invite' => ['nullable', 'string', 'max:80'],
         ]);
 
         $result = $this->auth->verifyOtp($data['telephone'], $data['code'], $data);
+
+        // RF-CPT-03 : rattache le panier invité au compte fraîchement connecté.
+        if (! empty($data['jeton_invite'])) {
+            Panier::query()
+                ->where('jeton_invite', $data['jeton_invite'])
+                ->whereNull('utilisateur_id')
+                ->update(['utilisateur_id' => $result['utilisateur']->id]);
+        }
 
         if (! empty($data['role']) && $data['role'] !== 'client') {
             $role = Role::query()->where('code', $data['role'])->first();

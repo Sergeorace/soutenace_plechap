@@ -163,6 +163,25 @@ class OrderController extends Controller
     }
 
     /** @return array<string, mixed> */
+    /** RF-CNF-07 : fiabilité du client pour le commerçant (0-100). */
+    private function scoreClient(?string $utilisateurId): ?int
+    {
+        if (! $utilisateurId) {
+            return null;
+        }
+        $stats = Commande::query()->where('utilisateur_id', $utilisateurId)
+            ->selectRaw("count(*) as total,
+                count(*) filter (where statut = 'annulee') as annulees")
+            ->first();
+        $total = (int) $stats->total;
+        if ($total === 0) {
+            return 100;
+        }
+        $tauxAnnulation = ((int) $stats->annulees) / $total;
+
+        return max(0, min(100, (int) round(100 - $tauxAnnulation * 100)));
+    }
+
     public function payload(Commande $c, bool $detail = false): array
     {
         $payload = [
@@ -176,6 +195,8 @@ class OrderController extends Controller
             'devise' => $c->devise,
             'boutique' => $c->boutique ? ['id' => $c->boutique->id, 'nom' => $c->boutique->nom, 'slug' => $c->boutique->slug] : null,
             'nb_lignes' => $c->relationLoaded('lignes') ? $c->lignes->count() : $c->lignes()->count(),
+            // RF-CNF-07 : score client (100 − pénalités annulations/litiges).
+            'score_client' => $this->scoreClient($c->utilisateur_id),
             'cree_le' => $c->cree_le,
         ];
 

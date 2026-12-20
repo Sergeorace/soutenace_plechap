@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withSchedule(function (Schedule $schedule): void {
         $schedule->command('subscriptions:daily')->daily();
         $schedule->command('livraisons:reattribution')->hourly();
+        $schedule->command('positions:suspectes')->hourly();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
