@@ -2082,6 +2082,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Affichage public livreur'**
   String get consentPublicCourier;
+
+  /// No description provided for @devicesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Appareils connectés'**
+  String get devicesTitle;
+
+  /// No description provided for @deleteAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Supprimer mon compte'**
+  String get deleteAccount;
+
+  /// No description provided for @deleteAccountConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette action est irréversible. Les données comptables seront anonymisées.'**
+  String get deleteAccountConfirm;
 }
 
 class _AppLocalizationsDelegate

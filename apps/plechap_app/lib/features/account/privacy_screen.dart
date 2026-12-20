@@ -2,12 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../auth/auth_controller.dart';
 import '../auth/providers.dart';
 
 final _consentsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
   (ref) async {
     final data = await ref.watch(apiClientProvider).get('/me/consents');
     return [for (final c in (data as Map)['consents'] as List? ?? const []) Map<String, dynamic>.from(c as Map)];
+  },
+);
+
+final _devicesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+  (ref) async {
+    final data = await ref.watch(apiClientProvider).get('/me/devices');
+    return [for (final a in (data as Map)['appareils'] as List? ?? const []) Map<String, dynamic>.from(a as Map)];
   },
 );
 
@@ -50,10 +58,61 @@ class PrivacyScreen extends ConsumerWidget {
                     } catch (_) {/* silencieux */}
                   },
                 ),
+              const Divider(),
+              // RF-CPT-07 : appareils connectés + suppression du compte.
+              Text(l10n.devicesTitle, style: Theme.of(context).textTheme.titleSmall),
+              ref.watch(_devicesProvider).when(
+                loading: () => const Padding(padding: EdgeInsets.all(8), child: LinearProgressIndicator()),
+                error: (_, _) => Text(l10n.errorGeneric),
+                data: (appareils) => Column(
+                  children: [
+                    for (final a in appareils)
+                      ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.smartphone),
+                        title: Text(a['nom_appareil'] as String? ?? a['plateforme'] as String? ?? ''),
+                        subtitle: Text(a['plateforme'] as String? ?? ''),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.link_off),
+                          onPressed: () async {
+                            await ref.read(apiClientProvider).delete('/me/devices/${a['id']}');
+                            ref.invalidate(_devicesProvider);
+                          },
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.delete_forever, color: Colors.red),
+                title: Text(l10n.deleteAccount, style: const TextStyle(color: Colors.red)),
+                onTap: () => _confirmerSuppression(context, ref, l10n),
+              ),
             ],
           );
         },
       ),
     );
+  }
+
+  Future<void> _confirmerSuppression(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l10n.deleteAccount),
+        content: Text(l10n.deleteAccountConfirm),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.deleteAccount)),
+        ],
+      ),
+    );
+    if (ok == true && context.mounted) {
+      try {
+        await ref.read(apiClientProvider).delete('/me');
+        ref.read(authControllerProvider.notifier).logout();
+      } catch (_) {/* silencieux */}
+    }
   }
 }

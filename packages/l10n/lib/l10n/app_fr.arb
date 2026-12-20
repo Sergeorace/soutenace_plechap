@@ -394,5 +394,8 @@
     "consentLocation": "Géolocalisation",
     "consentId": "Pièces d'identité",
     "consentPhotos": "Photos",
-    "consentPublicCourier": "Affichage public livreur"
+    "consentPublicCourier": "Affichage public livreur",
+    "devicesTitle": "Appareils connectés",
+    "deleteAccount": "Supprimer mon compte",
+    "deleteAccountConfirm": "Cette action est irréversible. Les données comptables seront anonymisées."
 }

@@ -1050,4 +1050,14 @@ class AppLocalizationsKbp extends AppLocalizations {
 
   @override
   String get consentPublicCourier => 'Affichage public livreur';
+
+  @override
+  String get devicesTitle => 'Appareils connectés';
+
+  @override
+  String get deleteAccount => 'Supprimer mon compte';
+
+  @override
+  String get deleteAccountConfirm =>
+      'Cette action est irréversible. Les données comptables seront anonymisées.';
 }
