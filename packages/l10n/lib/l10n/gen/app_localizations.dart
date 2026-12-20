@@ -2310,6 +2310,66 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre réponse…'**
   String get replyAvisHint;
+
+  /// No description provided for @myAddresses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mes adresses'**
+  String get myAddresses;
+
+  /// No description provided for @noAddresses.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucune adresse enregistrée'**
+  String get noAddresses;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Libellé'**
+  String get addressLabel;
+
+  /// No description provided for @addressDistrict.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get addressDistrict;
+
+  /// No description provided for @addressCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get addressCity;
+
+  /// No description provided for @addressLandmark.
+  ///
+  /// In fr, this message translates to:
+  /// **'Repère'**
+  String get addressLandmark;
+
+  /// No description provided for @addressAttachments.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces jointes'**
+  String get addressAttachments;
+
+  /// No description provided for @attachmentFacade.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photo de la façade'**
+  String get attachmentFacade;
+
+  /// No description provided for @attachmentVoice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note vocale'**
+  String get attachmentVoice;
+
+  /// No description provided for @attachmentSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièce jointe enregistrée'**
+  String get attachmentSaved;
 }
 
 class _AppLocalizationsDelegate

@@ -1165,4 +1165,34 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get replyAvisHint => 'Votre réponse…';
+
+  @override
+  String get myAddresses => 'Mes adresses';
+
+  @override
+  String get noAddresses => 'Aucune adresse enregistrée';
+
+  @override
+  String get addressLabel => 'Libellé';
+
+  @override
+  String get addressDistrict => 'Quartier';
+
+  @override
+  String get addressCity => 'Ville';
+
+  @override
+  String get addressLandmark => 'Repère';
+
+  @override
+  String get addressAttachments => 'Pièces jointes';
+
+  @override
+  String get attachmentFacade => 'Photo de la façade';
+
+  @override
+  String get attachmentVoice => 'Note vocale';
+
+  @override
+  String get attachmentSaved => 'Pièce jointe enregistrée';
 }

@@ -425,5 +425,15 @@
     "pointName": "Nom du point",
     "shopAvis": "Avis clients",
     "replyAvis": "Répondre",
-    "replyAvisHint": "Votre réponse…"
+    "replyAvisHint": "Votre réponse…",
+    "myAddresses": "Mes adresses",
+    "noAddresses": "Aucune adresse enregistrée",
+    "addressLabel": "Libellé",
+    "addressDistrict": "Quartier",
+    "addressCity": "Ville",
+    "addressLandmark": "Repère",
+    "addressAttachments": "Pièces jointes",
+    "attachmentFacade": "Photo de la façade",
+    "attachmentVoice": "Note vocale",
+    "attachmentSaved": "Pièce jointe enregistrée"
 }
