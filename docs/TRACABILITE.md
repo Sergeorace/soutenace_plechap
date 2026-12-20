@@ -28,8 +28,8 @@
 |---|---|---|---|---|---|---|---|
 | RF-CPT-01 | Inscription/connexion OTP SMS | M | Connexion OTP, Profil | `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify` | code_otp, utilisateur, appareil, session | API + intégration | en cours |
 | RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | fait |
-| RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | à faire |
-| RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | à faire |
+| RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | fait |
+| RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | fait |
 | RF-CPT-05 | Dossier commerçant | S | Création boutique | `POST /shops` | boutique | API | fait |
 | RF-CPT-06 | Employés à droits limités | S | Employés | `POST /shops/{id}/employees`, `PATCH .../{eid}` | employe_boutique | API (droits) | fait |
 | RF-CPT-07 | Profil, appareils, suppression | M | Profil, Appareils | `GET/PATCH /me`, `DELETE /me/devices/{id}`, `DELETE /me` | utilisateur, appareil, session | API | fait |
@@ -47,7 +47,7 @@
 | RF-BOU-03 | Tableau de bord | M | Tableau de bord | `GET /shops/{id}/dashboard` | commande, article, paiement | API | fait |
 | RF-BOU-04 | Paramètres boutique | S | Paramètres boutique | `PATCH /shops/{id}/settings` | parametre_boutique, tarif_livraison, zone | API | fait |
 | RF-BOU-05 | Partage lien + QR | M | Partage | `GET /shops/{id}/share` | boutique | widget | fait |
-| RF-BOU-06 | Personnalisation | C | Boutique (thème) | `PATCH /shops/{id}` | boutique | API | à faire |
+| RF-BOU-06 | Personnalisation | C | Boutique (thème) | `PATCH /shops/{id}` | boutique | API | fait |
 | RF-BOU-07 | Plusieurs boutiques | C | Sélecteur boutique | `GET /shops` (liste) | boutique | API | fait |
 | RF-BOU-08 | Statistiques | C | Statistiques | `GET /shops/{id}/stats` | commande, ligne_commande | API | fait |
 | RF-BOU-09 | Invitation livreurs privés | S | Employés/livreurs | `POST /shops/{id}/couriers/invite` | livreur, employe_boutique | API | fait |
@@ -63,8 +63,8 @@
 | RF-ART-05 | Publication mobile rapide | M | Édition article (caméra) | upload compressé `POST /uploads` | article, photo_article | intégration | en cours |
 | RF-ART-06 | Catégories + étiquettes | M | (admin) Catégories | `GET/POST /categories`, `/tags` | categorie, etiquette, article_etiquette | API | en cours |
 | RF-ART-07 | Signalement article | S | Fiche article | `POST /reports` (toutes cibles) | signalement | API | fait |
-| RF-ART-08 | Prix promo + codes | C | Édition article, Panier | `POST /articles/{id}/promotions`, `POST /cart/validate` (code) | promotion, code_promo | API | à faire |
-| RF-ART-09 | Duplication/import | C | Import Excel/CSV | `POST /articles/import` | article | API | à faire |
+| RF-ART-08 | Prix promo + codes | C | Édition article, Panier | `POST /articles/{id}/promotions`, `POST /cart/validate` (code) | promotion, code_promo | API | fait |
+| RF-ART-09 | Duplication/import | C | Import Excel/CSV | `POST /articles/import` | article | API | fait |
 | RF-ART-10 | Historique stock | S | Stock et alertes | `GET /articles/{id}/stock-movements` | mouvement_stock | API | fait |
 
 ## Module CMD — Panier et commande (11)
@@ -95,7 +95,7 @@
 | RF-ADR-06 | Code de lieu (Plus Code) | S | Adresse | `adresse.code_lieu` (stocké + payload) | adresse | API | fait |
 | RF-ADR-07 | Carnet d'adresses | S | Carnet adresses | `GET/POST/PATCH/DELETE /addresses` | adresse | API + Flutter | fait |
 | RF-ADR-08 | Suggestions repères | S | Adresse (saisie) | `GET /places/autocomplete` | repere_lieu | API | fait |
-| RF-ADR-09 | Note vocale + photo façade | C | Adresse | `POST /addresses/{id}/attachments` | adresse | API | à faire |
+| RF-ADR-09 | Note vocale + photo façade | C | Adresse | `POST /addresses/{id}/attachments` | adresse | API | fait |
 
 ## Module LIV — Livraison et attribution (9)
 
@@ -187,9 +187,9 @@
 | RF-CNF-04 | Badge boutique vérifiée | S | Fiche boutique | `PATCH /admin/shops/{id}/verify` | boutique.statut | API | fait |
 | RF-CNF-05 | Score fiabilité livreur | S | Profil livreur, admin | calculé + `GET /couriers/{id}/score` | livreur.note_moyenne, historique | domaine | fait |
 | RF-CNF-06 | Liste noire + recours | S | Admin, Paramètres | `POST /admin/blacklist`, `POST /blacklist/{id}/appeal` | liste_noire | API | fait |
-| RF-CNF-07 | Score client | C | Commandes (commerçant) | `GET /orders` (score client) | historique_commande | domaine | à faire |
-| RF-CNF-08 | Détection position suspecte | C | (serveur) | job analyse vitesses | position_gps | domaine | à faire |
-| RF-CNF-09 | Selfie livreur | C | Dossier livreur | `POST /couriers/me/selfie` | document_livreur | API | à faire |
+| RF-CNF-07 | Score client | C | Commandes (commerçant) | `GET /orders` (score client) | historique_commande | domaine | fait |
+| RF-CNF-08 | Détection position suspecte | C | (serveur) | job analyse vitesses | position_gps | domaine | fait |
+| RF-CNF-09 | Selfie livreur | C | Dossier livreur | `POST /couriers/me/selfie` | document_livreur | API | fait |
 
 ## Module COM — Communication (9)
 
