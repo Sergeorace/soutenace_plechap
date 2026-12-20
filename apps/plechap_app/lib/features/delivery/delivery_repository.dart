@@ -23,6 +23,8 @@ class DeliveryRepository {
     return Map<String, dynamic>.from(data as Map);
   }
 
+  Future<void> sos() => _api.post('/couriers/me/sos');
+
   Future<void> cancelDelivery(String id) => _api.post('/deliveries/$id/cancel');
 
   Future<void> rescheduleDelivery(String id, {String? creneau, String? commentaire}) =>

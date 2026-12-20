@@ -29,7 +29,24 @@ class CourierHomeScreen extends ConsumerWidget {
     final profile = ref.watch(_profileProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.courierHome)),
+      appBar: AppBar(
+        title: Text(l10n.courierHome),
+        actions: [
+          // RF-LVR-11 : bouton SOS d'alerte.
+          IconButton(
+            icon: const Icon(Icons.sos, color: Colors.red),
+            tooltip: l10n.sos,
+            onPressed: () async {
+              try {
+                await ref.read(deliveryRepositoryProvider).sos();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.sos)));
+                }
+              } catch (_) {/* silencieux */}
+            },
+          ),
+        ],
+      ),
       body: profile.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => Center(child: Text(l10n.errorGeneric)),
