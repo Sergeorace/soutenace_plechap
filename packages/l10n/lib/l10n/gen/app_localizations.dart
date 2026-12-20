@@ -2004,6 +2004,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Votre message…'**
   String get messageHint;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord'**
+  String get dashboard;
+
+  /// No description provided for @todayOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes aujourd\'hui'**
+  String get todayOrders;
+
+  /// No description provided for @todayRevenue.
+  ///
+  /// In fr, this message translates to:
+  /// **'CA du jour'**
+  String get todayRevenue;
+
+  /// No description provided for @ordersInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'En cours'**
+  String get ordersInProgress;
+
+  /// No description provided for @articlesPublished.
+  ///
+  /// In fr, this message translates to:
+  /// **'Articles publiés'**
+  String get articlesPublished;
+
+  /// No description provided for @topArticles.
+  ///
+  /// In fr, this message translates to:
+  /// **'Top articles (30 j)'**
+  String get topArticles;
 }
 
 class _AppLocalizationsDelegate

@@ -98,6 +98,13 @@ class ShopRepository {
     return Map<String, dynamic>.from((data as Map)['parametres'] as Map);
   }
 
+  // --- Dashboard & stats (RF-BOU-03/08) ---
+  Future<Map<String, dynamic>> dashboard(String shopId) async =>
+      Map<String, dynamic>.from(await _api.get('/shops/$shopId/dashboard') as Map);
+
+  Future<Map<String, dynamic>> stats(String shopId, {int jours = 30}) async =>
+      Map<String, dynamic>.from(await _api.get('/shops/$shopId/stats', query: {'jours': '$jours'}) as Map);
+
   // --- Employés (RF-CPT-06) ---
   Future<List<Map<String, dynamic>>> employees(String shopId) async {
     final data = await _api.get('/shops/$shopId/employees');

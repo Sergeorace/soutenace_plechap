@@ -55,6 +55,11 @@ class MyShopsScreen extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
+                            icon: const Icon(Icons.dashboard_outlined),
+                            tooltip: l10n.dashboard,
+                            onPressed: () => context.push('/boutiques/${s['id']}/dashboard'),
+                          ),
+                          IconButton(
                             icon: const Icon(Icons.settings_outlined),
                             tooltip: l10n.shopSettings,
                             onPressed: () => context.push('/boutiques/${s['id']}/parametres'),

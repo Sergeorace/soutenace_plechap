@@ -1011,4 +1011,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get messageHint => 'Votre message…';
+
+  @override
+  String get dashboard => 'Tableau de bord';
+
+  @override
+  String get todayOrders => 'Commandes aujourd\'hui';
+
+  @override
+  String get todayRevenue => 'CA du jour';
+
+  @override
+  String get ordersInProgress => 'En cours';
+
+  @override
+  String get articlesPublished => 'Articles publiés';
+
+  @override
+  String get topArticles => 'Top articles (30 j)';
 }

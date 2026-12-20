@@ -374,5 +374,11 @@
     "favoritesEmpty": "Aucun favori pour le moment",
     "sos": "SOS",
     "chatTitle": "Messages",
-    "messageHint": "Votre message…"
+    "messageHint": "Votre message…",
+    "dashboard": "Tableau de bord",
+    "todayOrders": "Commandes aujourd'hui",
+    "todayRevenue": "CA du jour",
+    "ordersInProgress": "En cours",
+    "articlesPublished": "Articles publiés",
+    "topArticles": "Top articles (30 j)"
 }
