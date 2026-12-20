@@ -174,6 +174,9 @@ Route::prefix('v1')->group(function () {
         Route::get('/deliveries/{id}/messages', [ExtrasController::class, 'messages']);
         Route::post('/deliveries/{id}/messages', [ExtrasController::class, 'storeMessage']);
         Route::post('/couriers/me/sos', [ExtrasController::class, 'sos']);
+        Route::post('/couriers/me/documents', [ExtrasController::class, 'courierDocument']);
+        Route::get('/couriers/me/documents', [ExtrasController::class, 'courierDocuments']);
+        Route::post('/couriers/me/selfie', [ExtrasController::class, 'courierSelfie']);
         Route::post('/addresses/from-share', [ExtrasController::class, 'addressFromShare']);
         Route::post('/addresses/{id}/attachments', [ExtrasController::class, 'addressAttachment']);
         Route::get('/subscription/simulate', [ExtrasController::class, 'simulate']);

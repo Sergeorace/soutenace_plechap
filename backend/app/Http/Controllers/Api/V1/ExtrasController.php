@@ -420,6 +420,59 @@ class ExtrasController extends Controller
         return response()->json(['importes' => $crees, 'erreurs' => $erreurs], 201);
     }
 
+    // ---------- Livreur : documents & selfie (RF-CPT-04, RF-CNF-09) ----------
+
+    /** POST /couriers/me/documents — upload d'un document livreur. */
+    public function courierDocument(Request $request): JsonResponse
+    {
+        $livreur = $request->user()->livreur;
+        abort_unless($livreur, 403, 'Profil livreur requis.');
+
+        $data = $request->validate([
+            'type' => ['required', 'string', Rule::in(['permis', 'assurance', 'carte_grise', 'selfie', 'autre'])],
+            'fichier_url' => ['required', 'string', 'max:500'],
+        ]);
+
+        $doc = \App\Models\DocumentLivreur::query()->create([
+            'livreur_id' => $livreur->id,
+            'type' => $data['type'],
+            'fichier_url' => $data['fichier_url'],
+            'statut' => 'en_attente',
+        ]);
+
+        return response()->json(['document' => ['id' => $doc->id, 'statut' => $doc->statut]], 201);
+    }
+
+    /** GET /couriers/me/documents — documents du livreur. */
+    public function courierDocuments(Request $request): JsonResponse
+    {
+        $livreur = $request->user()->livreur;
+        abort_unless($livreur, 403, 'Profil livreur requis.');
+
+        return response()->json([
+            'documents' => \App\Models\DocumentLivreur::query()
+                ->where('livreur_id', $livreur->id)->orderByDesc('cree_le')->get()
+                ->map(fn ($d) => ['id' => $d->id, 'type' => $d->type, 'statut' => $d->statut]),
+        ]);
+    }
+
+    /** POST /couriers/me/selfie — selfie de vérification à la mission (RF-CNF-09). */
+    public function courierSelfie(Request $request): JsonResponse
+    {
+        $livreur = $request->user()->livreur;
+        abort_unless($livreur, 403, 'Profil livreur requis.');
+
+        $data = $request->validate(['fichier_url' => ['required', 'string', 'max:500']]);
+        \App\Models\DocumentLivreur::query()->create([
+            'livreur_id' => $livreur->id,
+            'type' => 'selfie',
+            'fichier_url' => $data['fichier_url'],
+            'statut' => 'en_attente',
+        ]);
+
+        return response()->json(['enregistre' => true], 201);
+    }
+
     // ---------- Helpers ----------
 
     private function panierDu(Request $request): Panier
