@@ -5,6 +5,8 @@ import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
 import '../../app_config/app_config.dart';
+import '../favorites.dart';
+import '../../auth/providers.dart';
 import 'rating_badge.dart';
 
 /// Carte article réutilisée catalogue, accueil et fiche boutique.
@@ -32,9 +34,30 @@ class ArticleCard extends ConsumerWidget {
           children: [
             AspectRatio(
               aspectRatio: 1,
-              child: photo != null
-                  ? Image.network(photo, fit: BoxFit.cover, cacheWidth: cacheWidth, errorBuilder: (_, _, _) => _placeholder(context))
-                  : _placeholder(context),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  photo != null
+                      ? Image.network(photo, fit: BoxFit.cover, cacheWidth: cacheWidth, errorBuilder: (_, _, _) => _placeholder(context))
+                      : _placeholder(context),
+                  // RF-CMD-11 : ajout/retrait favori en un tap.
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: IconButton.filledTonal(
+                      iconSize: 18,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.favorite_border),
+                      onPressed: () async {
+                        try {
+                          await toggleFavorite(ref.read(apiClientProvider), article['id'] as String, false);
+                          ref.invalidate(favoritesProvider);
+                        } catch (_) {/* non connecté */}
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.all(12),
