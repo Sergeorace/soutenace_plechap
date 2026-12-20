@@ -2046,6 +2046,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Livreur'**
   String get courierIdentity;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confidentialité'**
+  String get privacyTitle;
+
+  /// No description provided for @privacySubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Vos consentements'**
+  String get privacySubtitle;
+
+  /// No description provided for @consentLocation.
+  ///
+  /// In fr, this message translates to:
+  /// **'Géolocalisation'**
+  String get consentLocation;
+
+  /// No description provided for @consentId.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pièces d\'identité'**
+  String get consentId;
+
+  /// No description provided for @consentPhotos.
+  ///
+  /// In fr, this message translates to:
+  /// **'Photos'**
+  String get consentPhotos;
+
+  /// No description provided for @consentPublicCourier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Affichage public livreur'**
+  String get consentPublicCourier;
 }
 
 class _AppLocalizationsDelegate

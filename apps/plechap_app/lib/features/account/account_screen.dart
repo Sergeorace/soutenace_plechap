@@ -76,6 +76,12 @@ class AccountScreen extends ConsumerWidget {
             onTap: () => context.push('/favoris'),
           ),
           _MenuTile(
+            icon: Icons.privacy_tip_outlined,
+            title: l10n.privacyTitle,
+            subtitle: l10n.privacySubtitle,
+            onTap: () => context.push('/confidentialite'),
+          ),
+          _MenuTile(
             icon: Icons.account_balance_wallet_outlined,
             title: l10n.walletsTitle,
             subtitle: l10n.walletsSubtitle,

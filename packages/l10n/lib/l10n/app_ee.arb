@@ -381,5 +381,11 @@
     "ordersInProgress": "En cours",
     "articlesPublished": "Articles publiés",
     "topArticles": "Top articles (30 j)",
-    "courierIdentity": "Livreur"
+    "courierIdentity": "Livreur",
+    "privacyTitle": "Confidentialité",
+    "privacySubtitle": "Vos consentements",
+    "consentLocation": "Géolocalisation",
+    "consentId": "Pièces d'identité",
+    "consentPhotos": "Photos",
+    "consentPublicCourier": "Affichage public livreur"
 }

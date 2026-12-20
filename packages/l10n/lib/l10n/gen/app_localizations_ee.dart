@@ -1032,4 +1032,22 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get courierIdentity => 'Livreur';
+
+  @override
+  String get privacyTitle => 'Confidentialité';
+
+  @override
+  String get privacySubtitle => 'Vos consentements';
+
+  @override
+  String get consentLocation => 'Géolocalisation';
+
+  @override
+  String get consentId => 'Pièces d\'identité';
+
+  @override
+  String get consentPhotos => 'Photos';
+
+  @override
+  String get consentPublicCourier => 'Affichage public livreur';
 }

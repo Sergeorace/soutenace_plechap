@@ -8,6 +8,7 @@ import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
 import 'features/account/account_screen.dart';
+import 'features/account/privacy_screen.dart';
 import 'features/app_config/app_config.dart';
 import 'features/app_config/deep_links.dart';
 import 'features/auth/auth_controller.dart';
@@ -109,6 +110,7 @@ class PlechapApp extends ConsumerWidget {
         GoRoute(path: '/aide', builder: (_, _) => const SupportScreen()),
         GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
         GoRoute(path: '/favoris', builder: (_, _) => const FavoritesScreen()),
+        GoRoute(path: '/confidentialite', builder: (_, _) => const PrivacyScreen()),
         GoRoute(path: '/admin/litiges', builder: (_, _) => const AdminLitigesScreen()),
         GoRoute(path: '/livreur', builder: (_, _) => const CourierHomeScreen()),
         GoRoute(
