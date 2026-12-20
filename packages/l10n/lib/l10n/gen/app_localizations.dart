@@ -2178,6 +2178,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Créer'**
   String get create;
+
+  /// No description provided for @zones.
+  ///
+  /// In fr, this message translates to:
+  /// **'Zones'**
+  String get zones;
+
+  /// No description provided for @configTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Configuration'**
+  String get configTitle;
+
+  /// No description provided for @newZone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle zone'**
+  String get newZone;
+
+  /// No description provided for @zoneName.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom de la zone'**
+  String get zoneName;
+
+  /// No description provided for @newConfig.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouvelle clé'**
+  String get newConfig;
+
+  /// No description provided for @configKey.
+  ///
+  /// In fr, this message translates to:
+  /// **'Clé'**
+  String get configKey;
+
+  /// No description provided for @configValue.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valeur'**
+  String get configValue;
 }
 
 class _AppLocalizationsDelegate

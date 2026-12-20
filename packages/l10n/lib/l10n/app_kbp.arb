@@ -403,5 +403,12 @@
     "newPromoCode": "Nouveau code promo",
     "promoCode": "Code",
     "promoValue": "Valeur",
-    "create": "Créer"
+    "create": "Créer",
+    "zones": "Zones",
+    "configTitle": "Configuration",
+    "newZone": "Nouvelle zone",
+    "zoneName": "Nom de la zone",
+    "newConfig": "Nouvelle clé",
+    "configKey": "Clé",
+    "configValue": "Valeur"
 }

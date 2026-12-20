@@ -1099,4 +1099,25 @@ class AppLocalizationsEe extends AppLocalizations {
 
   @override
   String get create => 'Créer';
+
+  @override
+  String get zones => 'Zones';
+
+  @override
+  String get configTitle => 'Configuration';
+
+  @override
+  String get newZone => 'Nouvelle zone';
+
+  @override
+  String get zoneName => 'Nom de la zone';
+
+  @override
+  String get newConfig => 'Nouvelle clé';
+
+  @override
+  String get configKey => 'Clé';
+
+  @override
+  String get configValue => 'Valeur';
 }
