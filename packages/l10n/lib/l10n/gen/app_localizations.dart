@@ -1974,6 +1974,24 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Ouvrir les paramètres'**
   String get permissionOpenSettings;
+
+  /// No description provided for @favorites.
+  ///
+  /// In fr, this message translates to:
+  /// **'Favoris'**
+  String get favorites;
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun favori pour le moment'**
+  String get favoritesEmpty;
+
+  /// No description provided for @sos.
+  ///
+  /// In fr, this message translates to:
+  /// **'SOS'**
+  String get sos;
 }
 
 class _AppLocalizationsDelegate

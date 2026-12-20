@@ -996,4 +996,13 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get permissionOpenSettings => 'Ouvrir les paramètres';
+
+  @override
+  String get favorites => 'Favoris';
+
+  @override
+  String get favoritesEmpty => 'Aucun favori pour le moment';
+
+  @override
+  String get sos => 'SOS';
 }

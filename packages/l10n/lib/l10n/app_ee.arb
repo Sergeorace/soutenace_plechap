@@ -369,5 +369,8 @@
     "appUpdateMessage": "Une nouvelle version est nécessaire (minimum",
     "permissionLocationTitle": "Position GPS requise",
     "permissionLocationBody": "La position est nécessaire pour recevoir les offres de course et suivre vos livraisons.",
-    "permissionOpenSettings": "Ouvrir les paramètres"
+    "permissionOpenSettings": "Ouvrir les paramètres",
+    "favorites": "Favoris",
+    "favoritesEmpty": "Aucun favori pour le moment",
+    "sos": "SOS"
 }
