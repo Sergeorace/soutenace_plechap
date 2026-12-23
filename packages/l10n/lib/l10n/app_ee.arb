@@ -435,5 +435,76 @@
     "addressAttachments": "Pièces jointes",
     "attachmentFacade": "Photo de la façade",
     "attachmentVoice": "Note vocale",
-    "attachmentSaved": "Pièce jointe enregistrée"
+    "attachmentSaved": "Pièce jointe enregistrée",
+    "geoRegion": "Région",
+    "geoPrefecture": "Préfecture",
+    "geoCommune": "Commune",
+    "geoCanton": "Canton",
+    "geoVille": "Ville",
+    "geoQuartier": "Quartier",
+    "geoLocalite": "Localité",
+    "signupTitle": "Créer un compte",
+    "forgotPassword": "Mot de passe oublié ?",
+    "resetTitle": "Réinitialiser le mot de passe",
+    "resetStep1Hint": "Entrez votre e-mail pour recevoir un code de réinitialisation.",
+    "resetCodeSent": "Si ce compte existe, un code a été envoyé à votre e-mail.",
+    "resetCodeLabel": "Code reçu par e-mail",
+    "resetNewPasswordLabel": "Nouveau mot de passe",
+    "resetSubmit": "Réinitialiser",
+    "resetDone": "Mot de passe modifié. Vous pouvez vous connecter.",
+    "backToLogin": "Retour à la connexion",
+    "emailLabel": "E-mail",
+    "emailHint": "vous@exemple.com",
+    "passwordLabel": "Mot de passe",
+    "confirmPassword": "Confirmer le mot de passe",
+    "passwordMismatch": "Les mots de passe ne correspondent pas.",
+    "nameLabel": "Nom",
+    "firstNameLabel": "Prénom",
+    "phoneLabelOptional": "Téléphone (optionnel)",
+    "signupButton": "Créer mon compte",
+    "haveAccount": "J'ai déjà un compte",
+    "noAccount": "Pas encore de compte ? Créer un compte",
+    "greetingBack": "Bon retour !",
+    "featuredTitle": "À la une",
+    "roleClient": "Client",
+    "trackOrderTitle": "Suivre un colis",
+    "trackOrderSubtitle": "Entrez votre numéro de suivi pour suivre votre colis en temps réel.",
+    "trackOrderHint": "Numéro de suivi",
+    "trackOrderCta": "Suivre",
+    "more": "Plus",
+    "adminDashboard": "Tableau de bord",
+    "kpiUsers": "Utilisateurs",
+    "kpiActiveShops": "Boutiques actives",
+    "kpiOrders": "Commandes",
+    "kpiOrdersInProgress": "Commandes en cours",
+    "kpiActiveDeliveries": "Livraisons actives",
+    "kpiOpenLitiges": "Litiges ouverts",
+    "kpiOpenTickets": "Tickets ouverts",
+    "kpiActiveSubscriptions": "Abonnements actifs",
+    "ordersLast7Days": "Commandes — 7 derniers jours",
+    "outOfStock": "Ruptures",
+    "ordersTodayCount": "{count, plural, =0{aucune commande} =1{1 commande} other{{count} commandes}} aujourd'hui",
+    "@ordersTodayCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "revenuePeriod": "Chiffre d'affaires sur {days} jours",
+    "@revenuePeriod": {
+        "placeholders": {
+            "days": {
+                "type": "int"
+            }
+        }
+    },
+    "expiresIn": "Expire dans {time}",
+    "@expiresIn": {
+        "placeholders": {
+            "time": {
+                "type": "String"
+            }
+        }
+    }
 }
