@@ -2370,6 +2370,306 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Pièce jointe enregistrée'**
   String get attachmentSaved;
+
+  /// No description provided for @geoRegion.
+  ///
+  /// In fr, this message translates to:
+  /// **'Région'**
+  String get geoRegion;
+
+  /// No description provided for @geoPrefecture.
+  ///
+  /// In fr, this message translates to:
+  /// **'Préfecture'**
+  String get geoPrefecture;
+
+  /// No description provided for @geoCommune.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commune'**
+  String get geoCommune;
+
+  /// No description provided for @geoCanton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Canton'**
+  String get geoCanton;
+
+  /// No description provided for @geoVille.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get geoVille;
+
+  /// No description provided for @geoQuartier.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get geoQuartier;
+
+  /// No description provided for @geoLocalite.
+  ///
+  /// In fr, this message translates to:
+  /// **'Localité'**
+  String get geoLocalite;
+
+  /// No description provided for @signupTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer un compte'**
+  String get signupTitle;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe oublié ?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser le mot de passe'**
+  String get resetTitle;
+
+  /// No description provided for @resetStep1Hint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre e-mail pour recevoir un code de réinitialisation.'**
+  String get resetStep1Hint;
+
+  /// No description provided for @resetCodeSent.
+  ///
+  /// In fr, this message translates to:
+  /// **'Si ce compte existe, un code a été envoyé à votre e-mail.'**
+  String get resetCodeSent;
+
+  /// No description provided for @resetCodeLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code reçu par e-mail'**
+  String get resetCodeLabel;
+
+  /// No description provided for @resetNewPasswordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nouveau mot de passe'**
+  String get resetNewPasswordLabel;
+
+  /// No description provided for @resetSubmit.
+  ///
+  /// In fr, this message translates to:
+  /// **'Réinitialiser'**
+  String get resetSubmit;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe modifié. Vous pouvez vous connecter.'**
+  String get resetDone;
+
+  /// No description provided for @backToLogin.
+  ///
+  /// In fr, this message translates to:
+  /// **'Retour à la connexion'**
+  String get backToLogin;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'E-mail'**
+  String get emailLabel;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'vous@exemple.com'**
+  String get emailHint;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe'**
+  String get passwordLabel;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Confirmer le mot de passe'**
+  String get confirmPassword;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les mots de passe ne correspondent pas.'**
+  String get passwordMismatch;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom'**
+  String get nameLabel;
+
+  /// No description provided for @firstNameLabel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prénom'**
+  String get firstNameLabel;
+
+  /// No description provided for @phoneLabelOptional.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone (optionnel)'**
+  String get phoneLabelOptional;
+
+  /// No description provided for @signupButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Créer mon compte'**
+  String get signupButton;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai déjà un compte'**
+  String get haveAccount;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pas encore de compte ? Créer un compte'**
+  String get noAccount;
+
+  /// No description provided for @greetingBack.
+  ///
+  /// In fr, this message translates to:
+  /// **'Bon retour !'**
+  String get greetingBack;
+
+  /// No description provided for @featuredTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la une'**
+  String get featuredTitle;
+
+  /// No description provided for @roleClient.
+  ///
+  /// In fr, this message translates to:
+  /// **'Client'**
+  String get roleClient;
+
+  /// No description provided for @trackOrderTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre un colis'**
+  String get trackOrderTitle;
+
+  /// No description provided for @trackOrderSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Entrez votre numéro de suivi pour suivre votre colis en temps réel.'**
+  String get trackOrderSubtitle;
+
+  /// No description provided for @trackOrderHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Numéro de suivi'**
+  String get trackOrderHint;
+
+  /// No description provided for @trackOrderCta.
+  ///
+  /// In fr, this message translates to:
+  /// **'Suivre'**
+  String get trackOrderCta;
+
+  /// No description provided for @more.
+  ///
+  /// In fr, this message translates to:
+  /// **'Plus'**
+  String get more;
+
+  /// No description provided for @adminDashboard.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tableau de bord'**
+  String get adminDashboard;
+
+  /// No description provided for @kpiUsers.
+  ///
+  /// In fr, this message translates to:
+  /// **'Utilisateurs'**
+  String get kpiUsers;
+
+  /// No description provided for @kpiActiveShops.
+  ///
+  /// In fr, this message translates to:
+  /// **'Boutiques actives'**
+  String get kpiActiveShops;
+
+  /// No description provided for @kpiOrders.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes'**
+  String get kpiOrders;
+
+  /// No description provided for @kpiOrdersInProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes en cours'**
+  String get kpiOrdersInProgress;
+
+  /// No description provided for @kpiActiveDeliveries.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraisons actives'**
+  String get kpiActiveDeliveries;
+
+  /// No description provided for @kpiOpenLitiges.
+  ///
+  /// In fr, this message translates to:
+  /// **'Litiges ouverts'**
+  String get kpiOpenLitiges;
+
+  /// No description provided for @kpiOpenTickets.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tickets ouverts'**
+  String get kpiOpenTickets;
+
+  /// No description provided for @kpiActiveSubscriptions.
+  ///
+  /// In fr, this message translates to:
+  /// **'Abonnements actifs'**
+  String get kpiActiveSubscriptions;
+
+  /// No description provided for @ordersLast7Days.
+  ///
+  /// In fr, this message translates to:
+  /// **'Commandes — 7 derniers jours'**
+  String get ordersLast7Days;
+
+  /// No description provided for @outOfStock.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ruptures'**
+  String get outOfStock;
+
+  /// No description provided for @ordersTodayCount.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{aucune commande} =1{1 commande} other{{count} commandes}} aujourd\'hui'**
+  String ordersTodayCount(int count);
+
+  /// No description provided for @revenuePeriod.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chiffre d\'affaires sur {days} jours'**
+  String revenuePeriod(int days);
+
+  /// No description provided for @expiresIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expire dans {time}'**
+  String expiresIn(String time);
 }
 
 class _AppLocalizationsDelegate
