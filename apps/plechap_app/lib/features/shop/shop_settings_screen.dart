@@ -15,7 +15,14 @@ class ShopSettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
-  late final Future<({Map<String, dynamic> shop, List<Map<String, dynamic>> employes, List<Map<String, dynamic>> livreurs})> _future;
+  late final Future<
+    ({
+      Map<String, dynamic> shop,
+      List<Map<String, dynamic>> employes,
+      List<Map<String, dynamic>> livreurs,
+    })
+  >
+  _future;
 
   @override
   void initState() {
@@ -23,7 +30,14 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
     _future = _load();
   }
 
-  Future<({Map<String, dynamic> shop, List<Map<String, dynamic>> employes, List<Map<String, dynamic>> livreurs})> _load() async {
+  Future<
+    ({
+      Map<String, dynamic> shop,
+      List<Map<String, dynamic>> employes,
+      List<Map<String, dynamic>> livreurs,
+    })
+  >
+  _load() async {
     final repo = ref.read(shopRepositoryProvider);
     final results = await Future.wait([
       repo.shop(widget.shopId),
@@ -42,6 +56,7 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    ref.read(activeShopIdProvider.notifier).select(widget.shopId);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.shopSettings)),
       body: FutureBuilder(
@@ -57,11 +72,23 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _SettingsCard(shopId: widget.shopId, shop: data.shop, onSaved: _reload),
+              _SettingsCard(
+                shopId: widget.shopId,
+                shop: data.shop,
+                onSaved: _reload,
+              ),
               const SizedBox(height: 16),
-              _EmployeesSection(shopId: widget.shopId, employes: data.employes, onChanged: _reload),
+              _EmployeesSection(
+                shopId: widget.shopId,
+                employes: data.employes,
+                onChanged: _reload,
+              ),
               const SizedBox(height: 16),
-              _CouriersSection(shopId: widget.shopId, livreurs: data.livreurs, onChanged: _reload),
+              _CouriersSection(
+                shopId: widget.shopId,
+                livreurs: data.livreurs,
+                onChanged: _reload,
+              ),
             ],
           );
         },
@@ -71,7 +98,11 @@ class _ShopSettingsScreenState extends ConsumerState<ShopSettingsScreen> {
 }
 
 class _SettingsCard extends ConsumerStatefulWidget {
-  const _SettingsCard({required this.shopId, required this.shop, required this.onSaved});
+  const _SettingsCard({
+    required this.shopId,
+    required this.shop,
+    required this.onSaved,
+  });
 
   final String shopId;
   final Map<String, dynamic> shop;
@@ -92,10 +123,14 @@ class _SettingsCardState extends ConsumerState<_SettingsCard> {
   @override
   void initState() {
     super.initState();
-    final p = (widget.shop['parametres'] as Map?)?.cast<String, dynamic>() ?? const {};
+    final p =
+        (widget.shop['parametres'] as Map?)?.cast<String, dynamic>() ??
+        const {};
     _payeur = p['payeur_frais'] as String? ?? 'client';
     _seuilCtrl.text = (p['seuil_livraison_offerte'] as num? ?? 0).toString();
-    _moyens.addAll([for (final m in (p['moyens_paiement'] as List? ?? const [])) m.toString()]);
+    _moyens.addAll([
+      for (final m in (p['moyens_paiement'] as List? ?? const [])) m.toString(),
+    ]);
   }
 
   @override
@@ -114,11 +149,15 @@ class _SettingsCardState extends ConsumerState<_SettingsCard> {
         'moyens_paiement': _moyens.toList(),
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.settingsSaved)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.settingsSaved)));
         widget.onSaved();
       }
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -133,14 +172,23 @@ class _SettingsCardState extends ConsumerState<_SettingsCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.shopSettings, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              l10n.shopSettings,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _payeur,
               decoration: InputDecoration(labelText: l10n.feePayer),
               items: [
-                DropdownMenuItem(value: 'client', child: Text(l10n.feePayerClient)),
-                DropdownMenuItem(value: 'boutique', child: Text(l10n.feePayerShop)),
+                DropdownMenuItem(
+                  value: 'client',
+                  child: Text(l10n.feePayerClient),
+                ),
+                DropdownMenuItem(
+                  value: 'boutique',
+                  child: Text(l10n.feePayerShop),
+                ),
               ],
               onChanged: (v) => setState(() => _payeur = v ?? 'client'),
             ),
@@ -148,10 +196,15 @@ class _SettingsCardState extends ConsumerState<_SettingsCard> {
             TextField(
               controller: _seuilCtrl,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: l10n.freeDeliveryThreshold),
+              decoration: InputDecoration(
+                labelText: l10n.freeDeliveryThreshold,
+              ),
             ),
             const SizedBox(height: 12),
-            Text(l10n.paymentMethods, style: Theme.of(context).textTheme.bodySmall),
+            Text(
+              l10n.paymentMethods,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
             Wrap(
               spacing: 8,
               children: [
@@ -159,12 +212,17 @@ class _SettingsCardState extends ConsumerState<_SettingsCard> {
                   FilterChip(
                     label: Text(_methodLabel(l10n, m)),
                     selected: _moyens.contains(m),
-                    onSelected: (sel) => setState(() => sel ? _moyens.add(m) : _moyens.remove(m)),
+                    onSelected: (sel) => setState(
+                      () => sel ? _moyens.add(m) : _moyens.remove(m),
+                    ),
                   ),
               ],
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(l10n.save),
+            ),
           ],
         ),
       ),
@@ -172,15 +230,19 @@ class _SettingsCardState extends ConsumerState<_SettingsCard> {
   }
 
   String _methodLabel(AppLocalizations l10n, String m) => switch (m) {
-        'especes' => l10n.methodCash,
-        'mobile_money' => l10n.mobileMoney,
-        'carte' => l10n.methodCard,
-        _ => m,
-      };
+    'especes' => l10n.methodCash,
+    'mobile_money' => l10n.mobileMoney,
+    'carte' => l10n.methodCard,
+    _ => m,
+  };
 }
 
 class _EmployeesSection extends ConsumerWidget {
-  const _EmployeesSection({required this.shopId, required this.employes, required this.onChanged});
+  const _EmployeesSection({
+    required this.shopId,
+    required this.employes,
+    required this.onChanged,
+  });
 
   final String shopId;
   final List<Map<String, dynamic>> employes;
@@ -196,20 +258,34 @@ class _EmployeesSection extends ConsumerWidget {
         content: TextField(
           controller: telCtrl,
           keyboardType: TextInputType.phone,
-          decoration: InputDecoration(labelText: l10n.phoneLabel, hintText: l10n.phoneHint),
+          decoration: InputDecoration(
+            labelText: l10n.phoneLabel,
+            hintText: l10n.phoneHint,
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.confirm)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.confirm),
+          ),
         ],
       ),
     );
     if (ok != true || !context.mounted) return;
     try {
-      await ref.read(shopRepositoryProvider).addEmployee(shopId, telephone: telCtrl.text.trim());
+      await ref
+          .read(shopRepositoryProvider)
+          .addEmployee(shopId, telephone: telCtrl.text.trim());
       onChanged();
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
   }
 
@@ -225,7 +301,10 @@ class _EmployeesSection extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.employees, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  l10n.employees,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 TextButton.icon(
                   onPressed: () => _addEmployee(context, ref),
                   icon: const Icon(Icons.person_add_alt),
@@ -247,14 +326,22 @@ class _EmployeesSection extends ConsumerWidget {
                     Switch(
                       value: e['actif'] == true,
                       onChanged: (v) async {
-                        await ref.read(shopRepositoryProvider).updateEmployee(shopId, e['id'] as String, actif: v);
+                        await ref
+                            .read(shopRepositoryProvider)
+                            .updateEmployee(
+                              shopId,
+                              e['id'] as String,
+                              actif: v,
+                            );
                         onChanged();
                       },
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () async {
-                        await ref.read(shopRepositoryProvider).removeEmployee(shopId, e['id'] as String);
+                        await ref
+                            .read(shopRepositoryProvider)
+                            .removeEmployee(shopId, e['id'] as String);
                         onChanged();
                       },
                     ),
@@ -280,7 +367,11 @@ class _EmployeesSection extends ConsumerWidget {
 }
 
 class _CouriersSection extends ConsumerWidget {
-  const _CouriersSection({required this.shopId, required this.livreurs, required this.onChanged});
+  const _CouriersSection({
+    required this.shopId,
+    required this.livreurs,
+    required this.onChanged,
+  });
 
   final String shopId;
   final List<Map<String, dynamic>> livreurs;
@@ -292,14 +383,18 @@ class _CouriersSection extends ConsumerWidget {
     try {
       dispo = await ref.read(shopRepositoryProvider).availableCouriers();
     } catch (_) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.errorGeneric)));
+      }
       return;
     }
     if (!context.mounted) return;
     final attachees = livreurs.map((l) => l['id'] as String).toSet();
     final candidats = dispo.where((l) => !attachees.contains(l['id'])).toList();
     if (candidats.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.noCouriersAvailable)));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.noCouriersAvailable)));
       return;
     }
     String? choisi;
@@ -315,14 +410,22 @@ class _CouriersSection extends ConsumerWidget {
               for (final c in candidats)
                 DropdownMenuItem(
                   value: c['id'] as String,
-                  child: Text('${c['nom'] ?? c['telephone'] ?? '?'} — ${c['vehicule'] ?? ''}'),
+                  child: Text(
+                    '${c['nom'] ?? c['telephone'] ?? '?'} — ${c['vehicule'] ?? ''}',
+                  ),
                 ),
             ],
             onChanged: (v) => setDlg(() => choisi = v),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-            FilledButton(onPressed: () => Navigator.pop(ctx, choisi != null), child: Text(l10n.confirm)),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, choisi != null),
+              child: Text(l10n.confirm),
+            ),
           ],
         ),
       ),
@@ -332,7 +435,10 @@ class _CouriersSection extends ConsumerWidget {
       await ref.read(shopRepositoryProvider).addCourier(shopId, choisi!);
       onChanged();
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
   }
 
@@ -348,7 +454,10 @@ class _CouriersSection extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(l10n.privateCouriers, style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  l10n.privateCouriers,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
                 TextButton.icon(
                   onPressed: () => _addCourier(context, ref),
                   icon: const Icon(Icons.two_wheeler_outlined),
@@ -367,7 +476,9 @@ class _CouriersSection extends ConsumerWidget {
                 trailing: IconButton(
                   icon: const Icon(Icons.link_off),
                   onPressed: () async {
-                    await ref.read(shopRepositoryProvider).removeCourier(shopId, l['id'] as String);
+                    await ref
+                        .read(shopRepositoryProvider)
+                        .removeCourier(shopId, l['id'] as String);
                     onChanged();
                   },
                 ),

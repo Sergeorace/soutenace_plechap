@@ -5,6 +5,7 @@ import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../shared/app_bottom_nav.dart';
 import 'providers.dart';
 
 /// Mes boutiques + création (RF-BOU-01/07, RF-CPT-05).
@@ -17,6 +18,7 @@ class MyShopsScreen extends ConsumerWidget {
     final shopsAsync = ref.watch(_myShopsProvider);
 
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(),
       appBar: AppBar(title: Text(l10n.myShops)),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/devenir-commercant'),
@@ -33,7 +35,10 @@ class MyShopsScreen extends ConsumerWidget {
                   children: [
                     Text(l10n.noResults),
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: () => context.push('/devenir-commercant'), child: Text(l10n.createShop)),
+                    FilledButton(
+                      onPressed: () => context.push('/devenir-commercant'),
+                      child: Text(l10n.createShop),
+                    ),
                   ],
                 ),
               )
@@ -47,37 +52,66 @@ class MyShopsScreen extends ConsumerWidget {
                     child: ListTile(
                       leading: CircleAvatar(
                         backgroundColor: PlechapColors.orangePale,
-                        child: Text((s['nom'] as String? ?? '?')[0].toUpperCase()),
+                        child: Text(
+                          (s['nom'] as String? ?? '?')[0].toUpperCase(),
+                        ),
                       ),
                       title: Text(s['nom'] as String? ?? ''),
-                      subtitle: Text(_statutLabel(l10n, s['statut'] as String? ?? '')),
+                      subtitle: Text(
+                        _statutLabel(l10n, s['statut'] as String? ?? ''),
+                      ),
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           IconButton(
                             icon: const Icon(Icons.dashboard_outlined),
                             tooltip: l10n.dashboard,
-                            onPressed: () => context.push('/boutiques/${s['id']}/dashboard'),
+                            onPressed: () {
+                              ref
+                                  .read(activeShopIdProvider.notifier)
+                                  .select(s['id'] as String);
+                              context.push('/boutiques/${s['id']}/dashboard');
+                            },
                           ),
                           IconButton(
                             icon: const Icon(Icons.settings_outlined),
                             tooltip: l10n.shopSettings,
-                            onPressed: () => context.push('/boutiques/${s['id']}/parametres'),
+                            onPressed: () {
+                              ref
+                                  .read(activeShopIdProvider.notifier)
+                                  .select(s['id'] as String);
+                              context.push('/boutiques/${s['id']}/parametres');
+                            },
                           ),
                           IconButton(
                             icon: const Icon(Icons.star_outline),
                             tooltip: l10n.shopAvis,
-                            onPressed: () => context.push('/boutiques/${s['id']}/avis'),
+                            onPressed: () {
+                              ref
+                                  .read(activeShopIdProvider.notifier)
+                                  .select(s['id'] as String);
+                              context.push('/boutiques/${s['id']}/avis');
+                            },
                           ),
                           IconButton(
                             icon: const Icon(Icons.receipt_long_outlined),
                             tooltip: l10n.shopOrders,
-                            onPressed: () => context.push('/boutiques/${s['id']}/commandes'),
+                            onPressed: () {
+                              ref
+                                  .read(activeShopIdProvider.notifier)
+                                  .select(s['id'] as String);
+                              context.push('/boutiques/${s['id']}/commandes');
+                            },
                           ),
                           const Icon(Icons.chevron_right),
                         ],
                       ),
-                      onTap: () => context.push('/boutiques/${s['id']}/articles'),
+                      onTap: () {
+                        ref
+                            .read(activeShopIdProvider.notifier)
+                            .select(s['id'] as String);
+                        context.push('/boutiques/${s['id']}/articles');
+                      },
                     ),
                   );
                 },
@@ -87,13 +121,13 @@ class MyShopsScreen extends ConsumerWidget {
   }
 
   String _statutLabel(AppLocalizations l10n, String statut) => switch (statut) {
-        'active' => l10n.statePublished,
-        'en_attente' => l10n.pendingValidation,
-        'rejetee' => l10n.reject,
-        'suspendue' => l10n.suspend,
-        'fermee' => l10n.stateArchived,
-        _ => statut,
-      };
+    'active' => l10n.statePublished,
+    'en_attente' => l10n.pendingValidation,
+    'rejetee' => l10n.reject,
+    'suspendue' => l10n.suspend,
+    'fermee' => l10n.stateArchived,
+    _ => statut,
+  };
 }
 
 final _myShopsProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
@@ -131,7 +165,9 @@ class _ShopFormScreenState extends ConsumerState<ShopFormScreen> {
       _error = null;
     });
     try {
-      await ref.read(shopRepositoryProvider).createShop(
+      await ref
+          .read(shopRepositoryProvider)
+          .createShop(
             nom: _nom.text.trim(),
             description: _description.text.trim(),
             adresseRetrait: _adresse.text.trim(),
@@ -164,7 +200,8 @@ class _ShopFormScreenState extends ConsumerState<ShopFormScreen> {
             TextFormField(
               controller: _nom,
               decoration: InputDecoration(labelText: l10n.shopName),
-              validator: (v) => (v == null || v.trim().isEmpty) ? l10n.errorGeneric : null,
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty) ? l10n.errorGeneric : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
@@ -185,7 +222,11 @@ class _ShopFormScreenState extends ConsumerState<ShopFormScreen> {
             FilledButton(
               onPressed: _saving ? null : _submit,
               child: _saving
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : Text(l10n.createShop),
             ),
           ],

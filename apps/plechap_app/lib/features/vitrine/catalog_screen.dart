@@ -3,18 +3,25 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../shared/app_bottom_nav.dart';
 import 'providers.dart';
 import 'widgets/article_card.dart';
 
 class _CatalogState {
-  const _CatalogState({this.articles = const [], this.cursor, this.loadingMore = false});
+  const _CatalogState({
+    this.articles = const [],
+    this.cursor,
+    this.loadingMore = false,
+  });
 
   final List<Map<String, dynamic>> articles;
   final String? cursor;
   final bool loadingMore;
 }
 
-final _catalogProvider = AsyncNotifierProvider<_CatalogNotifier, _CatalogState>(_CatalogNotifier.new);
+final _catalogProvider = AsyncNotifierProvider<_CatalogNotifier, _CatalogState>(
+  _CatalogNotifier.new,
+);
 
 class _CatalogNotifier extends AsyncNotifier<_CatalogState> {
   String _q = '';
@@ -23,7 +30,9 @@ class _CatalogNotifier extends AsyncNotifier<_CatalogState> {
 
   @override
   Future<_CatalogState> build() async {
-    final page = await ref.read(vitrineRepositoryProvider).articles(
+    final page = await ref
+        .read(vitrineRepositoryProvider)
+        .articles(
           q: _q.isEmpty ? null : _q,
           categorieId: _categorieId,
           tri: _tri,
@@ -34,8 +43,10 @@ class _CatalogNotifier extends AsyncNotifier<_CatalogState> {
     );
   }
 
-  List<Map<String, dynamic>> _extract(Map<String, dynamic> page) =>
-      [for (final a in page['data'] as List? ?? const []) Map<String, dynamic>.from(a as Map)];
+  List<Map<String, dynamic>> _extract(Map<String, dynamic> page) => [
+    for (final a in page['data'] as List? ?? const [])
+      Map<String, dynamic>.from(a as Map),
+  ];
 
   Future<void> search(String q) async {
     _q = q;
@@ -61,16 +72,20 @@ class _CatalogNotifier extends AsyncNotifier<_CatalogState> {
 
     state = AsyncData(state.value!.copyWithLoading());
     try {
-      final page = await ref.read(vitrineRepositoryProvider).articles(
+      final page = await ref
+          .read(vitrineRepositoryProvider)
+          .articles(
             q: _q.isEmpty ? null : _q,
             categorieId: _categorieId,
             tri: _tri,
             cursor: cursor,
           );
-      state = AsyncData(_CatalogState(
-        articles: [...state.value!.articles, ..._extract(page)],
-        cursor: page['next_cursor'] as String?,
-      ));
+      state = AsyncData(
+        _CatalogState(
+          articles: [...state.value!.articles, ..._extract(page)],
+          cursor: page['next_cursor'] as String?,
+        ),
+      );
     } on Object {
       state = AsyncData(state.value!.copyWith(loadingMore: false));
     }
@@ -78,18 +93,18 @@ class _CatalogNotifier extends AsyncNotifier<_CatalogState> {
 }
 
 extension on _CatalogState {
-  _CatalogState copyWith({List<Map<String, dynamic>>? articles, String? cursor, bool? loadingMore}) =>
-      _CatalogState(
-        articles: articles ?? this.articles,
-        cursor: cursor ?? this.cursor,
-        loadingMore: loadingMore ?? this.loadingMore,
-      );
+  _CatalogState copyWith({
+    List<Map<String, dynamic>>? articles,
+    String? cursor,
+    bool? loadingMore,
+  }) => _CatalogState(
+    articles: articles ?? this.articles,
+    cursor: cursor ?? this.cursor,
+    loadingMore: loadingMore ?? this.loadingMore,
+  );
 
-  _CatalogState copyWithLoading() => _CatalogState(
-        articles: articles,
-        cursor: cursor,
-        loadingMore: true,
-      );
+  _CatalogState copyWithLoading() =>
+      _CatalogState(articles: articles, cursor: cursor, loadingMore: true);
 }
 
 /// Catalogue public avec recherche, filtres et tri (RF-VIT-02/03).
@@ -113,7 +128,9 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     _categorieId = widget.categorieId;
     if (widget.categorieId != null) {
       WidgetsBinding.instance.addPostFrameCallback(
-        (_) => ref.read(_catalogProvider.notifier).setCategorie(widget.categorieId),
+        (_) => ref
+            .read(_catalogProvider.notifier)
+            .setCategorie(widget.categorieId),
       );
     }
   }
@@ -131,6 +148,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     final categories = ref.watch(categoriesProvider).value ?? const [];
 
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(),
       appBar: AppBar(title: Text(l10n.navCatalog)),
       body: Column(
         children: [
@@ -143,10 +161,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                 prefixIcon: const Icon(Icons.search),
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.search),
-                  onPressed: () => ref.read(_catalogProvider.notifier).search(_search.text.trim()),
+                  onPressed: () => ref
+                      .read(_catalogProvider.notifier)
+                      .search(_search.text.trim()),
                 ),
               ),
-              onSubmitted: (v) => ref.read(_catalogProvider.notifier).search(v.trim()),
+              onSubmitted: (v) =>
+                  ref.read(_catalogProvider.notifier).search(v.trim()),
             ),
           ),
           SizedBox(
@@ -173,8 +194,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                       label: Text(c['nom'] as String? ?? ''),
                       selected: _categorieId == c['id'],
                       onSelected: (sel) {
-                        setState(() => _categorieId = sel ? c['id'] as String? : null);
-                        ref.read(_catalogProvider.notifier).setCategorie(sel ? c['id'] as String? : null);
+                        setState(
+                          () => _categorieId = sel ? c['id'] as String? : null,
+                        );
+                        ref
+                            .read(_catalogProvider.notifier)
+                            .setCategorie(sel ? c['id'] as String? : null);
                       },
                     ),
                   ),
@@ -227,10 +252,15 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   },
                   child: GridView.builder(
                     padding: const EdgeInsets.all(12),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 220, mainAxisSpacing: 12, crossAxisSpacing: 12, childAspectRatio: 0.62,
-                    ),
-                    itemCount: state.articles.length + (state.cursor != null ? 1 : 0),
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 220,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.62,
+                        ),
+                    itemCount:
+                        state.articles.length + (state.cursor != null ? 1 : 0),
                     itemBuilder: (_, i) {
                       if (i >= state.articles.length) {
                         return const Center(child: CircularProgressIndicator());

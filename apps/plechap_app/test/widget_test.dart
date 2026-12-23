@@ -4,7 +4,9 @@ import 'package:plechap_app/features/vitrine/providers.dart';
 import 'package:plechap_app/main.dart';
 
 void main() {
-  testWidgets('L\'accueil vitrine affiche les articles publiés', (WidgetTester tester) async {
+  testWidgets('L\'accueil vitrine affiche les articles publiés', (
+    WidgetTester tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -20,7 +22,11 @@ void main() {
                   'devise': 'XOF',
                   'etat': 'publie',
                   'photo_url': null,
-                  'boutique': {'id': 'b1', 'nom': 'Nana Togo Mode', 'slug': 'nana'},
+                  'boutique': {
+                    'id': 'b1',
+                    'nom': 'Nana Togo Mode',
+                    'slug': 'nana',
+                  },
                 },
               ],
               'boutiques': <dynamic>[],
@@ -32,7 +38,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Pléchap'), findsWidgets);
+    expect(find.text('Bon retour !'), findsOneWidget);
     expect(find.text('Pagne wax'), findsOneWidget);
     expect(find.textContaining('XOF'), findsOneWidget);
   });

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
+import '../../shared/app_bottom_nav.dart';
 import '../../shared/download_file.dart';
 import 'providers.dart';
 
@@ -20,6 +21,7 @@ class WalletsScreen extends ConsumerWidget {
     final wallets = ref.watch(_walletsProvider);
 
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(),
       appBar: AppBar(
         title: Text(l10n.walletsTitle),
         actions: [
@@ -41,9 +43,7 @@ class WalletsScreen extends ConsumerWidget {
             onRefresh: () async => ref.invalidate(_walletsProvider),
             child: ListView(
               padding: const EdgeInsets.all(16),
-              children: [
-                for (final p in list) _WalletCard(portefeuille: p),
-              ],
+              children: [for (final p in list) _WalletCard(portefeuille: p)],
             ),
           );
         },
@@ -52,13 +52,18 @@ class WalletsScreen extends ConsumerWidget {
   }
 
   /// Relevé CSV des opérations (RF-PAI-09).
-  Future<void> _releve(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
+  Future<void> _releve(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
     try {
       final bytes = await ref.read(paymentRepositoryProvider).statementCsv();
       await saveAndOpen(bytes, 'releve-portefeuille.csv');
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
   }
@@ -84,9 +89,14 @@ class _WalletCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(_typeLabel(l10n, type), style: Theme.of(context).textTheme.titleMedium),
-                Text(Format.money((portefeuille['solde'] as num?) ?? 0),
-                    style: Theme.of(context).textTheme.titleMedium),
+                Text(
+                  _typeLabel(l10n, type),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                Text(
+                  Format.money((portefeuille['solde'] as num?) ?? 0),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
               ],
             ),
             for (final o in ops.cast<Map>())
@@ -108,8 +118,8 @@ class _WalletCard extends StatelessWidget {
   }
 
   String _typeLabel(AppLocalizations l10n, String type) => switch (type) {
-        'boutique' => l10n.walletShop,
-        'livreur' => l10n.walletCourier,
-        _ => l10n.walletClient,
-      };
+    'boutique' => l10n.walletShop,
+    'livreur' => l10n.walletCourier,
+    _ => l10n.walletClient,
+  };
 }

@@ -6,40 +6,62 @@ import 'providers.dart';
 enum AuthStatus { unknown, unauthenticated, authenticating }
 
 class AuthUser {
-  const AuthUser({required this.id, required this.telephone, required this.roles});
+  const AuthUser({
+    required this.id,
+    this.telephone,
+    this.email,
+    this.nom,
+    this.prenom,
+    required this.roles,
+  });
 
   final String id;
-  final String telephone;
+  final String? telephone;
+  final String? email;
+  final String? nom;
+  final String? prenom;
   final List<String> roles;
+
+  String get displayName {
+    final parts = [
+      prenom,
+      nom,
+    ].whereType<String>().where((s) => s.isNotEmpty).toList();
+    if (parts.isNotEmpty) return parts.join(' ');
+    if ((email ?? '').isNotEmpty) return email!;
+    return telephone ?? id;
+  }
 
   factory AuthUser.fromJson(Map<String, dynamic> json) => AuthUser(
     id: json['id'] as String,
-    telephone: json['telephone'] as String,
+    telephone: json['telephone'] as String?,
+    email: json['email'] as String?,
+    nom: json['nom'] as String?,
+    prenom: json['prenom'] as String?,
     roles: [for (final r in json['roles'] as List? ?? const []) r.toString()],
   );
 }
 
 class AuthState {
-  const AuthState({
-    this.status = AuthStatus.unknown,
-    this.user,
-    this.error,
-    this.devCode,
-  });
+  const AuthState({this.status = AuthStatus.unknown, this.user, this.error});
 
   final AuthStatus status;
   final AuthUser? user;
   final String? error;
-  final String? devCode;
 
-  bool get isAuthenticated => status != AuthStatus.unauthenticated && user != null;
+  bool get isAuthenticated =>
+      status != AuthStatus.unauthenticated && user != null;
 
-  AuthState copyWith({AuthStatus? status, AuthUser? user, String? error, String? devCode, bool clearError = false, bool clearDevCode = false}) {
+  AuthState copyWith({
+    AuthStatus? status,
+    AuthUser? user,
+    String? error,
+    bool clearError = false,
+  }) {
     return AuthState(
       status: status ?? this.status,
       user: user ?? this.user,
       error: clearError ? null : (error ?? this.error),
-      devCode: clearDevCode ? null : (devCode ?? this.devCode),
     );
   }
 }
@@ -63,37 +85,65 @@ class AuthController extends Notifier<AuthState> {
       return;
     }
     try {
-      final data = await _api.post('/auth/refresh', data: {'refresh_token': refresh});
+      final data = await _api.post(
+        '/auth/refresh',
+        data: {'refresh_token': refresh},
+      );
       await _saveSession(data);
-      state = state.copyWith(status: AuthStatus.authenticating, user: _userFrom(data));
+      state = state.copyWith(
+        status: AuthStatus.authenticating,
+        user: _userFrom(data),
+      );
     } on Failure {
       await _tokens.clear();
       state = const AuthState(status: AuthStatus.unauthenticated);
     }
   }
 
-  Future<void> requestOtp(String telephone) async {
-    state = state.copyWith(status: AuthStatus.authenticating, clearError: true, clearDevCode: true);
-    try {
-      final data = await _api.post('/auth/otp/request', data: {'telephone': telephone});
-      state = state.copyWith(devCode: data is Map ? data['dev_code'] as String? : null);
-    } on Failure catch (e) {
-      state = state.copyWith(status: AuthStatus.unauthenticated, error: e.message);
-    }
-  }
-
-  Future<void> verifyOtp(String telephone, String code) async {
+  /// Connexion par e-mail + mot de passe.
+  Future<void> login(String email, String password) async {
     state = state.copyWith(status: AuthStatus.authenticating, clearError: true);
     try {
-      final data = await _api.post('/auth/otp/verify', data: {
-        'telephone': telephone,
-        'code': code,
-        'plateforme': _platform(),
-      });
+      final data = await _api.post(
+        '/auth/login',
+        data: {'email': email, 'password': password, 'plateforme': _platform()},
+      );
       await _saveSession(data);
       state = state.copyWith(user: _userFrom(data));
     } on Failure catch (e) {
-      state = state.copyWith(status: AuthStatus.unauthenticated, error: e.message);
+      state = state.copyWith(
+        status: AuthStatus.unauthenticated,
+        error: e.message,
+      );
+    }
+  }
+
+  /// Inscription par e-mail + mot de passe (nom/prénom/téléphone optionnels).
+  Future<void> signup({
+    required String email,
+    required String password,
+    String? nom,
+    String? prenom,
+    String? telephone,
+  }) async {
+    state = state.copyWith(status: AuthStatus.authenticating, clearError: true);
+    try {
+      final payload = <String, dynamic>{
+        'email': email,
+        'password': password,
+        'plateforme': _platform(),
+        if (nom != null && nom.isNotEmpty) 'nom': nom,
+        if (prenom != null && prenom.isNotEmpty) 'prenom': prenom,
+        if (telephone != null && telephone.isNotEmpty) 'telephone': telephone,
+      };
+      final data = await _api.post('/auth/signup', data: payload);
+      await _saveSession(data);
+      state = state.copyWith(user: _userFrom(data));
+    } on Failure catch (e) {
+      state = state.copyWith(
+        status: AuthStatus.unauthenticated,
+        error: e.message,
+      );
     }
   }
 
@@ -129,4 +179,6 @@ class AuthController extends Notifier<AuthState> {
   }
 }
 
-final authControllerProvider = NotifierProvider<AuthController, AuthState>(AuthController.new);
+final authControllerProvider = NotifierProvider<AuthController, AuthState>(
+  AuthController.new,
+);

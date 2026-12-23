@@ -6,8 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
 
 import '../auth/providers.dart';
-import '../geography/data/models/geo_unite.dart';
-import '../geography/presentation/widgets/geo_cascade_field.dart';
 
 final _addressesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
   (ref) async {
@@ -52,7 +50,6 @@ class AddressesScreen extends ConsumerWidget {
     final quartier = TextEditingController();
     final ville = TextEditingController();
     final repere = TextEditingController();
-    GeoUnite? geoUnite;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -65,10 +62,6 @@ class AddressesScreen extends ConsumerWidget {
               TextField(controller: quartier, decoration: InputDecoration(labelText: l10n.addressDistrict)),
               TextField(controller: ville, decoration: InputDecoration(labelText: l10n.addressCity)),
               TextField(controller: repere, decoration: InputDecoration(labelText: l10n.addressLandmark)),
-              const SizedBox(height: 8),
-              GeoCascadeField(
-                onChanged: (u) => geoUnite = u,
-              ),
             ],
           ),
         ),
@@ -85,7 +78,6 @@ class AddressesScreen extends ConsumerWidget {
           'quartier': quartier.text.trim(),
           'ville': ville.text.trim(),
           if (repere.text.trim().isNotEmpty) 'repere': repere.text.trim(),
-          if (geoUnite != null) 'geo_unite_id': geoUnite!.id,
         });
         ref.invalidate(_addressesProvider);
       } catch (_) {
