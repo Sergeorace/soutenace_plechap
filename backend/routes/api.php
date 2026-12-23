@@ -47,6 +47,14 @@ Route::prefix('v1')->group(function () {
 
     // --- Authentification OTP (RF-CPT-01, RF-CPT-09) ---
     Route::prefix('auth')->group(function () {
+        Route::post('/signup', [AuthController::class, 'signup'])
+            ->middleware('throttle:10,1');
+        Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:10,1');
+        Route::post('/password/forgot', [AuthController::class, 'forgotPassword'])
+            ->middleware('throttle:5,1');
+        Route::post('/password/reset', [AuthController::class, 'resetPassword'])
+            ->middleware('throttle:5,1');
         Route::post('/otp/request', [AuthController::class, 'requestOtp'])
             ->middleware('throttle:10,1');
         Route::post('/otp/verify', [AuthController::class, 'verifyOtp'])

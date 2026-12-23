@@ -12,6 +12,7 @@ use App\Models\Role;
 use App\Models\Utilisateur;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -29,6 +30,29 @@ class DemoSeeder extends Seeder
         $roleCommercant = Role::query()->where('code', 'commercant')->first();
         if ($roleCommercant) {
             $proprietaire->roles()->syncWithoutDetaching([$roleCommercant->id]);
+        }
+
+        // Comptes de démonstration email + mot de passe (auth par identifiants).
+        $comptes = [
+            ['email' => 'commercant@plechap.tg', 'telephone' => '+22890000001', 'nom' => 'Agbeko', 'prenom' => 'Kossi', 'roles' => ['commercant', 'client']],
+            ['email' => 'client@plechap.tg', 'telephone' => '+22890000002', 'nom' => 'Mensah', 'prenom' => 'Ama', 'roles' => ['client']],
+            ['email' => 'livreur@plechap.tg', 'telephone' => '+22890000003', 'nom' => 'Koffi', 'prenom' => 'Yao', 'roles' => ['livreur', 'client']],
+            ['email' => 'admin@plechap.tg', 'telephone' => '+22890000004', 'nom' => 'Admin', 'prenom' => 'Pléchap', 'roles' => ['administrateur']],
+        ];
+        foreach ($comptes as $c) {
+            $u = Utilisateur::query()->where('telephone', $c['telephone'])
+                ->orWhere('email', $c['email'])
+                ->first() ?? new Utilisateur;
+            $u->fill([
+                'email' => $c['email'],
+                'password' => Hash::make('plechap2026'),
+                'telephone' => $c['telephone'],
+                'nom' => $c['nom'],
+                'prenom' => $c['prenom'],
+                'statut' => 'actif',
+            ])->save();
+            $ids = Role::query()->whereIn('code', $c['roles'])->pluck('id');
+            $u->roles()->syncWithoutDetaching($ids);
         }
 
         $boutique = Boutique::query()->updateOrCreate(

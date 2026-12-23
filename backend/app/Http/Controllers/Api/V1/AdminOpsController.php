@@ -139,6 +139,13 @@ class AdminOpsController extends Controller
             'litiges_ouverts' => Litige::query()->whereNotIn('statut', ['resolu', 'rejete', 'clos'])->count(),
             'tickets_ouverts' => TicketSupport::query()->whereIn('statut', ['ouvert', 'en_cours'])->count(),
             'abonnements_actifs' => Abonnement::query()->where('statut', 'actif')->count(),
+            // Commandes des 7 derniers jours pour le graphique (maquette admin).
+            'commandes_par_jour' => Commande::query()
+                ->where('cree_le', '>=', now()->subDays(6)->startOfDay())
+                ->selectRaw('date(cree_le) as jour, count(*) as total')
+                ->groupBy('jour')
+                ->orderBy('jour')
+                ->pluck('total', 'jour'),
         ]);
     }
 

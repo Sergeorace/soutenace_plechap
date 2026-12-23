@@ -103,6 +103,7 @@ class CourierController extends Controller
             'offres' => $offres,
             'disponibilite' => $livreur->disponibilite?->etat ?? 'indisponible',
             'solde_caisse' => $this->service->soldeCaisse($livreur),
+            'plafond_caisse' => $livreur->caisse?->plafond,
         ]);
     }
 
