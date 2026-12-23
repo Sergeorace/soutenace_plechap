@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import '../auth/providers.dart';
 
@@ -126,11 +127,11 @@ class _CouriersTab extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               IconButton(
-                                icon: const Icon(Icons.check, color: Colors.green),
+                                icon: const Icon(Icons.check, color: PlechapColors.success),
                                 onPressed: () => _setStatut(ref, l['id'] as String, 'valide'),
                               ),
                               IconButton(
-                                icon: const Icon(Icons.close, color: Colors.red),
+                                icon: const Icon(Icons.close, color: PlechapColors.danger),
                                 onPressed: () => _setStatut(ref, l['id'] as String, 'rejete'),
                               ),
                             ],

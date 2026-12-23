@@ -372,7 +372,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.check_circle, color: Colors.green, size: 48),
+        const Icon(Icons.check_circle, color: PlechapColors.success, size: 48),
         const SizedBox(height: 8),
         Text(l10n.orderConfirmed, style: Theme.of(context).textTheme.titleLarge),
         Text(l10n.orderConfirmedHint),
@@ -430,7 +430,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   Widget _errorBanner() => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(_error!, style: const TextStyle(color: Colors.red)),
+        child: Text(_error!, style: const TextStyle(color: PlechapColors.danger)),
       );
 
   @override

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import 'providers.dart';
 
@@ -82,7 +83,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
           if (_paiement != null) ...[
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(confirme ? Icons.check_circle : Icons.schedule, color: confirme ? Colors.green : null),
+              leading: Icon(confirme ? Icons.check_circle : Icons.schedule, color: confirme ? PlechapColors.success : null),
               title: Text(_paiement!['reference'] as String? ?? ''),
               subtitle: Text('${l10n.payStatus} : $statut'),
             ),

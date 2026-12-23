@@ -123,7 +123,7 @@ class _BoutiquesScreenState extends ConsumerState<BoutiquesScreen> {
                                     Flexible(child: Text(b['nom'] as String? ?? '')),
                                     if (b['verifiee'] == true) ...[
                                       const SizedBox(width: 4),
-                                      const Icon(Icons.verified, color: Colors.blue, size: 16),
+                                      const Icon(Icons.verified, color: PlechapColors.info, size: 16),
                                     ],
                                   ],
                                 ),
@@ -188,7 +188,7 @@ class BoutiqueScreen extends ConsumerWidget {
                             ),
                             if (b['verifiee'] == true) ...[
                               const SizedBox(width: 6),
-                              const Icon(Icons.verified, color: Colors.blue, size: 22),
+                              const Icon(Icons.verified, color: PlechapColors.info, size: 22),
                             ],
                           ],
                         ),

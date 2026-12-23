@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import '../auth/providers.dart';
 
@@ -59,7 +60,7 @@ class _AvisCard extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text('★ ${avis['note'] ?? '-'}', style: const TextStyle(color: Colors.amber)),
+                Text('★ ${avis['note'] ?? '-'}', style: const TextStyle(color: PlechapColors.warning)),
                 const SizedBox(width: 8),
                 Expanded(child: Text(avis['auteur'] as String? ?? '', style: Theme.of(context).textTheme.bodySmall)),
               ],

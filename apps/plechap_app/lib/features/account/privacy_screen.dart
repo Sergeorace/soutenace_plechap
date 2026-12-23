@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import '../auth/auth_controller.dart';
 import '../auth/providers.dart';
@@ -85,8 +86,8 @@ class PrivacyScreen extends ConsumerWidget {
               ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.delete_forever, color: Colors.red),
-                title: Text(l10n.deleteAccount, style: const TextStyle(color: Colors.red)),
+                leading: const Icon(Icons.delete_forever, color: PlechapColors.danger),
+                title: Text(l10n.deleteAccount, style: const TextStyle(color: PlechapColors.danger)),
                 onTap: () => _confirmerSuppression(context, ref, l10n),
               ),
             ],

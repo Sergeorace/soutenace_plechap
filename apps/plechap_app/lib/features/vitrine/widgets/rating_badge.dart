@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 /// Badge note moyenne + nombre d'avis (RF-EVA-03). Masqué si aucun avis.
 class RatingBadge extends StatelessWidget {
@@ -19,7 +20,7 @@ class RatingBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.star, size: 16, color: Colors.amber),
+          const Icon(Icons.star, size: 16, color: PlechapColors.warning),
           const SizedBox(width: 4),
           Text(note.toStringAsFixed(1), style: Theme.of(context).textTheme.bodySmall),
           Text(' ($count)', style: Theme.of(context).textTheme.bodySmall),

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import '../delivery/shop_deliveries_screen.dart';
 import '../order/cart_controller.dart';
@@ -339,7 +340,7 @@ class _CommandeTile extends ConsumerWidget {
           },
           child: Text(
             label,
-            style: TextStyle(color: danger ? Colors.red : null),
+            style: TextStyle(color: danger ? PlechapColors.danger : null),
           ),
         ),
       );
@@ -409,7 +410,7 @@ class _CommandeTile extends ConsumerWidget {
           },
           child: Text(
             l10n.rejectOrder,
-            style: const TextStyle(color: Colors.red),
+            style: const TextStyle(color: PlechapColors.danger),
           ),
         ),
       );

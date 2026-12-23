@@ -41,7 +41,7 @@ class CourierHomeScreen extends ConsumerWidget {
             trailing: [
               // RF-LVR-11 : bouton SOS d'alerte.
               IconButton(
-                icon: const Icon(Icons.sos, color: Colors.red),
+                icon: const Icon(Icons.sos, color: PlechapColors.danger),
                 tooltip: l10n.sos,
                 onPressed: () async {
                   try {
@@ -242,7 +242,7 @@ class _DisponibiliteBar extends ConsumerWidget {
       child: SwitchListTile(
         secondary: Icon(
           actif ? Icons.check_circle : Icons.pause_circle,
-          color: actif ? Colors.green : Colors.grey,
+          color: actif ? PlechapColors.success : PlechapColors.muted,
         ),
         title: Text('${l10n.availability} : $label'),
         value: actif,
@@ -337,7 +337,7 @@ class _CaisseCard extends ConsumerWidget {
                 child: LinearProgressIndicator(
                   value: ratio,
                   minHeight: 8,
-                  backgroundColor: Colors.grey.shade300,
+                  backgroundColor: PlechapColors.muted.withValues(alpha: 0.25),
                   valueColor: const AlwaysStoppedAnimation(
                     PlechapColors.orange,
                   ),

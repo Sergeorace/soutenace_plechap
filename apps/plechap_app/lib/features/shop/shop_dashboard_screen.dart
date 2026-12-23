@@ -67,8 +67,8 @@ class ShopDashboardScreen extends ConsumerWidget {
                           children: [
                             Text(
                               l10n.todayRevenue,
-                              style: const TextStyle(
-                                color: Colors.white70,
+                              style: TextStyle(
+                                color: PlechapColors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                               ),
                             ),
@@ -87,8 +87,8 @@ class ShopDashboardScreen extends ConsumerWidget {
                                 (d['commandes_aujourdhui'] as num?)?.toInt() ??
                                     0,
                               ),
-                              style: const TextStyle(
-                                color: Colors.white70,
+                              style: TextStyle(
+                                color: PlechapColors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                               ),
                             ),

@@ -49,7 +49,7 @@ class AdminShell extends StatelessWidget {
                   ),
                   Text(
                     l10n.adminSpace,
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    style: TextStyle(color: PlechapColors.white.withValues(alpha: 0.54), fontSize: 12),
                   ),
                   const SizedBox(height: 16),
                   for (final (key, label, icon, iconSelected) in items)
@@ -113,14 +113,14 @@ class _SidebarItem extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: selected ? PlechapColors.orangeLight : Colors.white70,
+              color: selected ? PlechapColors.orangeLight : PlechapColors.white.withValues(alpha: 0.7),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: selected ? PlechapColors.white : Colors.white70,
+                  color: selected ? PlechapColors.white : PlechapColors.white.withValues(alpha: 0.7),
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
                   fontSize: 13,
                 ),

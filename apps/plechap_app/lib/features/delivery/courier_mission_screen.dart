@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import 'delivery_labels.dart';
 import 'providers.dart';
@@ -81,7 +82,7 @@ class CourierMissionScreen extends ConsumerWidget {
               if (peutLivrer) ...[
                 const SizedBox(height: 8),
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.green),
+                  style: FilledButton.styleFrom(backgroundColor: PlechapColors.success),
                   icon: const Icon(Icons.done_all),
                   label: Text(l10n.deliver),
                   onPressed: () => _deliver(context, ref),
@@ -89,14 +90,14 @@ class CourierMissionScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 8),
               OutlinedButton.icon(
-                icon: const Icon(Icons.report_problem_outlined, color: Colors.red),
+                icon: const Icon(Icons.report_problem_outlined, color: PlechapColors.danger),
                 label: Text(l10n.reportIncident),
                 onPressed: () => _incident(context, ref),
               ),
               if (peutRetourner) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
-                  icon: const Icon(Icons.keyboard_return, color: Colors.orange),
+                  icon: const Icon(Icons.keyboard_return, color: PlechapColors.orange),
                   label: Text(l10n.deliveryReturn),
                   onPressed: () => _retourner(context, ref),
                 ),
@@ -119,7 +120,7 @@ class CourierMissionScreen extends ConsumerWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(width: 110, child: Text(label, style: const TextStyle(color: Colors.grey))),
+            SizedBox(width: 110, child: Text(label, style: const TextStyle(color: PlechapColors.muted))),
             Expanded(child: Text(value)),
           ],
         ),
