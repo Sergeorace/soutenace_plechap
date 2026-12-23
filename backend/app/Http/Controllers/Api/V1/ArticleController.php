@@ -9,11 +9,11 @@ use App\Models\MouvementStock;
 use App\Models\PhotoArticle;
 use App\Models\VarianteArticle;
 use App\Services\Abonnement\SubscriptionService;
+use App\Support\SecureUpload;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -143,13 +143,12 @@ class ArticleController extends Controller
         $created = [];
 
         foreach ($data['photos'] as $file) {
-            $ext = $file->getClientOriginalExtension() ?: 'jpg';
-            $path = "articles/{$article->id}/".Str::uuid().".{$ext}";
-            Storage::disk('s3')->put($path, file_get_contents($file->getRealPath()), 'public');
+            $path = SecureUpload::storePublic($file, "articles/{$article->id}", 'photos');
+            $url = Storage::disk('s3')->url($path);
 
             $photo = PhotoArticle::query()->create([
                 'article_id' => $article->id,
-                'url' => Storage::disk('s3')->url($path),
+                'url' => $url,
                 'ordre' => $ordre++,
             ]);
             $created[] = ['id' => $photo->id, 'url' => $photo->url, 'ordre' => $photo->ordre];

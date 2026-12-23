@@ -50,6 +50,7 @@
 | E22 | Codes de statut | Les colonnes `statut`/`etat`/`reponse` stockent des **codes snake_case** (`en_attente_confirmation`, `en_cours_livraison`…) correspondant aux libellés du ch. 14 ; la correspondance code↔libellé vit dans `packages/l10n` (ARB) pour l'affichage. |
 | E23 | Tests backend | `phpunit.xml` pointe sur PostgreSQL `plechap_test` (port 55432) car les migrations exigent PostGIS ; `.env.testing` (non versionné) porte les identifiants locaux. |
 | E24 | Créneau/urgence commande | Le MPD ne porte `creneau`/`urgence` que sur `livraison`, mais la livraison n'est créée qu'à la confirmation (longtemps après le checkout). Ajout de `commande.creneau` + `commande.urgence` (migration dédiée) pour véhiculer le choix jusqu'à `creerPourCommande`. |
+| E25 | Authentification | **E-mail + mot de passe** remplace l'OTP pour l'inscription et la connexion (`POST /auth/signup`, `POST /auth/login`) : pas de dépendance SMS, fonctionne hors connexion SMS, conforme à la recette. `utilisateur.password` (hash bcrypt) + index unique sur `lower(email)` ; `telephone` devient **nullable** (optionnel à l'inscription, toujours requis pour la livraison SMS). Les endpoints OTP (`/auth/otp/*`) sont **conservés** pour le changement de téléphone (RF-CPT-11) et la compatibilité. Comptes démo seedés : `commercant@`, `client@`, `livreur@`, `admin@plechap.tg` / `plechap2026`. |
 
 ## Choix techniques
 
@@ -68,3 +69,14 @@
 ## Points ouverts (questions posées au donneur d'ordre)
 
 Voir `docs/PLAN.md` §7 : environnement PHP/Docker, fournisseurs externes, dépôt Git, iOS, agrégateur mobile money, SMS, Firebase, domaine/hébergement, tarifs d'abonnement.
+
+## Référentiel géographique national (feat/geography-togo, 2026-12-21)
+
+| # | Décision | Détail |
+|---|---|---|
+| G1 | Sources | gaisoft/Subdivision_administrative_Togo (ODbL) pour la hiérarchie ; HDX COD-AB Togo pour les polygones et les 373 localités. Données versionnées dans `backend/database/data/geographie/`. |
+| G2 | Écarts de comptage | gaisoft = 39 préfectures / 385 cantons / 117 communes / 232 quartiers ; HDX = 40 polygones préfectoraux / 373 localités. Les 5 préfectures HDX non appariées à gaisoft sont importées avec `a_verifier=true` (rattachement région à confirmer). Le comptage gaisoft fait foi pour la hiérarchie. |
+| G3 | Modèle | Table unique `geo_unite` auto-référencée (`type` + `parent_id`) plutôt que 8 tables : les relations varient (villes→région, quartiers→commune, cantons→préfecture, localités→préfecture) et les niveaux ne sont pas tous des subdivisions administratives strictes. |
+| G4 | Séparation métier | `zone`/`repere_lieu` restent les zones de **livraison** ; `geo_unite` est le référentiel **administratif**. `adresse.geo_unite_id` relie les deux mondes sans casser l'existant. |
+| G5 | Recherche | `nom_normalise` ASCII calculé à l'import (recherche insensible accents/casse sans extension Postgres). |
+| G6 | Idempotence | Upsert par `(type, source, source_id)` ; jamais de suppression — obsolescence via `actif=false`. |

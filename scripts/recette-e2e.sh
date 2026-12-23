@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Recette de bout en bout Pléchap — scénario complet contre l'API réelle :
-#   OTP client → article vitrine → panier → commande → confirmation boutique
+#   signup client → article vitrine → panier → commande → confirmation boutique
 #   → offre/acceptation livreur → transitions → livraison (code + géofence)
 #   → notification client. Aucune donnée mockée : tout passe par HTTP.
 #
@@ -29,14 +29,16 @@ jval() { php -r '$d=json_decode(stream_get_contents(STDIN),true); echo '"$1"';';
 
 have() { php -r 'exit(json_decode(stream_get_contents(STDIN),true) !== null ? 0 : 1);'; }
 
-otp_token() { # $1 téléphone → access_token
-  local phone="$1" resp code token
-  resp=$(req POST /auth/otp/request "" "{\"telephone\":\"$phone\"}")
+email_token() { # $1 email, $2 password, $3 telephone optionnel → access_token
+  # Avec téléphone : signup (compte éphémère). Sans : login (compte seedé).
+  local email="$1" pass="$2" tel="${3:-}" resp token
+  if [ -n "$tel" ]; then
+    resp=$(req POST /auth/signup "" "{\"email\":\"$email\",\"password\":\"$pass\",\"nom\":\"Recette\",\"prenom\":\"E2E\",\"telephone\":\"$tel\"}")
+  else
+    resp=$(req POST /auth/login "" "{\"email\":\"$email\",\"password\":\"$pass\"}")
+  fi
   echo "$resp" | have || { echo ""; return; }
-  code=$(echo "$resp" | jval '($d["dev_code"] ?? "")')
-  [ -z "$code" ] && { echo ""; return; }
-  token=$(req POST /auth/otp/verify "" "{\"telephone\":\"$phone\",\"code\":\"$code\"}")
-  echo "$token" | jval '($d["access_token"] ?? "")'
+  echo "$resp" | jval '($d["access_token"] ?? "")'
 }
 
 # --- Préflight : API joignable, sinon on démarre artisan serve ---------------
@@ -55,17 +57,17 @@ curl -sf "$BASE/vitrine/home" -o /dev/null && ok "API joignable ($BASE)" || { ko
   && ok "modèles de messages seedés" || ko "seed messages" ""
 
 # --- Acteurs ----------------------------------------------------------------
-step "Comptes (OTP simulé)"
-# Numéros éphémères (le rate-limit OTP est de 5 req/h par numéro).
+step "Comptes (e-mail + mot de passe)"
+RUN_ID="$(date +%s)${RANDOM}"
+CLIENT_EMAIL="client-$RUN_ID@plechap.test"
+COURIER_EMAIL="livreur-$RUN_ID@plechap.test"
 CLIENT_TEL="+22891$(printf '%07d' $((RANDOM % 10000000)))"
-MERCHANT_TEL="${MERCHANT_TEL:-+22890000001}"
 COURIER_TEL="+22892$(printf '%07d' $((RANDOM % 10000000)))"
-T_CLIENT=$(otp_token "$CLIENT_TEL");  [ -n "$T_CLIENT" ]  && ok "client $CLIENT_TEL"  || ko "OTP client" "dev_code absent ? APP_ENV=local requis"
-# Le numéro commerçant est fixe (propriétaire de la boutique démo) : on purge
-# son compteur rate-limit pour les runs répétés (dev uniquement).
-(cd "$ROOT/backend" && php artisan tinker --execute 'foreach(["127.0.0.1","::1"] as $ip){Illuminate\Support\Facades\RateLimiter::clear("otp:'"$MERCHANT_TEL"'|".$ip);} ' >/dev/null 2>&1) || true
-T_MERCHANT=$(otp_token "$MERCHANT_TEL"); [ -n "$T_MERCHANT" ] && ok "commerçant $MERCHANT_TEL" || ko "OTP commerçant" ""
-T_COURIER=$(otp_token "$COURIER_TEL"); [ -n "$T_COURIER" ] && ok "livreur $COURIER_TEL" || ko "OTP livreur" ""
+E2E_PASS="Recette!$RUN_ID"
+T_CLIENT=$(email_token "$CLIENT_EMAIL" "$E2E_PASS" "$CLIENT_TEL");  [ -n "$T_CLIENT" ]  && ok "client $CLIENT_EMAIL"  || ko "signup client" "email déjà pris ?"
+# Le commerçant utilise le compte seedé (propriétaire de la boutique démo).
+T_MERCHANT=$(email_token "commercant@plechap.tg" "plechap2026"); [ -n "$T_MERCHANT" ] && ok "commerçant commercant@plechap.tg" || ko "login commerçant" "lancer db:seed DemoSeeder"
+T_COURIER=$(email_token "$COURIER_EMAIL" "$E2E_PASS" "$COURIER_TEL"); [ -n "$T_COURIER" ] && ok "livreur $COURIER_EMAIL" || ko "signup livreur" ""
 [ -n "$T_CLIENT" ] && [ -n "$T_MERCHANT" ] && [ -n "$T_COURIER" ] || exit 1
 
 # --- Article vitrine ---------------------------------------------------------

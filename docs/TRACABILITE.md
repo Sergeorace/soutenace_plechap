@@ -26,7 +26,7 @@
 
 | RF | Exigence | Prio | Écrans | Endpoints | Tables | Tests | Statut |
 |---|---|---|---|---|---|---|---|
-| RF-CPT-01 | Inscription/connexion OTP SMS | M | Connexion OTP, Profil | `POST /api/v1/auth/otp/request`, `POST /api/v1/auth/otp/verify` | code_otp, utilisateur, appareil, session | API + intégration | en cours |
+| RF-CPT-01 | Inscription/connexion | M | Connexion e-mail + mot de passe, Profil | `POST /api/v1/auth/signup`, `POST /api/v1/auth/login` (OTP conservé pour changement de téléphone) | code_otp, utilisateur, appareil, session | API + intégration | fait |
 | RF-CPT-02 | Rôles multiples + bascule | M | Sélecteur de rôle | `GET /me/roles`, `POST /auth/switch-role` | utilisateur_role, role | API | fait |
 | RF-CPT-03 | Commande invité → compte | M | Tunnel commande (invité) | `POST /auth/otp/verify` (rattache panier) | panier, utilisateur | API + E2E | fait |
 | RF-CPT-04 | Dossier livreur | M | Dossier et documents | `POST /couriers/me/documents`, `GET /admin/couriers` | livreur, document_livreur | API | fait |
