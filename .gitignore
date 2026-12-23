@@ -31,3 +31,6 @@ build/
 .DS_Store
 Thumbs.db
 nul
+
+# Local DB backups (contain data)
+backups/

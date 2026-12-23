@@ -1195,4 +1195,170 @@ class AppLocalizationsKbp extends AppLocalizations {
 
   @override
   String get attachmentSaved => 'Pièce jointe enregistrée';
+
+  @override
+  String get geoRegion => 'Région';
+
+  @override
+  String get geoPrefecture => 'Préfecture';
+
+  @override
+  String get geoCommune => 'Commune';
+
+  @override
+  String get geoCanton => 'Canton';
+
+  @override
+  String get geoVille => 'Ville';
+
+  @override
+  String get geoQuartier => 'Quartier';
+
+  @override
+  String get geoLocalite => 'Localité';
+
+  @override
+  String get signupTitle => 'Créer un compte';
+
+  @override
+  String get forgotPassword => 'Mot de passe oublié ?';
+
+  @override
+  String get resetTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get resetStep1Hint =>
+      'Entrez votre e-mail pour recevoir un code de réinitialisation.';
+
+  @override
+  String get resetCodeSent =>
+      'Si ce compte existe, un code a été envoyé à votre e-mail.';
+
+  @override
+  String get resetCodeLabel => 'Code reçu par e-mail';
+
+  @override
+  String get resetNewPasswordLabel => 'Nouveau mot de passe';
+
+  @override
+  String get resetSubmit => 'Réinitialiser';
+
+  @override
+  String get resetDone => 'Mot de passe modifié. Vous pouvez vous connecter.';
+
+  @override
+  String get backToLogin => 'Retour à la connexion';
+
+  @override
+  String get emailLabel => 'E-mail';
+
+  @override
+  String get emailHint => 'vous@exemple.com';
+
+  @override
+  String get passwordLabel => 'Mot de passe';
+
+  @override
+  String get confirmPassword => 'Confirmer le mot de passe';
+
+  @override
+  String get passwordMismatch => 'Les mots de passe ne correspondent pas.';
+
+  @override
+  String get nameLabel => 'Nom';
+
+  @override
+  String get firstNameLabel => 'Prénom';
+
+  @override
+  String get phoneLabelOptional => 'Téléphone (optionnel)';
+
+  @override
+  String get signupButton => 'Créer mon compte';
+
+  @override
+  String get haveAccount => 'J\'ai déjà un compte';
+
+  @override
+  String get noAccount => 'Pas encore de compte ? Créer un compte';
+
+  @override
+  String get greetingBack => 'Bon retour !';
+
+  @override
+  String get featuredTitle => 'À la une';
+
+  @override
+  String get roleClient => 'Client';
+
+  @override
+  String get trackOrderTitle => 'Suivre un colis';
+
+  @override
+  String get trackOrderSubtitle =>
+      'Entrez votre numéro de suivi pour suivre votre colis en temps réel.';
+
+  @override
+  String get trackOrderHint => 'Numéro de suivi';
+
+  @override
+  String get trackOrderCta => 'Suivre';
+
+  @override
+  String get more => 'Plus';
+
+  @override
+  String get adminDashboard => 'Tableau de bord';
+
+  @override
+  String get kpiUsers => 'Utilisateurs';
+
+  @override
+  String get kpiActiveShops => 'Boutiques actives';
+
+  @override
+  String get kpiOrders => 'Commandes';
+
+  @override
+  String get kpiOrdersInProgress => 'Commandes en cours';
+
+  @override
+  String get kpiActiveDeliveries => 'Livraisons actives';
+
+  @override
+  String get kpiOpenLitiges => 'Litiges ouverts';
+
+  @override
+  String get kpiOpenTickets => 'Tickets ouverts';
+
+  @override
+  String get kpiActiveSubscriptions => 'Abonnements actifs';
+
+  @override
+  String get ordersLast7Days => 'Commandes — 7 derniers jours';
+
+  @override
+  String get outOfStock => 'Ruptures';
+
+  @override
+  String ordersTodayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count commandes',
+      one: '1 commande',
+      zero: 'aucune commande',
+    );
+    return '$_temp0 aujourd\'hui';
+  }
+
+  @override
+  String revenuePeriod(int days) {
+    return 'Chiffre d\'affaires sur $days jours';
+  }
+
+  @override
+  String expiresIn(String time) {
+    return 'Expire dans $time';
+  }
 }

@@ -65,30 +65,34 @@ Première ligne ≤ 72 caractères, message en français, un sujet par commit.
 |---|---|---|
 | `main` | stable | poussée (n'existait pas sur le remote — créée depuis l'historique local) |
 | `develop` | intégration | créée depuis `main` |
-| `space/socle` | socle | créée depuis `develop` — **PR initiale en cours** (ce fichier + template PR) |
-| `space/api` | backend Laravel | créée depuis `develop` |
-| `space/vitrine` | site vitrine | créée depuis `develop` |
-| `space/client` | app cliente | créée depuis `develop` |
-| `space/commercant` | espace commerçant | créée depuis `develop` |
-| `space/livreur` | app livreur | créée depuis `develop` |
-| `space/admin` | admin web | créée depuis `develop` |
+| `space/socle` | socle | initialisée → `develop` (CI, template PR, docker-compose, l10n fusionnée, docs) |
+| `space/api` | backend Laravel | intégration geo + auth/sécu — **160/160 tests** |
+| `space/vitrine` | site vitrine | intégration plechap_web (navbar, vitrine API) — analyze/test verts |
+| `space/client` | app cliente | intégration plechap_app (geo, auth, sécu, maquette) — analyze/test verts |
+| `space/commercant` | espace commerçant | = `develop` (écrans commerçant dans plechap_app → `space/client` en attendant le split des apps) |
+| `space/livreur` | app livreur | = `develop` (idem ; `plechap_courier` reste un template) |
+| `space/admin` | admin web | = `develop` (idem ; écrans admin dans plechap_app → `space/client`) |
 
-### Branches pré-existantes (hors nouveau modèle)
+### Mapping branches existantes → espaces (appliqué le 2026-12-23)
 
-| Branche | Contenu | Sort prévu |
+Décision : `plechap_app` est une application unique multi-rôles
+(client/commerçant/livreur/admin cohabitent dans `lib/features/*`) —
+tout son code cible `space/client` jusqu'au split physique des apps.
+`plechap_courier` → `space/livreur`, `plechap_web` → `space/vitrine`,
+`backend/` → `space/api`, `packages/` + `docs/` + `scripts/` → `space/socle`.
+
+| Branche d'origine | Contenu | Espaces recevant |
 |---|---|---|
-| `feat/geography-togo` | référentiel géo Togo (1179 unités) | PR → `space/api` + `space/client` (découpage par espace) |
-| `feat/auth-email-password` | login/signup e-mail + mdp | PR → `space/api` + `space/client` |
-| `feat/site-vitrine` | landing + vitrine publique | PR → `space/vitrine` |
-| `security-hardening` | audit sécu 27 exigences | PR → `space/api` + `space/client` |
+| `feat/geography-togo` | référentiel géo Togo | api + client + socle (l10n/docs) |
+| `feat/auth-email-password` | auth e-mail+mdp | api + client + socle — **incluse dans security-hardening** |
+| `feat/site-vitrine` | landing + vitrine publique | vitrine |
+| `security-hardening` | audit sécu 27 exigences | api + client + socle (l10n/docs/rapport) |
 
-## 5. Fonctionnalités en cours
+### Fonctionnalités en cours
 
 | Branche | PR | État | Exigences |
 |---|---|---|---|
-| `feat/socle/docker-compose-dev` | → `space/socle` (à ouvrir) | en revue | infra dev (D1/D2) |
-| `chore/socle/nettoyage-deps-vierges` | → `space/socle` (à ouvrir) | en revue | hygiène deps (exigence 25) |
-| `space/socle` | → `develop` | en cours (initialisation) | — |
+| — | — | aucune en cours — intégration des branches existantes terminée | — |
 
 > Mis à jour à chaque fonctionnalité. Voir aussi `docs/TRACABILITE.md`.
 
