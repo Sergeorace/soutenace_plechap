@@ -87,6 +87,7 @@ Première ligne ≤ 72 caractères, message en français, un sujet par commit.
 | Branche | PR | État | Exigences |
 |---|---|---|---|
 | `feat/socle/docker-compose-dev` | → `space/socle` (à ouvrir) | en revue | infra dev (D1/D2) |
+| `chore/socle/nettoyage-deps-vierges` | → `space/socle` (à ouvrir) | en revue | hygiène deps (exigence 25) |
 | `space/socle` | → `develop` | en cours (initialisation) | — |
 
 > Mis à jour à chaque fonctionnalité. Voir aussi `docs/TRACABILITE.md`.
