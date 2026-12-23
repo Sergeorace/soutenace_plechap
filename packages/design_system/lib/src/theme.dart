@@ -12,6 +12,27 @@ abstract final class PlechapColors {
   static const Color warning = Color(0xFFF5B700);
   static const Color danger = Color(0xFFD64545);
   static const Color info = Color(0xFF2F6FED);
+  static const Color muted = Color(0xFF6E6E6E);
+  static const Color star = Color(0xFFF5B700);
+}
+
+/// Espacements Pléchap (échelle en pixels logiques).
+abstract final class PlechapSpacing {
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
+  static const double xxl = 48;
+}
+
+/// Rayons de bordure Pléchap.
+abstract final class PlechapRadius {
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double full = 999;
 }
 
 /// Thèmes clair et sombre Material 3 de Pléchap.
