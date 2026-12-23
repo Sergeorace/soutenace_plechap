@@ -1,0 +1,82 @@
+# Environnement de développement Pléchap — services d'infrastructure.
+#
+# Démarrage (depuis la racine du dépôt) :
+#   docker compose --env-file backend/.env up -d
+#
+# `--env-file backend/.env` permet à Compose de reprendre DB_*, AWS_* et
+# REDIS_* du `.env` Laravel : les conteneurs exposent alors exactement les
+# mêmes ports et identifiants que l'app attend (voir backend/.env.example).
+# Sans `--env-file`, les valeurs par défaut ci-dessous sont utilisées
+# (identifiants de dev locaux uniquement — jamais de vrais secrets ici).
+#
+# Équivalent sans Docker : scripts/dev-services-up.sh (installations
+# portables). Ne pas faire tourner les deux en même temps (mêmes ports).
+#
+# Services :
+#   postgres   PostgreSQL 17 + PostGIS  -> 127.0.0.1:55432
+#   redis      Redis 7                  -> 127.0.0.1:6379
+#   seaweedfs  API S3 compatible        -> 127.0.0.1:8333
+
+name: plechap-dev
+
+services:
+  postgres:
+    image: postgis/postgis:17-3.4
+    container_name: plechap-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-plechap}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-plechap_dev_local}
+      POSTGRES_DB: ${DB_DATABASE:-plechap}
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: plechap-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: plechap-seaweedfs
+    restart: unless-stopped
+    command: >-
+      server
+      -dir=/data
+      -s3
+      -s3.port=8333
+      -master.port=9333
+      -volume.port=8081
+      -filer.port=8888
+    ports:
+      - "8333:8333"   # API S3 (AWS_ENDPOINT)
+      - "9333:9333"   # master (debug)
+      - "8888:8888"   # filer HTTP
+    volumes:
+      - seaweeddata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  redisdata:
+  seaweeddata:
