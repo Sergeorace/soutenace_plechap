@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_core/plechap_core.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import '../../shared/download_file.dart';
 import '../payment/avis_dialog.dart';
@@ -165,11 +166,11 @@ class _OrderCard extends ConsumerWidget {
                         icon: const Icon(
                           Icons.cancel_outlined,
                           size: 18,
-                          color: Colors.red,
+                          color: PlechapColors.danger,
                         ),
                         label: Text(
                           l10n.cancelOrder,
-                          style: const TextStyle(color: Colors.red),
+                          style: const TextStyle(color: PlechapColors.danger),
                         ),
                         onPressed: () => _annuler(context, ref, l10n),
                       ),

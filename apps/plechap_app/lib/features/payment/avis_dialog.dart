@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import 'providers.dart';
 
@@ -45,7 +46,7 @@ class _AvisDialogState extends ConsumerState<_AvisDialog> {
             children: [
               for (var i = 1; i <= 5; i++)
                 IconButton(
-                  icon: Icon(i <= _note ? Icons.star : Icons.star_border, color: Colors.amber),
+                  icon: Icon(i <= _note ? Icons.star : Icons.star_border, color: PlechapColors.warning),
                   onPressed: () => setState(() => _note = i),
                 ),
             ],

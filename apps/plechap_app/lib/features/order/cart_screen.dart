@@ -209,7 +209,7 @@ class _LignePanier extends ConsumerWidget {
                   .setQuantity(ligne['id'] as String, quantite + 1),
             ),
             IconButton(
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              icon: const Icon(Icons.delete_outline, color: PlechapColors.danger),
               tooltip: l10n.cancel,
               onPressed: () => ref
                   .read(cartControllerProvider.notifier)

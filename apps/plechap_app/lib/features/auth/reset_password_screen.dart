@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plechap_l10n/plechap_l10n.dart';
+import 'package:plechap_design_system/plechap_design_system.dart';
 
 import 'providers.dart';
 
@@ -131,7 +132,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
           if (_info != null)
             Padding(
               padding: const EdgeInsets.only(top: 16),
-              child: Text(_info!, style: const TextStyle(color: Colors.green)),
+              child: Text(_info!, style: const TextStyle(color: PlechapColors.success)),
             ),
           if (_error != null)
             Padding(
