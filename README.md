@@ -20,6 +20,23 @@ docs/        documentation
 melos.yaml   monorepo Dart
 ```
 
+## Services de développement
+
+Deux options équivalentes pour PostgreSQL/PostGIS, Redis et SeaweedFS (S3) :
+
+```bash
+# Option A — Docker (recommandé, reproductible)
+docker compose --env-file backend/.env up -d
+docker compose --env-file backend/.env down
+
+# Option B — installations portables (pas de Docker requis)
+bash scripts/dev-services-up.sh
+bash scripts/dev-services-down.sh
+```
+
+Les deux exposent les mêmes ports (`55432`, `6379`, `8333`) et identifiants
+que `backend/.env`. Ne pas les faire tourner en même temps.
+
 ## Statut
 
 Phase 0 — cadrage. Aucun code applicatif avant validation du plan.

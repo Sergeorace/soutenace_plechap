@@ -63,6 +63,7 @@
 | T6 | Services externes | Interfaces `SmsGateway`, `PaymentGateway`, `PushGateway`, `Storage` avec simulateurs en dev. Aucun compte payant sans accord. |
 | T7 | Pages légères | Blade/HTML servi par Laravel pour `/suivi/{code}` et aperçus Open Graph ; <150 Ko, <4 s en 3G. |
 | T8 | Tests | flutter_test + mocktail (≥70 % domaine), Pest/PHPUnit (API, autorisations, idempotence), k6 (charge), integration_test (parcours critiques). |
+| T9 | Structure des features | Les fonctionnalités vivent dans `apps/plechap_app/lib/features/*` (Riverpod + go_router). Les packages `packages/{data,domain,features_*}` sont des coquilles vides réservées à une future migration Clean Architecture : ils restent membres du workspace Melos mais **ne sont pas des dépendances** de `plechap_app` (dépendances retirées le 2026-12-23, aucune importation réelle). Références `package:plechap_*` réellement utilisées : `core`, `design_system`, `l10n`. |
 
 ## Points ouverts (questions posées au donneur d'ordre)
 
