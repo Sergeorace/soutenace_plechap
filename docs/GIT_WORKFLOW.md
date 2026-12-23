@@ -65,12 +65,12 @@ Première ligne ≤ 72 caractères, message en français, un sujet par commit.
 |---|---|---|
 | `main` | stable | poussée (n'existait pas sur le remote — créée depuis l'historique local) |
 | `develop` | intégration | créée depuis `main` |
-| `space/socle` | socle | initialisée → `develop` (CI, template PR, docker-compose, l10n fusionnée, docs) |
-| `space/api` | backend Laravel | intégration geo + auth/sécu — **160/160 tests** |
-| `space/vitrine` | site vitrine | intégration plechap_web (navbar, vitrine API) — analyze/test verts |
-| `space/client` | app cliente | intégration plechap_app (geo, auth, sécu, maquette) — analyze/test verts |
+| `space/socle` | socle | fusionné → `develop` : CI, template PR, docker-compose, l10n ×3, design tokens, packages vides supprimés, docs |
+| `space/api` | backend Laravel | fusionné → `develop` : geo + auth/sécu — **160/160 tests** |
+| `space/vitrine` | site vitrine | fusionné → `develop` : plechap_web (navbar, vitrine API) |
+| `space/client` | app cliente | fusionné → `develop` : geo, auth, sécu, maquette, couleurs sémantiques |
 | `space/commercant` | espace commerçant | = `develop` (écrans commerçant dans plechap_app → `space/client` en attendant le split des apps) |
-| `space/livreur` | app livreur | = `develop` (idem ; `plechap_courier` reste un template) |
+| `space/livreur` | app livreur | fusionné → `develop` : shell initial plechap_courier (thème Pléchap) |
 | `space/admin` | admin web | = `develop` (idem ; écrans admin dans plechap_app → `space/client`) |
 
 ### Mapping branches existantes → espaces (appliqué le 2026-12-23)
