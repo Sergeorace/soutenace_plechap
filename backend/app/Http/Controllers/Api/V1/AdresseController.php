@@ -151,6 +151,7 @@ class AdresseController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'principale' => ['nullable', 'boolean'],
+            'geo_unite_id' => ['nullable', 'uuid', 'exists:geo_unite,id'],
         ]);
     }
 
@@ -175,6 +176,11 @@ class AdresseController extends Controller
             'code_lieu' => $a->code_lieu,
             'zone' => $a->zone ? ['id' => $a->zone->id, 'nom' => $a->zone->nom] : null,
             'principale' => (bool) $a->principale,
+            'geo_unite' => $a->geoUnite ? [
+                'id' => $a->geoUnite->id,
+                'type' => $a->geoUnite->type,
+                'nom' => $a->geoUnite->nom,
+            ] : null,
         ];
     }
 }
