@@ -4,12 +4,14 @@ import 'package:plechap_l10n/plechap_l10n.dart';
 
 import 'delivery_chat_sheet.dart';
 import 'delivery_labels.dart';
+import '../../shared/app_bottom_nav.dart';
 import 'delivery_tracking_screen.dart';
 import 'providers.dart';
 
-final _deliveriesProvider = FutureProvider.autoDispose<List<Map<String, dynamic>>>(
-  (ref) => ref.watch(deliveryRepositoryProvider).myDeliveries(),
-);
+final _deliveriesProvider =
+    FutureProvider.autoDispose<List<Map<String, dynamic>>>(
+      (ref) => ref.watch(deliveryRepositoryProvider).myDeliveries(),
+    );
 
 /// Livraisons du client connecté (RF-SUI-01/04).
 class MyDeliveriesScreen extends ConsumerWidget {
@@ -21,6 +23,7 @@ class MyDeliveriesScreen extends ConsumerWidget {
     final deliveries = ref.watch(_deliveriesProvider);
 
     return Scaffold(
+      bottomNavigationBar: const AppBottomNav(),
       appBar: AppBar(title: Text(l10n.myDeliveries)),
       body: deliveries.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -50,8 +53,13 @@ class _DeliveryTile extends ConsumerWidget {
   final Map<String, dynamic> delivery;
 
   static const _reprogrammons = {
-    'en_attente_livreur', 'assignee', 'acceptee', 'en_route_retrait',
-    'colis_recupere', 'en_cours_livraison', 'arrive_destination',
+    'en_attente_livreur',
+    'assignee',
+    'acceptee',
+    'en_route_retrait',
+    'colis_recupere',
+    'en_cours_livraison',
+    'arrive_destination',
   };
 
   @override
@@ -65,7 +73,9 @@ class _DeliveryTile extends ConsumerWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.two_wheeler),
-        title: Text(l10n.deliveryNumber(delivery['numero_suivi'] as String? ?? '')),
+        title: Text(
+          l10n.deliveryNumber(delivery['numero_suivi'] as String? ?? ''),
+        ),
         subtitle: Text(
           [
             deliveryStatutLabelOf(l10n, statut),
@@ -85,14 +95,17 @@ class _DeliveryTile extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.chat_bubble_outline),
               tooltip: l10n.chatTitle,
-              onPressed: () => DeliveryChatSheet.show(context, delivery['id'] as String),
+              onPressed: () =>
+                  DeliveryChatSheet.show(context, delivery['id'] as String),
             ),
             IconButton(
               icon: const Icon(Icons.my_location),
               tooltip: l10n.viewTracking,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(
-                  builder: (_) => DeliveryTrackingScreen(numero: delivery['numero_suivi'] as String),
+                  builder: (_) => DeliveryTrackingScreen(
+                    numero: delivery['numero_suivi'] as String,
+                  ),
                 ),
               ),
             ),
@@ -100,42 +113,63 @@ class _DeliveryTile extends ConsumerWidget {
         ),
         onTap: () => Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => DeliveryTrackingScreen(numero: delivery['numero_suivi'] as String),
+            builder: (_) => DeliveryTrackingScreen(
+              numero: delivery['numero_suivi'] as String,
+            ),
           ),
         ),
       ),
     );
   }
 
-  Future<void> _reprogrammer(BuildContext context, WidgetRef ref, AppLocalizations l10n) async {
-    final creneau = TextEditingController(text: delivery['creneau'] as String? ?? '');
+  Future<void> _reprogrammer(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final creneau = TextEditingController(
+      text: delivery['creneau'] as String? ?? '',
+    );
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(l10n.deliveryReschedule),
         content: TextField(
           controller: creneau,
-          decoration: InputDecoration(labelText: l10n.deliveryRescheduleSlot, border: const OutlineInputBorder()),
+          decoration: InputDecoration(
+            labelText: l10n.deliveryRescheduleSlot,
+            border: const OutlineInputBorder(),
+          ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l10n.validate)),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l10n.validate),
+          ),
         ],
       ),
     );
     if (ok != true) return;
     try {
-      await ref.read(deliveryRepositoryProvider).rescheduleDelivery(
+      await ref
+          .read(deliveryRepositoryProvider)
+          .rescheduleDelivery(
             delivery['id'] as String,
             creneau: creneau.text.trim().isEmpty ? null : creneau.text.trim(),
           );
       ref.invalidate(_deliveriesProvider);
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.deliveryRescheduled)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.deliveryRescheduled)));
       }
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
   }

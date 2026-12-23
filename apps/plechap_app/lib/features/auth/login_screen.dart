@@ -5,7 +5,7 @@ import 'package:plechap_l10n/plechap_l10n.dart';
 
 import 'auth_controller.dart';
 
-/// Connexion OTP en deux étapes : téléphone puis code (RF-CPT-01).
+/// Connexion / inscription par e-mail + mot de passe.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -14,31 +14,41 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
+  final _nomCtrl = TextEditingController();
+  final _prenomCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
-  final _codeCtrl = TextEditingController();
-  bool _codeSent = false;
+  bool _signupMode = false;
+  bool _obscure = true;
 
   @override
   void dispose() {
+    _emailCtrl.dispose();
+    _passwordCtrl.dispose();
+    _nomCtrl.dispose();
+    _prenomCtrl.dispose();
     _phoneCtrl.dispose();
-    _codeCtrl.dispose();
     super.dispose();
   }
 
-  Future<void> _sendCode() async {
-    final phone = _phoneCtrl.text.trim();
-    await ref.read(authControllerProvider.notifier).requestOtp(phone);
-    if (mounted && ref.read(authControllerProvider).error == null) {
-      setState(() => _codeSent = true);
+  Future<void> _submit() async {
+    final auth = ref.read(authControllerProvider.notifier);
+    final email = _emailCtrl.text.trim();
+    final password = _passwordCtrl.text;
+    if (_signupMode) {
+      await auth.signup(
+        email: email,
+        password: password,
+        nom: _nomCtrl.text.trim(),
+        prenom: _prenomCtrl.text.trim(),
+        telephone: _phoneCtrl.text.trim(),
+      );
+    } else {
+      await auth.login(email, password);
     }
-  }
-
-  Future<void> _verify() async {
-    await ref
-        .read(authControllerProvider.notifier)
-        .verifyOtp(_phoneCtrl.text.trim(), _codeCtrl.text.trim());
     if (ref.read(authControllerProvider).user != null && mounted) {
-      context.go('/home');
+      context.go('/');
     }
   }
 
@@ -61,60 +71,87 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   Text(l10n.appTitle, textAlign: TextAlign.center, style: Theme.of(context).textTheme.displaySmall),
                   const SizedBox(height: 8),
                   Text(
-                    _codeSent ? l10n.codeTitle : l10n.loginTitle,
+                    _signupMode ? l10n.signupTitle : l10n.loginTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    _codeSent ? l10n.codeSubtitle : l10n.loginSubtitle,
+                    l10n.loginSubtitle,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  if (!_codeSent) ...[
+                  TextField(
+                    controller: _emailCtrl,
+                    keyboardType: TextInputType.emailAddress,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: l10n.emailLabel,
+                      hintText: l10n.emailHint,
+                      prefixIcon: const Icon(Icons.mail_outline),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _passwordCtrl,
+                    obscureText: _obscure,
+                    decoration: InputDecoration(
+                      labelText: l10n.passwordLabel,
+                      prefixIcon: const Icon(Icons.lock_outline),
+                      suffixIcon: IconButton(
+                        icon: Icon(_obscure ? Icons.visibility_off : Icons.visibility),
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                      ),
+                    ),
+                  ),
+                  if (_signupMode) ...[
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _prenomCtrl,
+                            decoration: InputDecoration(labelText: l10n.firstNameLabel),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _nomCtrl,
+                            decoration: InputDecoration(labelText: l10n.nameLabel),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
                     TextField(
                       controller: _phoneCtrl,
                       keyboardType: TextInputType.phone,
                       decoration: InputDecoration(
-                        labelText: l10n.phoneLabel,
+                        labelText: l10n.phoneLabelOptional,
                         hintText: l10n.phoneHint,
                         prefixIcon: const Icon(Icons.phone_android),
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: busy ? null : _sendCode,
-                      child: busy ? const CircularProgressIndicator() : Text(l10n.sendCode),
-                    ),
-                  ] else ...[
-                    TextField(
-                      controller: _codeCtrl,
-                      keyboardType: TextInputType.number,
-                      maxLength: 6,
-                      decoration: InputDecoration(
-                        labelText: l10n.codeLabel,
-                        counterText: '',
-                      ),
-                    ),
-                    if (auth.devCode != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          l10n.devCodeNotice(auth.devCode!),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Theme.of(context).colorScheme.primary),
-                        ),
-                      ),
-                    const SizedBox(height: 20),
-                    FilledButton(
-                      onPressed: busy ? null : _verify,
-                      child: busy ? const CircularProgressIndicator() : Text(l10n.verify),
-                    ),
-                    TextButton(
-                      onPressed: () => setState(() => _codeSent = false),
-                      child: Text(l10n.changePhone),
-                    ),
                   ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: busy ? null : _submit,
+                    child: busy
+                        ? const CircularProgressIndicator()
+                        : Text(_signupMode ? l10n.signupButton : l10n.verify),
+                  ),
+                  if (!_signupMode)
+                    TextButton(
+                      onPressed: busy ? null : () => context.push('/reset-password'),
+                      child: Text(l10n.forgotPassword),
+                    ),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () => setState(() => _signupMode = !_signupMode),
+                    child: Text(_signupMode ? l10n.haveAccount : l10n.noAccount),
+                  ),
                   if (auth.error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 16),

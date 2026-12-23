@@ -15,9 +15,12 @@ import 'features/auth/auth_controller.dart';
 import 'features/delivery/courier_home_screen.dart';
 import 'features/delivery/delivery_tracking_screen.dart';
 import 'features/delivery/my_deliveries_screen.dart';
+import 'features/admin/admin_dashboard_screen.dart';
 import 'features/admin/admin_litiges_screen.dart';
 import 'features/admin/admin_referentiels_screen.dart';
+import 'features/admin/admin_shell.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/reset_password_screen.dart';
 import 'features/notifications/notifications_screen.dart';
 import 'features/order/addresses_screen.dart';
 import 'features/order/cart_screen.dart';
@@ -48,8 +51,20 @@ void main() {
 /// Les sous-chemins métier (`/boutiques/:id/articles`, `/articles/:id/edit`)
 /// restent privés.
 bool _isPublicPath(String location) {
-  const exact = {'/', '/login', '/catalogue', '/panier', '/commande', '/boutiques'};
-  if (exact.contains(location) || location == '/suivi' || location.startsWith('/suivi/')) return true;
+  const exact = {
+    '/',
+    '/login',
+    '/reset-password',
+    '/catalogue',
+    '/panier',
+    '/commande',
+    '/boutiques',
+  };
+  if (exact.contains(location) ||
+      location == '/suivi' ||
+      location.startsWith('/suivi/')) {
+    return true;
+  }
   for (final prefix in ['/articles/', '/boutiques/', '/pages/']) {
     if (location.startsWith(prefix)) {
       final rest = location.substring(prefix.length);
@@ -74,65 +89,145 @@ class PlechapApp extends ConsumerWidget {
         GoRoute(path: '/', builder: (_, _) => const VitrineHomeScreen()),
         GoRoute(
           path: '/catalogue',
-          builder: (_, state) => CatalogScreen(categorieId: state.uri.queryParameters['categorie']),
+          builder: (_, state) => CatalogScreen(
+            categorieId: state.uri.queryParameters['categorie'],
+          ),
         ),
-        GoRoute(path: '/articles/:id', builder: (_, state) => ArticleScreen(articleId: state.pathParameters['id']!)),
+        GoRoute(
+          path: '/articles/:id',
+          builder: (_, state) =>
+              ArticleScreen(articleId: state.pathParameters['id']!),
+        ),
         GoRoute(path: '/boutiques', builder: (_, _) => const BoutiquesScreen()),
-        GoRoute(path: '/boutiques/:slug', builder: (_, state) => BoutiqueScreen(slug: state.pathParameters['slug']!)),
-        GoRoute(path: '/pages/:slug', builder: (_, state) => InfoPageScreen(slug: state.pathParameters['slug']!)),
+        GoRoute(
+          path: '/boutiques/:slug',
+          builder: (_, state) =>
+              BoutiqueScreen(slug: state.pathParameters['slug']!),
+        ),
+        GoRoute(
+          path: '/pages/:slug',
+          builder: (_, state) =>
+              InfoPageScreen(slug: state.pathParameters['slug']!),
+        ),
 
         // --- Panier & commande (invité ou compte) ---
         GoRoute(path: '/panier', builder: (_, _) => const CartScreen()),
         GoRoute(path: '/commande', builder: (_, _) => const CheckoutScreen()),
 
         // --- Suivi public d'une livraison (sans compte) ---
-        GoRoute(path: '/suivi/:numero', builder: (_, state) => DeliveryTrackingScreen(numero: state.pathParameters['numero']!)),
+        GoRoute(
+          path: '/suivi/:numero',
+          builder: (_, state) =>
+              DeliveryTrackingScreen(numero: state.pathParameters['numero']!),
+        ),
 
         // --- Authentification ---
         GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+        GoRoute(path: '/reset-password', builder: (_, _) => const ResetPasswordScreen()),
 
         // --- Espace connecté ---
         GoRoute(path: '/compte', builder: (_, _) => const AccountScreen()),
-        GoRoute(path: '/devenir-commercant', builder: (_, _) => const ShopFormScreen()),
-        GoRoute(path: '/mes-boutiques', builder: (_, _) => const MyShopsScreen()),
-        GoRoute(path: '/boutiques/:id/articles', builder: (_, state) => MyArticlesScreen(shopId: state.pathParameters['id']!)),
+        GoRoute(
+          path: '/devenir-commercant',
+          builder: (_, _) => const ShopFormScreen(),
+        ),
+        GoRoute(
+          path: '/mes-boutiques',
+          builder: (_, _) => const MyShopsScreen(),
+        ),
+        GoRoute(
+          path: '/boutiques/:id/articles',
+          builder: (_, state) =>
+              MyArticlesScreen(shopId: state.pathParameters['id']!),
+        ),
         GoRoute(
           path: '/boutiques/:shopId/articles/nouveau',
-          builder: (_, state) => ArticleFormScreen(shopId: state.pathParameters['shopId']!),
+          builder: (_, state) =>
+              ArticleFormScreen(shopId: state.pathParameters['shopId']!),
         ),
         GoRoute(
           path: '/articles/:id/edit',
-          builder: (_, state) => ArticleFormScreen(shopId: '', articleId: state.pathParameters['id']),
+          builder: (_, state) => ArticleFormScreen(
+            shopId: '',
+            articleId: state.pathParameters['id'],
+          ),
         ),
-        GoRoute(path: '/admin/boutiques', builder: (_, _) => const AdminShopsScreen()),
-        GoRoute(path: '/mes-commandes', builder: (_, _) => const MyOrdersScreen()),
-        GoRoute(path: '/mes-livraisons', builder: (_, _) => const MyDeliveriesScreen()),
-        GoRoute(path: '/portefeuille', builder: (_, _) => const WalletsScreen()),
-        GoRoute(path: '/abonnement', builder: (_, _) => const SubscriptionScreen()),
+        GoRoute(
+          path: '/admin',
+          builder: (_, _) => const AdminShell(
+            selected: 'dashboard',
+            child: AdminDashboardScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/admin/boutiques',
+          builder: (_, _) => const AdminShell(
+            selected: 'boutiques',
+            child: AdminShopsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/mes-commandes',
+          builder: (_, _) => const MyOrdersScreen(),
+        ),
+        GoRoute(
+          path: '/mes-livraisons',
+          builder: (_, _) => const MyDeliveriesScreen(),
+        ),
+        GoRoute(
+          path: '/portefeuille',
+          builder: (_, _) => const WalletsScreen(),
+        ),
+        GoRoute(
+          path: '/abonnement',
+          builder: (_, _) => const SubscriptionScreen(),
+        ),
         GoRoute(path: '/litiges', builder: (_, _) => const LitigesScreen()),
         GoRoute(path: '/aide', builder: (_, _) => const SupportScreen()),
-        GoRoute(path: '/notifications', builder: (_, _) => const NotificationsScreen()),
+        GoRoute(
+          path: '/notifications',
+          builder: (_, _) => const NotificationsScreen(),
+        ),
         GoRoute(path: '/favoris', builder: (_, _) => const FavoritesScreen()),
-        GoRoute(path: '/confidentialite', builder: (_, _) => const PrivacyScreen()),
+        GoRoute(
+          path: '/confidentialite',
+          builder: (_, _) => const PrivacyScreen(),
+        ),
         GoRoute(path: '/adresses', builder: (_, _) => const AddressesScreen()),
-        GoRoute(path: '/admin/litiges', builder: (_, _) => const AdminLitigesScreen()),
-        GoRoute(path: '/admin/referentiels', builder: (_, _) => const AdminReferentielsScreen()),
+        GoRoute(
+          path: '/admin/litiges',
+          builder: (_, _) => const AdminShell(
+            selected: 'litiges',
+            child: AdminLitigesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: '/admin/referentiels',
+          builder: (_, _) => const AdminShell(
+            selected: 'referentiels',
+            child: AdminReferentielsScreen(),
+          ),
+        ),
         GoRoute(path: '/livreur', builder: (_, _) => const CourierHomeScreen()),
         GoRoute(
           path: '/boutiques/:id/commandes',
-          builder: (_, state) => ShopOrdersScreen(shopId: state.pathParameters['id']!),
+          builder: (_, state) =>
+              ShopOrdersScreen(shopId: state.pathParameters['id']!),
         ),
         GoRoute(
           path: '/boutiques/:id/parametres',
-          builder: (_, state) => ShopSettingsScreen(shopId: state.pathParameters['id']!),
+          builder: (_, state) =>
+              ShopSettingsScreen(shopId: state.pathParameters['id']!),
         ),
         GoRoute(
           path: '/boutiques/:id/dashboard',
-          builder: (_, state) => ShopDashboardScreen(shopId: state.pathParameters['id']!),
+          builder: (_, state) =>
+              ShopDashboardScreen(shopId: state.pathParameters['id']!),
         ),
         GoRoute(
           path: '/boutiques/:id/avis',
-          builder: (_, state) => ShopAvisScreen(shopId: state.pathParameters['id']!),
+          builder: (_, state) =>
+              ShopAvisScreen(shopId: state.pathParameters['id']!),
         ),
       ],
       redirect: (context, state) {
@@ -140,7 +235,9 @@ class PlechapApp extends ConsumerWidget {
         final location = state.matchedLocation;
         final isPublic = _isPublicPath(location);
 
-        if (auth.status == AuthStatus.unknown) return null; // restauration en cours
+        if (auth.status == AuthStatus.unknown) {
+          return null; // restauration en cours
+        }
         if (!auth.isAuthenticated && !isPublic) return '/login';
         if (auth.isAuthenticated && location == '/login') return '/compte';
         return null;
