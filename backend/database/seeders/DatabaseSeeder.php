@@ -16,7 +16,6 @@ class DatabaseSeeder extends Seeder
             TarifLivraisonSeeder::class,
             ModeleMessageSeeder::class,
             OffreAbonnementSeeder::class,
-            GeographieTogoSeeder::class,
             DemoSeeder::class,
         ]);
     }

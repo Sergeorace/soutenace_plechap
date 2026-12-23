@@ -15,7 +15,6 @@ use App\Http\Controllers\Api\V1\CourierController;
 use App\Http\Controllers\Api\V1\DeliveryController;
 use App\Http\Controllers\Api\V1\ExtrasController;
 use App\Http\Controllers\Api\V1\FavoriController;
-use App\Http\Controllers\Api\V1\GeoController;
 use App\Http\Controllers\Api\V1\HelpController;
 use App\Http\Controllers\Api\V1\LitigeController;
 use App\Http\Controllers\Api\V1\MeController;
@@ -48,6 +47,14 @@ Route::prefix('v1')->group(function () {
 
     // --- Authentification OTP (RF-CPT-01, RF-CPT-09) ---
     Route::prefix('auth')->group(function () {
+        Route::post('/signup', [AuthController::class, 'signup'])
+            ->middleware('throttle:10,1');
+        Route::post('/login', [AuthController::class, 'login'])
+            ->middleware('throttle:10,1');
+        Route::post('/password/forgot', [AuthController::class, 'forgotPassword'])
+            ->middleware('throttle:5,1');
+        Route::post('/password/reset', [AuthController::class, 'resetPassword'])
+            ->middleware('throttle:5,1');
         Route::post('/otp/request', [AuthController::class, 'requestOtp'])
             ->middleware('throttle:10,1');
         Route::post('/otp/verify', [AuthController::class, 'verifyOtp'])
@@ -90,16 +97,6 @@ Route::prefix('v1')->group(function () {
     Route::get('/orders/{id}/whatsapp', [MerchantOrderController::class, 'whatsapp']);
     Route::post('/shipping/quote', [CartController::class, 'quote']);
     Route::get('/zones', [AdresseController::class, 'zones']);
-
-    // Référentiel géographique national (régions → localités).
-    Route::prefix('geo')->group(function () {
-        Route::get('/regions', [GeoController::class, 'regions']);
-        Route::get('/tree', [GeoController::class, 'tree']);
-        Route::get('/search', [GeoController::class, 'search']);
-        Route::get('/coverage', [GeoController::class, 'coverage']);
-        Route::get('/{id}/children', [GeoController::class, 'children']);
-        Route::get('/{id}', [GeoController::class, 'show']);
-    });
 
     // --- Configuration applicative publique : version, maintenance, flags (RF-MOB-04/13) ---
     Route::get('/app-config', [AppConfigController::class, 'show']);
