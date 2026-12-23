@@ -305,6 +305,7 @@ class ShopController extends Controller
         $aujourdhui = (clone $commandes)->whereDate('cree_le', today());
 
         return response()->json([
+            'boutique' => ['id' => $boutique->id, 'nom' => $boutique->nom, 'slug' => $boutique->slug],
             'commandes_aujourdhui' => (clone $aujourdhui)->count(),
             'ca_aujourdhui' => (int) (clone $aujourdhui)->where('statut', '!=', 'annulee')->sum('total'),
             'commandes_en_cours' => (clone $commandes)->whereIn('statut', ['confirmee', 'en_preparation', 'prete'])->count(),

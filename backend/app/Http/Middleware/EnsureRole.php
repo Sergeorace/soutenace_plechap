@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureRole
@@ -24,6 +25,15 @@ class EnsureRole
                 return $next($request);
             }
         }
+
+        // Journalise les accès refusés (supervision — pas de données sensibles).
+        Log::warning('security.access_denied', [
+            'utilisateur_id' => $user->id,
+            'route' => $request->path(),
+            'method' => $request->method(),
+            'ip' => $request->ip(),
+            'roles_requis' => $roles,
+        ]);
 
         return response()->json(['message' => 'Droits insuffisants.'], 403);
     }

@@ -48,6 +48,79 @@ class AuthController extends Controller
     }
 
     /** POST /api/v1/auth/otp/verify — vérification du code, jetons (RF-CPT-01/09). */
+    /** POST /auth/signup — inscription email + mot de passe. */
+    public function signup(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190', 'unique:utilisateur,email'],
+            'password' => ['required', 'string', 'min:8', 'max:100'],
+            'nom' => ['nullable', 'string', 'max:120'],
+            'prenom' => ['nullable', 'string', 'max:120'],
+            'telephone' => ['nullable', 'string', 'regex:/^\+?[0-9]{8,15}$/'],
+            'plateforme' => ['nullable', 'string', Rule::in(['android', 'ios', 'web'])],
+            'nom_appareil' => ['nullable', 'string', 'max:120'],
+            'jeton_push' => ['nullable', 'string', 'max:512'],
+        ]);
+
+        $result = $this->auth->registerByEmail($data, $data);
+
+        return response()->json([
+            'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
+            'token_type' => 'Bearer',
+            'expires_in' => AuthService::ACCESS_TOKEN_MINUTES * 60,
+            'utilisateur' => $this->userPayload($result['utilisateur']),
+        ], 201);
+    }
+
+    /** POST /auth/login — connexion email + mot de passe. */
+    public function login(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+            'plateforme' => ['nullable', 'string', Rule::in(['android', 'ios', 'web'])],
+            'nom_appareil' => ['nullable', 'string', 'max:120'],
+            'jeton_push' => ['nullable', 'string', 'max:512'],
+        ]);
+
+        $result = $this->auth->loginByEmail($data['email'], $data['password'], $data);
+
+        return response()->json([
+            'access_token' => $result['access_token'],
+            'refresh_token' => $result['refresh_token'],
+            'token_type' => 'Bearer',
+            'expires_in' => AuthService::ACCESS_TOKEN_MINUTES * 60,
+            'utilisateur' => $this->userPayload($result['utilisateur']),
+        ]);
+    }
+
+    /** POST /auth/password/forgot — envoie un code de réinitialisation (30 min). */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190'],
+        ]);
+
+        $this->auth->requestPasswordReset($data['email']);
+
+        return response()->json(['message' => 'Si ce compte existe, un code de réinitialisation a été envoyé.']);
+    }
+
+    /** POST /auth/password/reset — change le mot de passe avec le code reçu. */
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:190'],
+            'code' => ['required', 'string', 'min:6', 'max:20'],
+            'password' => ['required', 'string', 'min:8', 'max:100', 'confirmed'],
+        ]);
+
+        $this->auth->resetPassword($data['email'], $data['code'], $data['password']);
+
+        return response()->json(['message' => 'Mot de passe réinitialisé. Vous pouvez vous connecter.']);
+    }
+
     public function verifyOtp(Request $request): JsonResponse
     {
         $data = $request->validate([

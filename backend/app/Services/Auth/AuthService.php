@@ -4,11 +4,14 @@ namespace App\Services\Auth;
 
 use App\Models\Appareil;
 use App\Models\CodeOtp;
+use App\Models\Role;
 use App\Models\SessionAppareil;
 use App\Models\Utilisateur;
 use App\Services\Notifications\SmsGateway;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -25,6 +28,8 @@ class AuthService
     public const OTP_TTL_MINUTES = 10;
 
     public const OTP_MAX_ATTEMPTS = 5;
+
+    public const PASSWORD_RESET_TTL_MINUTES = 30;
 
     public function __construct(private readonly SmsGateway $sms) {}
 
@@ -89,6 +94,147 @@ class AuthService
                 'appareil' => $appareil,
             ];
         });
+    }
+
+    /**
+     * Inscription email + mot de passe (remplace le flux OTP).
+     * Le téléphone reste optionnel pour la livraison SMS.
+     */
+    public function registerByEmail(array $data, array $device = []): array
+    {
+        return DB::transaction(function () use ($data, $device): array {
+            $utilisateur = Utilisateur::query()->create([
+                'email' => strtolower(trim($data['email'])),
+                'password' => Hash::make($data['password']),
+                'nom' => $data['nom'] ?? null,
+                'prenom' => $data['prenom'] ?? null,
+                'telephone' => $data['telephone'] ?? null,
+                'statut' => 'actif',
+            ]);
+
+            $role = Role::query()->where('code', 'client')->first();
+            if ($role) {
+                $utilisateur->roles()->syncWithoutDetaching([$role->id]);
+            }
+
+            $appareil = $this->resolveAppareil($utilisateur, $device);
+            $tokens = $this->issueTokens($utilisateur, $appareil);
+
+            return [
+                'utilisateur' => $utilisateur,
+                'access_token' => $tokens['access_token'],
+                'refresh_token' => $tokens['refresh_token'],
+                'appareil' => $appareil,
+            ];
+        });
+    }
+
+    /** Connexion email + mot de passe. */
+    public function loginByEmail(string $email, string $password, array $device = []): array
+    {
+        $utilisateur = Utilisateur::query()->whereRaw('lower(email) = ?', [strtolower(trim($email))])->first();
+
+        if (! $utilisateur || ! $utilisateur->password || ! Hash::check($password, $utilisateur->password)) {
+            // Journalise l'échec sans exposer le mot de passe ni l'e-mail en clair.
+            Log::warning('security.login_failed', [
+                'email_hash' => hash('sha256', strtolower(trim($email))),
+                'compte_existe' => (bool) $utilisateur,
+            ]);
+            throw ValidationException::withMessages(['email' => 'Identifiants incorrects.']);
+        }
+        if ($utilisateur->supprime_le !== null) {
+            throw ValidationException::withMessages(['email' => 'Ce compte a été supprimé.']);
+        }
+        if ($utilisateur->statut !== 'actif') {
+            $utilisateur->update(['statut' => 'actif']);
+        }
+
+        $appareil = $this->resolveAppareil($utilisateur, $device);
+        $tokens = $this->issueTokens($utilisateur, $appareil);
+
+        return [
+            'utilisateur' => $utilisateur,
+            'access_token' => $tokens['access_token'],
+            'refresh_token' => $tokens['refresh_token'],
+        ];
+    }
+
+    /**
+     * Demande de réinitialisation : jeton aléatoire stocké haché SHA-256,
+     * valable 30 min, usage unique. Réponse identique que le compte existe
+     * ou non (pas d'énumération d'e-mails).
+     */
+    public function requestPasswordReset(string $email): void
+    {
+        $email = strtolower(trim($email));
+        $utilisateur = Utilisateur::query()->whereRaw('lower(email) = ?', [$email])->first();
+
+        if (! $utilisateur) {
+            return;
+        }
+
+        $code = strtoupper(Str::random(10));
+
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            [
+                'token' => hash('sha256', $code),
+                'expire_le' => now()->addMinutes(self::PASSWORD_RESET_TTL_MINUTES),
+                'utilise_le' => null,
+                'updated_at' => now(),
+                'created_at' => now(),
+            ],
+        );
+
+        Mail::raw(
+            "Votre code de réinitialisation Pléchap : {$code}\n\n"
+            .'Ce code est valable '.self::PASSWORD_RESET_TTL_MINUTES." minutes et ne peut être utilisé qu'une fois.\n"
+            ."Si vous n'êtes pas à l'origine de cette demande, ignorez cet e-mail.",
+            fn ($message) => $message->to($email)->subject('Réinitialisation de votre mot de passe Pléchap'),
+        );
+
+        Log::info('password_reset.requested', ['utilisateur_id' => $utilisateur->id]);
+    }
+
+    /**
+     * Réinitialisation : vérifie le jeton (hash, expiration, usage unique),
+     * change le mot de passe et révoque toutes les sessions actives.
+     */
+    public function resetPassword(string $email, string $code, string $password): void
+    {
+        $email = strtolower(trim($email));
+
+        $row = DB::table('password_reset_tokens')->where('email', $email)->first();
+
+        $invalid = ! $row
+            || $row->utilise_le !== null
+            || $row->expire_le === null
+            || now()->greaterThan($row->expire_le)
+            || ! hash_equals($row->token, hash('sha256', trim($code)));
+
+        if ($invalid) {
+            Log::warning('password_reset.failed', ['email' => $email]);
+            throw ValidationException::withMessages(['code' => 'Code invalide ou expiré.']);
+        }
+
+        $utilisateur = Utilisateur::query()->whereRaw('lower(email) = ?', [$email])->firstOrFail();
+
+        DB::transaction(function () use ($utilisateur, $email, $password): void {
+            $utilisateur->update(['password' => Hash::make($password)]);
+
+            DB::table('password_reset_tokens')
+                ->where('email', $email)
+                ->update(['utilise_le' => now()]);
+
+            // Révoque jetons d'accès et sessions de renouvellement.
+            $utilisateur->tokens()->delete();
+            SessionAppareil::query()
+                ->where('utilisateur_id', $utilisateur->id)
+                ->where('revoquee', false)
+                ->update(['revoquee' => true]);
+        });
+
+        Log::info('password_reset.completed', ['utilisateur_id' => $utilisateur->id]);
     }
 
     /**
